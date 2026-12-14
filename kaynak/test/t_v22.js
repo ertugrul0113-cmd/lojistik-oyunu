@@ -21,7 +21,7 @@ log('yarım',await p.evaluate(()=>{const S=CORE.S();S.yolda=[];S.seri=[];S.sipar
 // seriyi durdur
 log('durdur',await p.evaluate(()=>{const S=CORE.S();S.siparisler=[{id:502,k:'ist',n:'İstanbul',adet:40,top:40,fiyat:9000,son:CORE.T()+20*1440,birikim:0,teslim:0}];S.depo=60;const y=CORE.gonder('ist','İstanbul',156,false);const r=CORE.seriDurdur(y.arac);let n=0;while(S.yolda.length&&n<3000){adv(5);n++}adv(60);return{r,yolda:S.yolda.length,seri:(S.seri||[]).length,kalan:S.siparisler[0]?.adet}}));
 // büyük sipariş üretimi
-log('büyük üretim',await p.evaluate(()=>{const S=CORE.S();S.siparisler=[];S.teslimSayisi=10;const r=[];for(let i=0;i<40;i++){S.sonSiparisT=-1e9;S.siparisler=S.siparisler.filter(o=>o.buyuk);CORE.tick();}const o=S.siparisler.find(x=>x.buyuk);return o?{adet:o.adet,gun:Math.round((o.son-CORE.T())/1440),fiyat:o.fiyat}:null}));
+log('büyük üretim',await p.evaluate(()=>{const S=CORE.S();S.siparisler=[];S.teslimSayisi=10;const r=[];for(let i=0;i<40;i++){S.sonSiparisT=-1e9;S.siparisler=S.siparisler.filter(o=>o.buyuk);adv(5);}const o=S.siparisler.find(x=>x.buyuk);return o?{adet:o.adet,gun:Math.round((o.son-CORE.T())/1440),fiyat:o.fiyat}:null}));
 // bant seviyesi
 log('bant',await p.evaluate(()=>{const S=CORE.S();S.kasa=3e6;const a=CORE.bantYukselt();S.teslimSayisi=30;const b=CORE.bantYukselt();return{a,b,sv:CORE.bantSeviye(),palet:CORE.AYAR.bantPaletVardiya,kw:CORE.AYAR.enerji.bantKW,ay:CORE.ayKalemler().filter(x=>/Bant/.test(x[0]))}}));
 // otomatik tedarik
@@ -35,7 +35,7 @@ await p.evaluate(()=>goScr('market'));await p.waitForTimeout(600);await p.evalua
 // tesis: firma seferi rampada, dış arazi, depo rampası
 await p.evaluate(()=>{const S=CORE.S();S.yolda=[];S.depo=30;CORE.firmaGonder('bur','Bursa',250,'trakya');goScr('tesis')});await p.waitForTimeout(9000);await p.screenshot({path:'v14_tesis.png'});
 const w=()=>p.frames().find(f=>f.url().includes('tesis'));
-log('rampa',await w().evaluate(()=>window.__dp.S1.state));
+log('rampa',await w().evaluate(()=>{const e=document.getElementById('f5');return e&&e.textContent}));
 await w().evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>/Fabrikaya gir/.test(b.textContent));b&&b.click()});await p.waitForTimeout(4000);
 await w().evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Depo');b&&b.click()});await p.waitForTimeout(8000);await p.screenshot({path:'v14_depo.png'});
 log('ERRS',errs);await b.close()})();

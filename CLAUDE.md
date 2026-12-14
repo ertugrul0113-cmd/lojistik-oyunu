@@ -19,23 +19,23 @@ Oyuncu zor bir oyun istiyor. Her adım, her aşama ve eklenen her özellik bu te
 Kökteki index.html ve tesis.html üretilir. Değişiklikler kaynak/ içinde yapılır, sonra derlenir:
 
     cd kaynak
-    python3 game_patch.py && python3 game_patch2.py && python3 game_patch3.py && python3 game_patch4.py && python3 game_patch5.py && python3 game_patch6.py && python3 game_patch7.py && python3 game_patch8.py && python3 game_patch9.py && python3 game_patch10.py && python3 game_patch11.py && python3 game_patch12.py
-    python3 tesis_patch.py && python3 tesis_patch2.py && python3 tesis_patch3.py && python3 tesis_patch4.py && python3 tesis_patch5.py && python3 tesis_patch6.py && python3 tesis_patch7.py && python3 tesis_patch8.py
+    python3 game_patch.py && python3 game_patch2.py && python3 game_patch3.py && python3 game_patch4.py && python3 game_patch5.py && python3 game_patch6.py && python3 game_patch7.py && python3 game_patch8.py && python3 game_patch9.py && python3 game_patch10.py && python3 game_patch11.py && python3 game_patch12.py && python3 game_patch13.py
+    python3 tesis_patch.py && python3 tesis_patch2.py && python3 tesis_patch3.py && python3 tesis_patch4.py && python3 tesis_patch5.py && python3 tesis_patch6.py && python3 tesis_patch7.py && python3 tesis_patch8.py && python3 tesis_patch9.py
     python3 gh_build.py      # kaynak/oyun/* -> repo köküne kopyalar, manifest ve simgeleri ekler
 
 - kaynak/oyun/v01.html: harita sahnesi (taban). core2.html: oyun çekirdeği (CORE: kasa, saat, üretim, seferler, istatistik). panel.html: kontrol paneli.
-- game_patch.py taban + core'u birleştirip kaynak/oyun/index.html yazar; 2, 3, 4, 5 onu yerinde yamalar (5: Filo ekranı, nakliye firmaları, şehir kartında "Taşımayı firmaya ver"; 6: rampa sırası durumu; 7: Banka ekranı; 8: Yönetim ekranı, fazla mesai; 9: elektrikli tır şehir kartı; 10: dönüş yükü; 11: boş dönen araç %15 hızlı, ilerleme CORE.ilerle(y,t) ile hesaplanır; 12: tır ve dorse marketi, Market ekranı ve 3D vitrin).
-- tesis_patch.py kaynak/tesis/index.html'den kaynak/oyun/tesis.html yazar; 2, 3, 4, 5 onu yamalar (5: tasarruf yatırımlarının tesiste görünmesi, 6: Rampa 2'nin kayda geçmesi ve rampa sırası; 7: depo içi gerçek stok, raf kodu, son konan palet; 8: dönen tırın tesise girişi CORE.asama ile).
+- game_patch.py taban + core'u birleştirip kaynak/oyun/index.html yazar; 2, 3, 4, 5 onu yerinde yamalar (5: Filo ekranı, nakliye firmaları, şehir kartında "Taşımayı firmaya ver"; 6: rampa sırası durumu; 7: Banka ekranı; 8: Yönetim ekranı, fazla mesai; 9: elektrikli tır şehir kartı; 10: dönüş yükü; 11: boş dönen araç %15 hızlı, ilerleme CORE.ilerle(y,t) ile hesaplanır; 12: tır ve dorse marketi, Market ekranı ve 3D vitrin; 13: sipariş serisi, büyük sipariş, bant seviyesi, otomatik tedarik, başlangıç kasası ₺125.000, firma tırı turuncu).
+- tesis_patch.py kaynak/tesis/index.html'den kaynak/oyun/tesis.html yazar; 2, 3, 4, 5 onu yamalar (5: tasarruf yatırımlarının tesiste görünmesi, 6: Rampa 2'nin kayda geçmesi ve rampa sırası; 7: depo içi gerçek stok, raf kodu, son konan palet; 8: dönen tırın tesise girişi CORE.asama ile; 9: firma tırı turuncu ve rampada yüklenir, depo içi rampa kapıları, dış arazi çim/bordür/ağaç).
 - Yeni değişiklik: yeni bir game_patch12.py / tesis_patch9.py yaz (R(a,b) her eski metnin tam bir kez geçtiğini doğrular) ya da kaynak dosyayı düzenle.
 - core_patch4.py core2.html'e zaten uygulandı; tekrar çalıştırma.
 
 ## Test
-kaynak/test/ içinde Playwright betikleri (t_v10.js, t_v11.js, t_v12.js: tasarruf yatırımları, t_v13.js: nakliye firmaları, t_v14.js: rampa sırası, t_v15.js: banka, t_v16.js: depo içi, t_v17.js: yönetim ve fazla mesai, t_v18.js: elektrikli tır enerjisi, t_v19.js: dönüş yükü, t_v20.js: boş dönüş hızı, t_v21.js: market). three@0.128 gerekir: `mkdir -p kaynak/test/t3 && cd kaynak/test/t3 && npm i three@0.128.0` (betikler t3/node_modules yolunu kullanır, kaynak/test içinden çalıştır). Oyunu `python3 -m http.server 8765` ile kaynak/oyun klasöründen sun. Kayıt localStorage'da (anahtar lojistik_kayit); sürümler arasında eski kayıt yüklenebilmeli.
+kaynak/test/ içinde Playwright betikleri (t_v10.js, t_v11.js, t_v12.js: tasarruf yatırımları, t_v13.js: nakliye firmaları, t_v14.js: rampa sırası, t_v15.js: banka, t_v16.js: depo içi, t_v17.js: yönetim ve fazla mesai, t_v18.js: elektrikli tır enerjisi, t_v19.js: dönüş yükü, t_v20.js: boş dönüş hızı, t_v21.js: market, t_v22.js: v1.4 notlar paketi). three@0.128 gerekir: `mkdir -p kaynak/test/t3 && cd kaynak/test/t3 && npm i three@0.128.0` (betikler t3/node_modules yolunu kullanır, kaynak/test içinden çalıştır). Oyunu `python3 -m http.server 8765` ile kaynak/oyun klasöründen sun. Kayıt localStorage'da (anahtar lojistik_kayit); sürümler arasında eski kayıt yüklenebilmeli.
 
 ## Durum (son oturum)
 v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen araç %15 hızlı, AYAR.bosDonus=.85). Yeni işler için yeni bir çalışma dalı aç; main'e göndermeden önce oyuncuya sor.
 
-### v1.3 Tır ve dorse marketi (dal claude/sharp-brahmagupta-zaiwcf, main'e henüz gitmedi)
+### v1.3 Tır ve dorse marketi (main'de, yayında)
 - Araç tek parça: çekici (Ekonomik 420 bg, Standart 480, Güçlü 540, Elektrikli) + dorse (Tenteli 20, Kapalı kasa 20, Frigorifik 18, Açık kasa 20, Çift dorse 40) alırken seçilir; Kamyon 10 palet ayrı. Sayılar AYAR.market'te.
 - Dorse yükle eşleşir: dönüş yükünde gıda frigo, mobilya/tekstil kapalı kasa ister. Kendi aracına aylık bakım+sigorta (kategori bakim). Tır yakıtı .28 L/km x çarpanlar (kamyon .22).
 - Kilitler: kamyon 10 teslimat; frigo 5 dönüş yükü (S.donusSayisi); güçlü çekici 1 tır + ₺2,5M; çift dorse 2 tır + ₺3M ve güçlü çekici.
@@ -43,5 +43,12 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - AÇIK SORUN (zor oyun): satın alma kiraya göre 1-3 ayda kendini ödüyor (kira ücretleri yüksek); oyuncuyla dengelenecek.
 - Higgsfield görselleri yapılmadı; vitrin kodla.
 
+### v1.4 Oyuncu notları paketi (main'de, yayında)
+- Sipariş serisi: siparişli şehre giden araç sipariş bitene kadar gidip gelir (S.seri, seriIsle, Filo'da "Seriyi durdur"); sefer gelirleri birikir, sipariş bitince tek seferde ödenir; süre dolarsa teslim edilen kısım %15 kesintiyle ödenir. Kartta sipariş toplamı görünür, sefer kârı görünmez.
+- Büyük sipariş (AYAR.buyukSiparis): 40-120 palet, %20-30 prim, süre adet/8+2 gün, 3 teslimattan sonra çıkar.
+- Üretim bandı seviyesi (AYAR.bantSv, Yönetim ekranı): 10→14→18 palet/vardiya, ₺1,2M/₺2M, +₺30k maaş, +14 kW.
+- Otomatik tomruk tedariki (S.otoTomruk, tesis kartı): 24 ton altına düşünce sipariş, %4 fark. Otomatik besleme yeni oyunda açık; dozer 10 dk.
+- Yol haberleri dakika cinsinden. Market firma kartlarında yazı küçük.
+
 ## Sıradaki işler
-Oyuncunun notları; rakip isimleri; İtibar kartı hâlâ demo; döviz ve çekler henüz yok.
+Alma-kiralama dengesi (satın alma 1-3 ayda ödüyor); rakip isimleri; İtibar kartı hâlâ demo; döviz ve çekler henüz yok.

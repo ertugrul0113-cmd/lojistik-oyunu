@@ -1,0 +1,20 @@
+başlangıç {"kasa":125000,"oto":true,"aktarSure":10}
+seri {"bitti":false,"satis":[360000],"sure":30000,"teslimSay":4,"iz":[[1,0,20],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]}
+yarım [["Bursa siparişi yarım kaldı: 10 palet ödendi (%15 kesinti)",68000],["Kiralık araç (şoförlü) günlük kira",-2500],["Kiralık araç (şoförlü) günlük kira",-2500]]
+durdur {"r":true,"yolda":0,"seri":0,"kalan":30}
+büyük üretim null
+bant {"a":false,"b":true,"sv":2,"palet":14,"kw":52,"ay":[["Bant ekibi ek maaş (seviye 2)",30000]]}
+oto tedarik {"yolda":2,"odenen":62400}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+frame.evaluate: TypeError: Cannot read properties of undefined (reading 'S1')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:17)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/user/lojistik-oyunu/kaynak/test/t_v22.js:38:23 {
+  log: []
+}
+
+Node.js v22.23.5

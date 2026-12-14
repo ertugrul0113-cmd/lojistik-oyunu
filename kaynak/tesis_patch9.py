@@ -23,7 +23,7 @@ R("if(!y)return true;const as=P.asama(y);return as.a==='donus'&&as.kalan<=4}", "
 
 # --- 2: depo içinde mal çıkışı rampası kapıları (doğu duvarı, dış rampalarla aynı hizada) ---
 R("// ışık: tavan armatürleri + ışıklar", r"""// mal çıkışı rampaları: seksiyonel kapı, sarı-siyah tampon, rampa köprüsü, sinyal lambası, palet hazırlık alanı
-{const kap=std({color:0xd4d9de,roughness:.55,metalness:.2}),cer=std({color:0x2b3036,roughness:.6}),kop=std({color:0x8d949b,roughness:.4,metalness:.5}),hz=std({map:hatch,roughness:.6}),
+{const yM2=new THREE.MeshBasicMaterial({color:0xffc21a}),kap=std({color:0xd4d9de,roughness:.55,metalness:.2}),cer=std({color:0x2b3036,roughness:.6}),kop=std({color:0x8d949b,roughness:.4,metalness:.5}),hz=std({map:hatch,roughness:.6}),
   yes=new THREE.MeshBasicMaterial({color:0x22d07a}),kir=new THREE.MeshBasicMaterial({color:0xff3b30});
  [[-3.3,'RAMPA 1'],[1.5,'RAMPA 2']].forEach(([z,t],i)=>{
   bx(.2,3.6,3.1,cer,DX1-.18,1.8,z,dE);bx(.12,3.2,2.7,kap,DX1-.3,1.75,z,dE);for(let k=0;k<6;k++)bx(.14,.04,2.7,cer,DX1-.31,.4+k*.55,z,dE);
@@ -32,7 +32,6 @@ R("// ışık: tavan armatürleri + ışıklar", r"""// mal çıkışı rampalar
   bx(1.8,.06,2.5,kop,DX1-1.2,.03,z);flat(1.8,.12,yM2,DX1-1.2,z-1.32,.02);flat(1.8,.12,yM2,DX1-1.2,z+1.32,.02);
   zone(DX1-6.4,z-1.3,DX1-2.4,z+1.3,i?0xff7a1a:0x22d07a)})}
 // ışık: tavan armatürleri + ışıklar""")
-R("const lampM=new THREE.MeshBasicMaterial({color:0xffffff}),", "const yM2=new THREE.MeshBasicMaterial({color:0xffc21a});const lampM=new THREE.MeshBasicMaterial({color:0xffffff}),")
 
 # --- 5: dış arazi: belirgin renkler ve üç boyutlu kenarlar ---
 R("const gnd=new THREE.Mesh(new THREE.CircleGeometry(340,64),M(0xf3f4f2,{roughness:1}));", "const gnd=new THREE.Mesh(new THREE.CircleGeometry(340,64),M(0xc6e0b4,{roughness:1}));")
