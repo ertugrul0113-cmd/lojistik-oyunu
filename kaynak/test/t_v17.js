@@ -1,0 +1,25 @@
+// v0.9: Yönetim ekranı ve fazla mesai
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});let p=await c.newPage();
+const errs=[];const izle=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())})};izle(p);
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2000);
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});CORE.S().otoBesle=true;
+ window.adv=dk=>{for(let i=0;i<dk;i+=5){Z.m+=5;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('aksaklık',await p.evaluate(()=>CORE.aksakliklar()));
+log('mesai aç',await p.evaluate(()=>{const S=CORE.S(),k0=S.kasa;CORE.mesaiAyar(true);const k1=S.kasa;CORE.mesaiAyar(true);return{odenen:k0-k1,ikinci:k1-S.kasa,gun:S.mesaiGun,ay:S.mesaiAy}}));
+log('17:00',await p.evaluate(()=>{const S=CORE.S();S.tomruk=200;S.depo=0;adv(17*60-Z.m);const u17=S.bugun.uretilen,b17=S.bant;adv(90);return{b17,u17,u1830:S.bugun.uretilen,b:S.bant}}));
+log('sınır',await p.evaluate(()=>{const S=CORE.S();S.kasa=5e6;Z.m=0;for(let i=0;i<12;i++){Z.d++;CORE.yeniGun()}return{ay:S.mesaiAy,gun:S.mesaiGun,d:Z.d}}));
+log('ay sonu',await p.evaluate(()=>{const S=CORE.S();S.kasa=5e6;Z.m=0;while(Z.d<31){Z.d++;CORE.yeniGun()}return{ay:S.mesaiAy,gun:S.mesaiGun,d:Z.d,maas:CORE.gunler(1)[0].gid.maas}}));
+await p.evaluate(()=>{const S=CORE.S();S.kasa=-5000;S.tomruk=3;goScr('yonetim')});await p.waitForTimeout(800);await p.screenshot({path:'yn.png'});
+log('ekran',await p.evaluate(()=>({rozet:document.getElementById('bYon').textContent,ak:CORE.aksakliklar().map(x=>x[1])})));
+log('düğme',await p.evaluate(()=>{document.querySelector('#scrB [data-y="mesai"]').click();return CORE.S().mesai}));
+const eski=await p.evaluate(()=>{const r=JSON.parse(JSON.stringify(CORE.S()));delete r.mesai;delete r.mesaiGun;delete r.mesaiAy;return JSON.stringify(r)});await p.close();
+const p2=await c.newPage();izle(p2);await p2.addInitScript(v=>{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lojistik_kayit',v)}},eski);
+await p2.goto('http://localhost:8765/index.html');await p2.waitForTimeout(2500);
+log('eski kayıt',await p2.evaluate(()=>{goScr('yonetim');const S=CORE.S();return{m:[S.mesai,S.mesaiGun,S.mesaiAy],t:document.querySelector('#scrB').textContent.slice(0,40)}}));
+log('ERRS',errs);await b.close()})();
