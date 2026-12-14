@@ -509,7 +509,7 @@ const CORE=(()=>{
   if(S.yat.kuyu){const Y=AYAR.yatirim.kuyu,k=m3*Y.oran,kwh=k*Y.pompa;seb=m3-k;g.suKuyu=(g.suKuyu||0)+k;g.kwh+=kwh;sh().kwh+=kwh;g.sebeke=(g.sebeke||0)+kwh;S.fatura.kwh+=kwh;pl('elektrik',-kwh*E.kwhFiyat);tas('kuyu',k*E.suFiyat-kwh*E.kwhFiyat)}
   S.fatura.su+=seb;pl('su',-seb*E.suFiyat)}
  function hareket(t,m,kat){pl(kat,m);S.gecmis.unshift({gun:S.gun,t,m,kat});S.gecmis=S.gecmis.slice(0,40);if(m<0)S.toplamGider+=-m;else S.toplamGelir+=m;S.kasa+=m;kasaYaz()}
- const var0=yukle();if(var0)bantUygula();
+ const var0=yukle();
  // --- şehirler (harita doldurur): [{k,n,km,fiyat,acik}]
  let SEHIR=[];
  function sehirFiyat(k){const c=SEHIR.find(x=>x.k===k);return c?c.fiyat:7000}
@@ -530,6 +530,7 @@ const CORE=(()=>{
  // üretim bandı seviyesi: AYAR'daki bant değerlerini kayıttaki seviyeye göre ayarlar (panel ve tesis de AYAR'ı okur)
  const BANT0={kw:AYAR.enerji.bantKW};
  function bantUygula(){const L=AYAR.bantSv,n=Math.min(L.length,(S&&S.bantSv)||1);AYAR.bantPaletVardiya=L[n-1].palet;AYAR.enerji.bantKW=BANT0.kw+L.slice(1,n).reduce((a,x)=>a+x.kw,0)}
+ if(S)bantUygula(); // kayıt yüklendiyse (BANT0 tanımlandıktan sonra)
  const bantMaas=()=>AYAR.bantSv.slice(1,(S&&S.bantSv)||1).reduce((a,x)=>a+x.maas,0);
  // sipariş: yolda olmayan kalan palet
  const itb=()=>S.itibar??AYAR.itibar.bas;

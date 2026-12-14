@@ -26,10 +26,10 @@ R("const evMi=a=>a&&a.tur==='elektrikli tır';", r"""const evMi=a=>a&&a.tur==='e
  // üretim bandı seviyesi: AYAR'daki bant değerlerini kayıttaki seviyeye göre ayarlar (panel ve tesis de AYAR'ı okur)
  const BANT0={kw:AYAR.enerji.bantKW};
  function bantUygula(){const L=AYAR.bantSv,n=Math.min(L.length,(S&&S.bantSv)||1);AYAR.bantPaletVardiya=L[n-1].palet;AYAR.enerji.bantKW=BANT0.kw+L.slice(1,n).reduce((a,x)=>a+x.kw,0)}
+ if(S)bantUygula(); // kayıt yüklendiyse (BANT0 tanımlandıktan sonra)
  const bantMaas=()=>AYAR.bantSv.slice(1,(S&&S.bantSv)||1).reduce((a,x)=>a+x.maas,0);
  // sipariş: yolda olmayan kalan palet
  const sipKalan=o=>o.adet-S.yolda.filter(y=>y.sip===o.id&&!y.teslim).reduce((a,y)=>a+y.adet,0);""")
-R("const var0=yukle();", "const var0=yukle();if(var0)bantUygula();")
 R("if(n)pl('maas',-n*dm/(AYAR.ayGun*1440));", "if(n)pl('maas',-n*dm/(AYAR.ayGun*1440));{const bm=bantMaas();if(bm)pl('maas',-bm*dm/(AYAR.ayGun*1440))}")
 R("...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),", "...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),...(bantMaas()?[[`Bant ekibi ek maaş (seviye ${S.bantSv})`,bantMaas()]]:[]),")
 R("  aracOz,\n", r"""  aracOz,
