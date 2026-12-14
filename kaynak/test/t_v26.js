@@ -1,0 +1,28 @@
+// v1.8: duyurulan olaylar (yol, fabrika, depo, müşteri, piyasa)
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())});
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2000);
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=10){Z.m+=10;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('kilit',await p.evaluate(()=>{goScr('yonetim');return{kur:CORE.suntaKur(),html:/Sunta hattı/.test(document.querySelector('#scrB').textContent)}}));
+log('kur',await p.evaluate(()=>{const S=CORE.S();S.donem=1;S.ciro=7e6;S.kasa=5e6;const k0=S.kasa;const r=CORE.suntaKur();return{r,odenen:k0-S.kasa,talas:S.talas}}));
+log('talaş yok',await p.evaluate(()=>{const S=CORE.S();S.tomruk=0;S.besleme=0;S.otoBesle=false;S.otoTomruk=false;adv(9*60);return{b:S.suntaB,sunta:S.sunta}}));
+log('talaş al',await p.evaluate(()=>{const S=CORE.S(),k0=S.kasa;CORE.talasAl();return{talas:S.talas,odenen:k0-S.kasa}}));
+log('üretim',await p.evaluate(()=>{const S=CORE.S();Z.m=7*60;Z.d++;CORE.yeniGun();CORE.tick();const k0=S.kasa;adv(10*60);return{b:S.suntaB,sunta:S.sunta,talas:S.talas,tutkal:CORE.gunler(1)[0].gid.tutkal}}));
+log('kereste talaşı',await p.evaluate(()=>{const S=CORE.S();S.tomruk=200;S.besleme=20;S.otoBesle=true;S.talas=0;S.sunta=0;S.depo=0;Z.m=7*60;Z.d++;CORE.yeniGun();CORE.tick();adv(10*60);return{depo:S.depo,talas:S.talas,sunta:S.sunta}}));
+log('ortak depo',await p.evaluate(()=>{const S=CORE.S();S.depo=CORE.AYAR.depoKap-S.sunta;S.talas=30;Z.m=7*60;Z.d++;CORE.yeniGun();CORE.tick();adv(120);return{b:S.bant,sb:S.suntaB}}));
+await p.evaluate(()=>{const S=CORE.S();S.siparisler=[];S.depo=10;S.sunta=6});
+const so=await p.evaluate(()=>{const S=CORE.S();for(let i=0;i<200;i++){S.siparisler=[];CORE.siparisUret&&CORE.siparisUret();const o=S.siparisler[0];if(o&&o.urun==='sunta')return o}return null});
+log('sunta sipariş',so&&{urun:so.urun,k:so.k,adet:so.adet});
+await p.evaluate(()=>{goScr('yonetim')});await p.waitForTimeout(600);await p.screenshot({path:'su_yon.png'});
+const eski=await p.evaluate(()=>{const r=JSON.parse(JSON.stringify(CORE.S()));delete r.suntaHat;delete r.sunta;delete r.talas;delete r.suntaB;delete r.progS;return JSON.stringify(r)});await p.close();
+const p2=await c.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.addInitScript(v=>{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('lojistik_kayit',v)}},eski);
+await p2.goto('http://localhost:8765/index.html');await p2.waitForTimeout(2500);
+log('eski kayıt',await p2.evaluate(()=>{goScr('yonetim');CORE.tick();return{d:CORE.S().depo,t:/Sunta hattı/.test(document.querySelector('#scrB').textContent)}}));
+log('ERRS',errs);await b.close()})();
