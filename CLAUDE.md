@@ -35,5 +35,14 @@ kaynak/test/ içinde Playwright betikleri (t_v10.js, t_v11.js, t_v12.js: tasarru
 ## Durum (son oturum)
 v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen araç %15 hızlı, AYAR.bosDonus=.85). Yeni işler için yeni bir çalışma dalı aç; main'e göndermeden önce oyuncuya sor.
 
+### Sıradaki iş: Tır ve dorse marketi (taslak, kod yazılmadı)
+Oyuncunun isteği: satın alma ve kiralama tek bir "market" çatısı altında; her aracın özellikleri (beygir gücü, dorse türü: frigo, tenteli, kapalı, açık, elektrikli, çift dorse) ve görseli.
+- Çekiciler: Ekonomik 420 bg (ucuz, az yakar, ağır yükte/dağda yavaş), Standart 480 bg, Güçlü 540 bg (hızlı, çok yakar, çift dorse için şart), Elektrikli (mevcut v1.0 batarya/şarj kuralları).
+- Dorseler: Tenteli 24 palet (kereste, kuru gıda, en ucuz), Kapalı kasa 24 (mobilya, tekstil), Frigorifik 20 (soğuk zincir, soğutma yakıt yer, gıda sektörüyle açılır), Açık kasa/platform (tomruk, mermer, ağır yük), Çift dorse 48 (güçlü çekici ister, sadece otoyol, yavaş). Kamyon (10 palet) ayrıca satılır.
+- Her araç kartında "Satın al" ve "Kirala" yan yana; kiralık araçlar nakliye firmalarından (Trakya, Ergene, Marmara). Filo ekranındaki alma/kiralama markete taşınır, Filo sadece sahip olunanları gösterir.
+- Zor oyun: dorse malla eşleşmeli (yanlış dorse = sipariş alınamaz), güçlü çekici çok yakar; sayılar henüz seçilmedi.
+- Oyuncuya sorulan, CEVAP BEKLEYEN iki karar: (1) çekici ve dorse ayrı mı (bir çekiciye birden çok dorse, dorse rampada yüklenirken çekici başka işte) yoksa tek parça tır, dorse türü alırken seçilir mi? Claude'un önerisi: önce tek parça, dorse değiştirme sonra. (2) Görsel.
+- Görsel: oyuncu evdeki bilgisayarı oturuma bağlayıp Higgsfield sayfasına bağlayacak, görselleri oradan çizdirmek istiyor (bu bulut oturumunda Higgsfield bağlayıcısı yoktu, ağ da izin vermiyordu). Not: tasarım notlarında "her şey three.js ile kodla, köşeli oyuncak tarzı" kararı var; Higgsfield görselleri bu tarza (beyaz-gri zemin, kırmızı vurgu, köşeli oyuncak) uygun istenmeli. Alternatif: kodla yapılmış dönen 3D vitrin.
+
 ## Sıradaki işler
 Oyuncunun notları; rakip isimleri; İtibar kartı hâlâ demo; döviz ve çekler henüz yok.
