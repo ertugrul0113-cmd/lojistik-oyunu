@@ -1,0 +1,21 @@
+// v1.8: duyurulan olaylar (yol, fabrika, depo, müşteri, piyasa)
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())});
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2000);
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=10){Z.m+=10;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('kilit',await p.evaluate(()=>CORE.navlunUret()||null));
+const o=await p.evaluate(()=>{const S=CORE.S();S.teslimSayisi=12;S.siparisler=[];const o=CORE.navlunUret();return o&&{k:o.k,adet:o.adet,fiyat:o.fiyat,tur:o.navlun.tur,son:o.son-CORE.T()}});log('ilan',o);
+log('gönder',await p.evaluate(()=>{const S=CORE.S(),o=S.siparisler.find(x=>x.navlun);o.navlun.tur='ambalaj';o.urun='ambalaj';o.adet=8;o.top=8;S.depo=3;const c=CORE.sehirler?null:null;const ts=S.teslimSayisi,ciro=S.ciro;
+ const km=(window.C&&C[o.k]&&C[o.k].km)||200;const y=CORE.gonder(o.k,o.n,km,false);return{y:!!y,depo:S.depo,adet:y&&y.adet,ts,ciro}}));
+log('teslim',await p.evaluate(()=>{const S=CORE.S(),ts=S.teslimSayisi,ciro=S.ciro,k0=S.kasa;adv(3*1440);return{ts:S.teslimSayisi-ts,ciro:S.ciro-ciro,nav:S.navlunSayisi,kasa:S.kasa-k0,acik:S.siparisler.filter(x=>x.navlun).length,gel:CORE.gunler(5).reduce((a,g)=>a+(g.gel.navlun||0),0)}}));
+log('gıda dorse',await p.evaluate(()=>{const S=CORE.S();S.siparisler=[];const o=CORE.navlunUret();o.navlun.tur='gıda';o.urun='gıda';const km=(window.C&&C[o.k]&&C[o.k].km)||200;const y=CORE.gonder(o.k,o.n,km,false);return{y:!!y}}));
+log('süre doldu',await p.evaluate(()=>{const S=CORE.S(),it=S.itibar;adv(6*1440);return{acik:S.siparisler.filter(x=>x.navlun&&!x.teslim).length,itibar:S.itibar-it}}));
+await p.evaluate(()=>{const S=CORE.S();S.siparisler=[];const o=CORE.navlunUret();goScr('yonetim')});await p.waitForTimeout(1500);await p.screenshot({path:'nv.png'});log('yön',await p.evaluate(()=>[...document.querySelectorAll('#scrB .urunC')].map(e=>e.textContent)));
+log('ERRS',errs);await b.close()})();
