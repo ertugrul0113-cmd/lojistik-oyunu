@@ -96,4 +96,12 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Rakipler kartı yeniden yazıldı (rakipHTML), eski teklif listesi "Rakip teklifleri" (rakipHTML0).
 
 ## Sıradaki işler
-Oyuncunun yeni notları. Fikirler: rakip tırlarının kaptığı siparişe gitmesi, tomruk ithali (dolar), panelde itibar/döviz grafiği.
+Son oturum (2026-12-14): v1.8, v1.9 ve v2.0 main'de ve yayında. Oyuncu v2.0'ı oynayıp not getirecek; yeni sohbet o notlarla başlar.
+Oyuncuya sorulan, notlarda beklenen denge konuları:
+- Bursa'da rakip teklifi baştan ~%50-60 (Akın Bursa'yı şube sayıyor, AYAR.rakipBuyu.sube .15). Erken oyun fazla zorsa sube bonusu yalnız sonradan açılan şubelere verilebilir.
+- Rakip büyüme hızı (gunluk .012, kapti .08), fiyat savaşı sıklığı (sans .005) ve etkisi, temsilci ₺45k/ay değer mi.
+- Yatırım kredisi: taksit ağırlığı, 10 gün eksi kasa şartı.
+- Gar fazla kolaysa palet-km ücreti (AYAR.terminal.gar.paletKm .75) artır. Sunta/mobilya talebi yetiyor mu, navlun değer mi, olay duyuruları yeterince erken mi.
+Bilinen test durumu: t_v16 (tesis kartı boş okuyor) ve t_v19 (son adım çöküyor) main'de de böyle; eski testler, oyun hatası değil.
+Ortam notu: yeni dal açınca `git config --add remote.origin.fetch +refs/heads/DAL:refs/remotes/origin/DAL` gerekiyor (origin yalnız main'i izliyor). Testten önce `cd kaynak/oyun && python3 -m http.server 8765` başlat.
+Fikirler: mobilya ihracatı (liman), rakip tırlarının şube şehirlerinde haritada görünmesi, Rakipler kartının tesis/harita ekranında kısa özeti.
