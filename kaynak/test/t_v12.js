@@ -13,13 +13,18 @@ await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m
 const g1=await p.evaluate(()=>{adv(1440);const g=CORE.gunler(2)[0];return{kwh:g.kwh,seb:g.sebeke,su:g.su,el:g.gid.elektrik,suTL:g.gid.su}});
 console.log('yatırımsız gün',JSON.stringify(g1));
 await p.evaluate(()=>panelAc('gider'));await p.waitForTimeout(1500);await p.evaluate(()=>document.getElementById('pnlB').scrollTop=9999);await p.waitForTimeout(300);await p.screenshot({path:'yt_once.png'});
-await p.evaluate(()=>{CORE.S().kasa+=400000});await p.evaluate(()=>panelAc('gider'));await p.waitForTimeout(300);
+// kilitli: kurulamamalı
+console.log('kilitli',JSON.stringify(await p.evaluate(()=>{const S=CORE.S();S.kasa+=400000;return{al:CORE.yatirimAl('gunes'),yat:S.yat,hedef:CORE.hedefDurum('gunes').r.map(x=>x.ad+' '+x.v+'/'+x.h),tahmin:['gunes','kuyu','tank'].map(k=>Math.round(CORE.tahmin(k).tas)),ay:CORE.ayAdi()}})));
+await p.evaluate(()=>panelAc('gider'));await p.waitForTimeout(1200);await p.evaluate(()=>document.getElementById('pnlB').scrollTop=9999);await p.waitForTimeout(300);await p.screenshot({path:'yt_kilit.png'});
+// hedefleri tamamla: 15 teslimat, ₺3 milyon satış, 2 ay geçsin
+console.log('açılış',JSON.stringify(await p.evaluate(()=>{const S=CORE.S();S.teslimSayisi=15;S.ciro=3e6;Z.d+=60;S.sonT=null;CORE.tick();CORE.yeniGun();return{acilan:S.acilan,ay:CORE.ayAdi(),gunesBuAy:Math.round(CORE.tahmin('gunes').buAy)}})));
+await p.evaluate(()=>{CORE.S().kasa=900000});await p.evaluate(()=>panelAc('gider'));await p.waitForTimeout(300);
 // üçünü de al (panel düğmeleriyle)
 for(const k of['gunes','kuyu','tank']){await p.evaluate(k=>document.querySelector(`#pnl [data-a="yat:${k}"]`).click(),k);await p.waitForTimeout(150)}
 
 await p.evaluate(()=>document.querySelector('#pnl [data-a="tankDoldur"]').click());
 const st=await p.evaluate(()=>{const S=CORE.S();return{yat:S.yat,tank:S.tankL,kasa:S.kasa}});console.log('alındı',JSON.stringify(st));
-const g2=await p.evaluate(()=>{const d0=Z.d;adv(1440);const g=CORE.S().ist[d0+1]?CORE.gunler(2)[0]:null;return g&&{kwh:g.kwh,seb:g.sebeke,pv:g.pv,sat:g.pvSat,su:g.su,kuyu:g.suKuyu,el:g.gid.elektrik,suTL:g.gid.su,gel:g.gel,tas:g.tas}});
+const g2=await p.evaluate(()=>{adv(1440);const g=CORE.gunler(2)[0];return g&&{kwh:g.kwh,seb:g.sebeke,pv:g.pv,sat:g.pvSat,su:g.su,kuyu:g.suKuyu,el:g.gid.elektrik,suTL:g.gid.su,gel:g.gel,tas:g.tas}});
 console.log('yatırımlı gün',JSON.stringify(g2));
 // sefer: tanktan mazot
 const sf=await p.evaluate(()=>{const S=CORE.S(),k0=S.kasa,t0=S.tankL;const o=S.siparisler[0];const y=o&&CORE.gonder(o.k,o.n,250);return{gitti:!!y,kasaFark:S.kasa-k0,tank:t0+'→'+S.tankL,tahmin:['gunes','kuyu','tank'].map(k=>Math.round(CORE.tahmin(k).tas))}});

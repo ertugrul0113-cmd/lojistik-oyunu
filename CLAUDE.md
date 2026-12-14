@@ -2,6 +2,14 @@
 
 Telefonda yatay oynanan, three.js ile yapılmış lojistik ve üretim strateji oyunu. Oyuncu Türkçe yazar, cevaplar Türkçe olur.
 
+## Temel ilke: ZOR OYUN
+Oyuncu zor bir oyun istiyor. Her adım, her aşama ve eklenen her özellik bu temelle tasarlanır:
+- Hiçbir şey düşünmeden alınacak kadar iyi olmamalı. Her yatırım ve kolaylık bir karardır: nakdi sıkıştırır, riski vardır ya da fırsat maliyeti taşır.
+- Yatırımlar kendini uzun sürede öder (şimdilik 6-12 oyun ayı) ve çoğu baştan açık değildir, hedefle açılır.
+- Para kolay gelmez: giderler sürekli akar, ay sonu ödemesi gerçek bir baskıdır. Yeni gelir kaynağı eklerken giderini ve sınırını da ekle.
+- Ama haksız değil: olaylar önceden duyurulur, sayılar kartlarda açıkça görünür; zorluk oyuncunun kararlarından gelir, şanstan değil.
+- Yeni bir özellik önerirken ya da sayı seçerken "bu oyunu kolaylaştırıyor mu?" diye sor ve cevabını oyuncuya söyle.
+
 ## Nerede yayında
 - GitHub Pages (asıl oyun, ana ekrana eklenen uygulama): https://ertugrul0113-cmd.github.io/lojistik-oyunu/ (repo kökündeki index.html, tesis.html, world.json, manifest, simgeler).
 - Claude artifact (eski yol, artık ikincil): slug 023d40b8-ed50-4cd5-ae98-5e021759d34e.
