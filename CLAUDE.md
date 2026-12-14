@@ -19,18 +19,18 @@ Oyuncu zor bir oyun istiyor. Her adım, her aşama ve eklenen her özellik bu te
 Kökteki index.html ve tesis.html üretilir. Değişiklikler kaynak/ içinde yapılır, sonra derlenir:
 
     cd kaynak
-    python3 game_patch.py && python3 game_patch2.py && python3 game_patch3.py && python3 game_patch4.py && python3 game_patch5.py && python3 game_patch6.py && python3 game_patch7.py && python3 game_patch8.py && python3 game_patch9.py && python3 game_patch10.py && python3 game_patch11.py && python3 game_patch12.py && python3 game_patch13.py && python3 game_patch14.py
+    python3 game_patch.py && python3 game_patch2.py && python3 game_patch3.py && python3 game_patch4.py && python3 game_patch5.py && python3 game_patch6.py && python3 game_patch7.py && python3 game_patch8.py && python3 game_patch9.py && python3 game_patch10.py && python3 game_patch11.py && python3 game_patch12.py && python3 game_patch13.py && python3 game_patch14.py && python3 game_patch15.py
     python3 tesis_patch.py && python3 tesis_patch2.py && python3 tesis_patch3.py && python3 tesis_patch4.py && python3 tesis_patch5.py && python3 tesis_patch6.py && python3 tesis_patch7.py && python3 tesis_patch8.py && python3 tesis_patch9.py
     python3 gh_build.py      # kaynak/oyun/* -> repo köküne kopyalar, manifest ve simgeleri ekler
 
 - kaynak/oyun/v01.html: harita sahnesi (taban). core2.html: oyun çekirdeği (CORE: kasa, saat, üretim, seferler, istatistik). panel.html: kontrol paneli.
-- game_patch.py taban + core'u birleştirip kaynak/oyun/index.html yazar; 2, 3, 4, 5 onu yerinde yamalar (5: Filo ekranı, nakliye firmaları, şehir kartında "Taşımayı firmaya ver"; 6: rampa sırası durumu; 7: Banka ekranı; 8: Yönetim ekranı, fazla mesai; 9: elektrikli tır şehir kartı; 10: dönüş yükü; 11: boş dönen araç %15 hızlı, ilerleme CORE.ilerle(y,t) ile hesaplanır; 12: tır ve dorse marketi, Market ekranı ve 3D vitrin; 13: sipariş serisi, büyük sipariş, bant seviyesi, otomatik tedarik, başlangıç kasası ₺125.000, firma tırı turuncu; 14: alma-kiralama dengesi, itibar, rakipler, döviz ve çekler).
+- game_patch.py taban + core'u birleştirip kaynak/oyun/index.html yazar; 2, 3, 4, 5 onu yerinde yamalar (5: Filo ekranı, nakliye firmaları, şehir kartında "Taşımayı firmaya ver"; 6: rampa sırası durumu; 7: Banka ekranı; 8: Yönetim ekranı, fazla mesai; 9: elektrikli tır şehir kartı; 10: dönüş yükü; 11: boş dönen araç %15 hızlı, ilerleme CORE.ilerle(y,t) ile hesaplanır; 12: tır ve dorse marketi, Market ekranı ve 3D vitrin; 13: sipariş serisi, büyük sipariş, bant seviyesi, otomatik tedarik, başlangıç kasası ₺125.000, firma tırı turuncu; 14: alma-kiralama dengesi, itibar, rakipler, döviz ve çekler; 15: gerçek dönemler, tomruk ithali, rakip tırı haritada, panel grafikleri).
 - tesis_patch.py kaynak/tesis/index.html'den kaynak/oyun/tesis.html yazar; 2, 3, 4, 5 onu yamalar (5: tasarruf yatırımlarının tesiste görünmesi, 6: Rampa 2'nin kayda geçmesi ve rampa sırası; 7: depo içi gerçek stok, raf kodu, son konan palet; 8: dönen tırın tesise girişi CORE.asama ile; 9: firma tırı turuncu ve rampada yüklenir, depo içi rampa kapıları, dış arazi çim/bordür/ağaç).
 - Yeni değişiklik: yeni bir game_patch12.py / tesis_patch9.py yaz (R(a,b) her eski metnin tam bir kez geçtiğini doğrular) ya da kaynak dosyayı düzenle.
 - core_patch4.py core2.html'e zaten uygulandı; tekrar çalıştırma.
 
 ## Test
-kaynak/test/ içinde Playwright betikleri (t_v10.js, t_v11.js, t_v12.js: tasarruf yatırımları, t_v13.js: nakliye firmaları, t_v14.js: rampa sırası, t_v15.js: banka, t_v16.js: depo içi, t_v17.js: yönetim ve fazla mesai, t_v18.js: elektrikli tır enerjisi, t_v19.js: dönüş yükü, t_v20.js: boş dönüş hızı, t_v21.js: market, t_v22.js: v1.4 notlar paketi, t_v23.js: v1.5 denge, itibar, rakip, döviz, çek). three@0.128 gerekir: `mkdir -p kaynak/test/t3 && cd kaynak/test/t3 && npm i three@0.128.0` (betikler t3/node_modules yolunu kullanır, kaynak/test içinden çalıştır). Oyunu `python3 -m http.server 8765` ile kaynak/oyun klasöründen sun. Kayıt localStorage'da (anahtar lojistik_kayit); sürümler arasında eski kayıt yüklenebilmeli.
+kaynak/test/ içinde Playwright betikleri (t_v10.js, t_v11.js, t_v12.js: tasarruf yatırımları, t_v13.js: nakliye firmaları, t_v14.js: rampa sırası, t_v15.js: banka, t_v16.js: depo içi, t_v17.js: yönetim ve fazla mesai, t_v18.js: elektrikli tır enerjisi, t_v19.js: dönüş yükü, t_v20.js: boş dönüş hızı, t_v21.js: market, t_v22.js: v1.4 notlar paketi, t_v23.js: v1.5 denge, itibar, rakip, döviz, çek, t_v24.js: v1.6 dönem, ithal tomruk, rakip tırı, panel). three@0.128 gerekir: `mkdir -p kaynak/test/t3 && cd kaynak/test/t3 && npm i three@0.128.0` (betikler t3/node_modules yolunu kullanır, kaynak/test içinden çalıştır). Oyunu `python3 -m http.server 8765` ile kaynak/oyun klasöründen sun. Kayıt localStorage'da (anahtar lojistik_kayit); sürümler arasında eski kayıt yüklenebilmeli.
 
 ## Durum (son oturum)
 v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen araç %15 hızlı, AYAR.bosDonus=.85). Yeni işler için yeni bir çalışma dalı aç; main'e göndermeden önce oyuncuya sor.
@@ -55,6 +55,12 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Rakipler (Akın Kereste, Boğaz Orman Ürünleri): siparişlerin %35'ine teklif, fiyat %4 düşer, duyurulan sürede sefere başlanmazsa siparişi alır (rakipIsle). Yönetim'de Rakipler kartı.
 - Döviz (AYAR.doviz): ihracat siparişi İstanbul'dan, %25 primli, € öder → S.doviz.eur; kur her gün değişir; Banka'da bozdurma, %1 makas.
 - Çek (AYAR.cek): siparişlerin %30'u 30 gün vadeli çek (%8 fazla, risk kartta); kırdırma ayda %3,5, karşılıksızda rücu; avukat %50 ihtimalle 20 günde %10 payla tahsil.
+
+### v1.6 Dönemler, tomruk ithali, rakip tırları, panel grafikleri
+- Dönem artık gerçek (S.donem, AYAR.donemler): Esnaf → Bölge firması (40 teslimat, ₺4M ciro, itibar 55; ₺250k, +₺90k/ay ofis) → Ulusal firma (120, ₺15M, 65, 3 tır; ₺900k, +₺220k/ay) → İhracatçı (250, ₺40M, 75; ₺2M, +₺350k/ay). Alttaki Dönem düğmesi hedef penceresini açar, "geç" düğmesi orada. Ekip gideri kategori 'ofis', ay sonu kalemlerinde. İhracat İhracatçı döneminde açılır. Ücretsiz dönem önizlemesi kaldırıldı.
+- Yerli tomruk aynı anda en fazla 2 tır (AYAR.yerliMax). İthal tomruk (AYAR.ithal, Bölge firması dönemi): 24 ton, $55/ton dolar kuruyla + ₺8.000 gümrük, 3 günde gelir; bugünkü kurla yerliden ~%5 pahalı, tesis kartında düğme.
+- Rakip siparişi kapınca CORE 'rakip' olayı yayar; haritada rakibin tırı (Akın Bursa'dan, Boğaz İstanbul'dan) o şehre gider, Rakipler düğmesine bağlı.
+- Panel Genel bakış: itibar ve € kuru 30 günlük çizgi (S.itGec, S.kurGec, S.usdGec), açık çekler kartı. ln(vals,labels,lo) alt sınır alır.
 
 ## Sıradaki işler
 Oyuncunun yeni notları. Fikirler: rakip tırlarının kaptığı siparişe gitmesi, tomruk ithali (dolar), panelde itibar/döviz grafiği.

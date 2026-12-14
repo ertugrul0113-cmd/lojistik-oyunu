@@ -1,0 +1,28 @@
+// v1.6: dönemler, ithal tomruk, rakip tırı haritada, panel grafikleri
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())});
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2000);
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+log('başlangıç',await p.evaluate(()=>({kasa:CORE.S().kasa,oto:CORE.S().otoBesle,aktarSure:CORE.AYAR.aktarSure})));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=5){Z.m+=5;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('dönem0',await p.evaluate(()=>({d:CORE.donem(),btn:document.getElementById('eraB').textContent,ac:__harita.CITIES.filter(c=>c.pin.visible).length})));
+log('ithal kilit',await p.evaluate(()=>({t:CORE.ithalTeklif(),r:CORE.ithalSiparis()})));
+log('yerli sınır',await p.evaluate(()=>{const S=CORE.S();S.kasa=5e6;S.tomruk=0;S.tomrukYolda=[];return[CORE.tomrukSiparis(),CORE.tomrukSiparis(),CORE.tomrukSiparis(),S.tomrukYolda.length]}));
+log('atla erken',await p.evaluate(()=>CORE.donemAtla()));
+log('atla',await p.evaluate(()=>{const S=CORE.S();S.teslimSayisi=40;S.itibar=60;S.gecmis.unshift({gun:S.gun,t:'test ciro',m:4100000,kat:'satis'});S.ciro=(S.ciro||0)+4100000;const h=CORE.donemHTML();const k0=S.kasa;const r=CORE.donemAtla();return{r,d:CORE.donem(),harca:k0-S.kasa,btn:document.getElementById('eraB').textContent,ac:__harita.CITIES.filter(c=>c.pin.visible).length,kalem:CORE.ayKalemler?CORE.ayKalemler().filter(x=>/ofis/i.test(x[0])):null,html:h.replace(/<[^>]+>/g,' ').slice(0,300)}}));
+log('ithal',await p.evaluate(()=>{const S=CORE.S();S.tomruk=0;const k0=S.kasa;const t=CORE.ithalTeklif();const r=CORE.ithalSiparis();return{t,r,harca:k0-S.kasa,yol:S.tomrukYolda.map(x=>[x.ton,!!x.ithal])}}));
+log('rakip tır',await p.evaluate(()=>{const S=CORE.S();S.yolda=[];S.seri=[];document.getElementById('rivals').classList.add('on');const n0=__harita.vehicles.length;S.siparisler=[{id:702,k:'ank',n:'Ankara',adet:10,top:10,fiyat:9000,son:CORE.T()+3000,birikim:0,teslim:0,rakip:{id:'b',ad:'Boğaz Orman Ürünleri',t:CORE.T()+10}}];adv(30);const v=__harita.vehicles.filter(v=>v.owner==='b'&&v.rakipMsg);return{yeni:__harita.vehicles.length-n0,v:v.map(x=>[x.rakipMsg,x.oneway,x.g.visible])}}));
+await p.waitForTimeout(1500);await p.screenshot({path:'v16_rakip.png'});
+await p.evaluate(()=>adv(3*1440));
+await p.evaluate(()=>document.querySelector('#eraB').click());await p.waitForTimeout(400);await p.screenshot({path:'v16_donem.png'});
+await p.evaluate(()=>{closePop();showCity(__harita.CITIES.find(c=>c.k==='tek'))});await p.waitForTimeout(400);await p.screenshot({path:'v16_tesis.png'});
+log('ithal kart',await p.evaluate(()=>[...document.querySelectorAll('[data-a=ithal]')].map(b=>b.textContent)));
+await p.evaluate(()=>panelAc('genel'));await p.waitForTimeout(800);await p.evaluate(()=>{const b=document.querySelector('#pnl .b')||document.querySelector('#pnlB');if(b)b.scrollTop=9999});await p.waitForTimeout(400);await p.screenshot({path:'v16_panel.png'});
+log('panel',await p.evaluate(()=>[...document.querySelectorAll('#pnl h3')].map(h=>h.textContent).filter(t=>/İtibar|kuru|Çek/.test(t))));
+log('ERRS',errs);await b.close()})();
