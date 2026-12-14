@@ -62,7 +62,7 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Rakip siparişi kapınca CORE 'rakip' olayı yayar; haritada rakibin tırı (Akın Bursa'dan, Boğaz İstanbul'dan) o şehre gider, Rakipler düğmesine bağlı.
 - Panel Genel bakış: itibar ve € kuru 30 günlük çizgi (S.itGec, S.kurGec, S.usdGec), açık çekler kartı. ln(vals,labels,lo) alt sınır alır.
 
-### v1.7 Oyuncu notları (dal oyuncu-notlari-v17)
+### v1.7 Oyuncu notları (main'de, yayında 2026-12-14)
 - Vardiya düzeni (AYAR.vardiyaDuzen, S.vardiyaN, Yönetim > İnsan kaynakları): 1 vardiya 08–16, 2 vardiya 08–24 (+₺150k/ay), 3 vardiya 7/24 (+₺340k/ay). Bant her 8 saatte 10 palet (seviyeye göre). Çok vardiyada fazla mesai yok. vUygula() AYAR.vardiya'yı ayarlar.
 - Toplu siparişte şehir kartı ve harita etiketi "kalan X / Y" gösterir, kartta ilerleme çubuğu.
 - Oyun tesiste başlar (tesisteBasla). "Not al" kalktı; sağ altta 10× test hızı düğmesi (#notBtn.hiz, kaydedilmez). Kayıt silme Ayarlar > Kayıt.
