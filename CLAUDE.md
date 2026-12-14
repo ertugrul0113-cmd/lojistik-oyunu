@@ -19,13 +19,13 @@ Oyuncu zor bir oyun istiyor. Her adım, her aşama ve eklenen her özellik bu te
 Kökteki index.html ve tesis.html üretilir. Değişiklikler kaynak/ içinde yapılır, sonra derlenir:
 
     cd kaynak
-    python3 game_patch.py && python3 game_patch2.py && python3 game_patch3.py && python3 game_patch4.py && python3 game_patch5.py && python3 game_patch6.py && python3 game_patch7.py && python3 game_patch8.py && python3 game_patch9.py && python3 game_patch10.py && python3 game_patch11.py && python3 game_patch12.py && python3 game_patch13.py && python3 game_patch14.py && python3 game_patch15.py
-    python3 tesis_patch.py && python3 tesis_patch2.py && python3 tesis_patch3.py && python3 tesis_patch4.py && python3 tesis_patch5.py && python3 tesis_patch6.py && python3 tesis_patch7.py && python3 tesis_patch8.py && python3 tesis_patch9.py
+    python3 game_patch.py && python3 game_patch2.py && python3 game_patch3.py && python3 game_patch4.py && python3 game_patch5.py && python3 game_patch6.py && python3 game_patch7.py && python3 game_patch8.py && python3 game_patch9.py && python3 game_patch10.py && python3 game_patch11.py && python3 game_patch12.py && python3 game_patch13.py && python3 game_patch14.py && python3 game_patch15.py && python3 game_patch16.py
+    python3 tesis_patch.py && python3 tesis_patch2.py && python3 tesis_patch3.py && python3 tesis_patch4.py && python3 tesis_patch5.py && python3 tesis_patch6.py && python3 tesis_patch7.py && python3 tesis_patch8.py && python3 tesis_patch9.py && python3 tesis_patch10.py
     python3 gh_build.py      # kaynak/oyun/* -> repo köküne kopyalar, manifest ve simgeleri ekler
 
 - kaynak/oyun/v01.html: harita sahnesi (taban). core2.html: oyun çekirdeği (CORE: kasa, saat, üretim, seferler, istatistik). panel.html: kontrol paneli.
-- game_patch.py taban + core'u birleştirip kaynak/oyun/index.html yazar; 2, 3, 4, 5 onu yerinde yamalar (5: Filo ekranı, nakliye firmaları, şehir kartında "Taşımayı firmaya ver"; 6: rampa sırası durumu; 7: Banka ekranı; 8: Yönetim ekranı, fazla mesai; 9: elektrikli tır şehir kartı; 10: dönüş yükü; 11: boş dönen araç %15 hızlı, ilerleme CORE.ilerle(y,t) ile hesaplanır; 12: tır ve dorse marketi, Market ekranı ve 3D vitrin; 13: sipariş serisi, büyük sipariş, bant seviyesi, otomatik tedarik, başlangıç kasası ₺125.000, firma tırı turuncu; 14: alma-kiralama dengesi, itibar, rakipler, döviz ve çekler; 15: gerçek dönemler, tomruk ithali, rakip tırı haritada, panel grafikleri).
-- tesis_patch.py kaynak/tesis/index.html'den kaynak/oyun/tesis.html yazar; 2, 3, 4, 5 onu yamalar (5: tasarruf yatırımlarının tesiste görünmesi, 6: Rampa 2'nin kayda geçmesi ve rampa sırası; 7: depo içi gerçek stok, raf kodu, son konan palet; 8: dönen tırın tesise girişi CORE.asama ile; 9: firma tırı turuncu ve rampada yüklenir, depo içi rampa kapıları, dış arazi çim/bordür/ağaç).
+- game_patch.py taban + core'u birleştirip kaynak/oyun/index.html yazar; 2, 3, 4, 5 onu yerinde yamalar (5: Filo ekranı, nakliye firmaları, şehir kartında "Taşımayı firmaya ver"; 6: rampa sırası durumu; 7: Banka ekranı; 8: Yönetim ekranı, fazla mesai; 9: elektrikli tır şehir kartı; 10: dönüş yükü; 11: boş dönen araç %15 hızlı, ilerleme CORE.ilerle(y,t) ile hesaplanır; 12: tır ve dorse marketi, Market ekranı ve 3D vitrin; 13: sipariş serisi, büyük sipariş, bant seviyesi, otomatik tedarik, başlangıç kasası ₺125.000, firma tırı turuncu; 14: alma-kiralama dengesi, itibar, rakipler, döviz ve çekler; 15: gerçek dönemler, tomruk ithali, rakip tırı haritada, panel grafikleri; 16: v1.7 vardiya düzeni, kalan sipariş, tesiste başlangıç, 10× düğmesi, Süleymanpaşa tır kiralama, muhasebe tablosu).
+- tesis_patch.py kaynak/tesis/index.html'den kaynak/oyun/tesis.html yazar; 2, 3, 4, 5 onu yamalar (5: tasarruf yatırımlarının tesiste görünmesi, 6: Rampa 2'nin kayda geçmesi ve rampa sırası; 7: depo içi gerçek stok, raf kodu, son konan palet; 8: dönen tırın tesise girişi CORE.asama ile; 9: firma tırı turuncu ve rampada yüklenir, depo içi rampa kapıları, dış arazi çim/bordür/ağaç; 10: v1.7 renkli ve geniş kampüs, gece/gündüz görüşü, üretim makinesine yaklaşma, depo yükleme rampaları görünümü, hızlı forkliftler, bant seviyesi kartta).
 - Yeni değişiklik: yeni bir game_patch12.py / tesis_patch9.py yaz (R(a,b) her eski metnin tam bir kez geçtiğini doğrular) ya da kaynak dosyayı düzenle.
 - core_patch4.py core2.html'e zaten uygulandı; tekrar çalıştırma.
 
@@ -61,6 +61,16 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Yerli tomruk aynı anda en fazla 2 tır (AYAR.yerliMax). İthal tomruk (AYAR.ithal, Bölge firması dönemi): 24 ton, $55/ton dolar kuruyla + ₺8.000 gümrük, 3 günde gelir; bugünkü kurla yerliden ~%5 pahalı, tesis kartında düğme.
 - Rakip siparişi kapınca CORE 'rakip' olayı yayar; haritada rakibin tırı (Akın Bursa'dan, Boğaz İstanbul'dan) o şehre gider, Rakipler düğmesine bağlı.
 - Panel Genel bakış: itibar ve € kuru 30 günlük çizgi (S.itGec, S.kurGec, S.usdGec), açık çekler kartı. ln(vals,labels,lo) alt sınır alır.
+
+### v1.7 Oyuncu notları (dal oyuncu-notlari-v17)
+- Vardiya düzeni (AYAR.vardiyaDuzen, S.vardiyaN, Yönetim > İnsan kaynakları): 1 vardiya 08–16, 2 vardiya 08–24 (+₺150k/ay), 3 vardiya 7/24 (+₺340k/ay). Bant her 8 saatte 10 palet (seviyeye göre). Çok vardiyada fazla mesai yok. vUygula() AYAR.vardiya'yı ayarlar.
+- Toplu siparişte şehir kartı ve harita etiketi "kalan X / Y" gösterir, kartta ilerleme çubuğu.
+- Oyun tesiste başlar (tesisteBasla). "Not al" kalktı; sağ altta 10× test hızı düğmesi (#notBtn.hiz, kaydedilmez). Kayıt silme Ayarlar > Kayıt.
+- Süleymanpaşa Tır Kiralama: baştan açık, tek tır, ₺4.200/gün, en az 10 gün peşin. Filo'daki market kartı kalktı.
+- Otomatik besleme besleme alanını dolu tutar (kapasite−4 altında taşır), açıkken tesis kartında elle aktar düğmesi yok.
+- Bant seviyesi tesis kartında (P.bantSonraki, P.bantDugme, #tBant). Hedef aynı: 30 teslimat + ₺1,2M.
+- Muhasebe: bugün / dün / 7 gün / 30 gün tablosu.
+- Tesis: tesis_patch10 M() sRGB→doğrusal renk, 300 m arazi, komşu kampüs binaları (KOMSU), yollar, tepeler, 420 ağaç, tarlalar; Görüş düğmesi (saate göre/gündüz/gece, localStorage tesis_gorus); Üretim makinesi, Depo içine gir, Yükleme rampaları (rampaBak) görünümleri; içeride sadece Depo/Rampa ve Dışarı çık; forkliftler ~2 kat hızlı.
 
 ## Sıradaki işler
 Oyuncunun yeni notları. Fikirler: rakip tırlarının kaptığı siparişe gitmesi, tomruk ithali (dolar), panelde itibar/döviz grafiği.
