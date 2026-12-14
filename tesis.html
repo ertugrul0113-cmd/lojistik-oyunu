@@ -602,6 +602,12 @@ for(const s of SLOTS){if(!P&&s!==FOUND&&R()>.86)continue;occ++;const hgt=.78+R()
 inst(box,upM,ups);inst(box,beamM,bms);const palI=inst(box,palM,pls);
 const cartI=inst(box,cartM,crs);{const c=new THREE.Color();for(let i=0;i<crs.length;i++){const k=.86+R()*.2;c.setRGB(k,k*(.97+R()*.05),k*(.92+R()*.08));cartI.setColorAt(i,c)}cartI.instanceColor.needsUpdate=true}
 DCAP=slots.length;st.depot=occ;const RAFN=crs.length;if(P)DCAP=P.AYAR.depoKap;
+// raf kodu: koridor (A-E) - bölme - kat
+function rafKod(s){const i=SINGLES.findIndex(x=>Math.abs(x+.525-s.x)<.01);return String.fromCharCode(65+Math.floor(i/2))+'-'+String(s.dir===1?NB[1]+s.b+1:s.b+1).padStart(2,'0')+'-'+(s.l+1)}
+function depoKart(){const S=P.S(),A=P.AYAR,ayr=Math.max(0,st.depot-S.depo),bos=Math.max(0,DCAP-st.depot),son=rafN>0?SLOTS[rafN-1]:null,gun=A.bantPaletVardiya,dolu=S.depo>=A.depoKap;
+ return['Depo','Aynı çatı altında',`<dt>Rafta</dt><dd>${st.depot}/${DCAP} palet</dd>${ayr?`<dt>Sevkiyata ayrılan</dt><dd>${ayr} palet · yükleniyor</dd>`:''}<dt>Boş yer</dt><dd class="${bos<=gun?'dn':''}">${bos} palet</dd><dt>Son konan</dt><dd>${son?rafKod(son)+' · kereste':'—'}</dd><dt>Forklift</dt><dd>${flState}</dd>`,
+  dolu?'<b>Depo dolu: bant durdu.</b> Sevkiyat yapmadan üretim başlamaz.':`Bant vardiyada ${gun} palet üretir: hiç sevk etmezsen depo yaklaşık ${Math.max(1,Math.ceil(bos/gun))} günde dolar ve bant durur. Raf kodu: koridor - bölme - kat.`]}
+function depoBakis(){const s=rafN>0?SLOTS[rafN-1]:SLOTS[0];VIEWS.ins.steps[4]=[[s.x+3.2,s.y+5,s.z+(s.dir===1?7:-7)],[s.x,s.y+.6,s.z]]}
 function rafGoster(n){n=Math.max(0,Math.min(RAFN,n));palI.count=n;cartI.count=n}
 // sarı zemin çizgileri, koridor harfleri, forklift park yerleri
 const yM=new THREE.MeshBasicMaterial({color:0xffc21a});
@@ -751,14 +757,14 @@ const CARDS=[
  ()=>['Hammadde','Dış saha + iç besleme alanı',`<dt>Stok</dt><dd>${Math.round(st.logs)} / ${Math.round(YCAP)} ton tomruk</dd><dt>Gelen</dt><dd>12 ton / tır</dd><dt>Bant çeker</dt><dd>0,7 ton / kütük</dd>`,'Tomruk tırı kantardan sonra yükünü buraya boşaltır. Bant içerideki besleme alanından çeker; oraya sarı yükleyici taşır. Yığınlar stok kadar büyür ya da küçülür.'],
  ()=>['Üretim bandı','Bant 1',`<dt>Ürün</dt><dd>Kereste</dd><dt>Hız</dt><dd>20 adet / saat</dd><dt>İşçi</dt><dd>3 · moral %81</dd><dt>Bant 2-3</dt><dd>Yer ayrılmış</dd>`,'Dışarıdan çatı açılınca da, içeriden de görünür.'],
  ()=>['Paletleme','Bant sonu',`<dt>Palet</dt><dd>${layers}/5 kat</dd><dt>Dolunca</dt><dd>Forklift depoya taşır</dd>`,''],
- ()=>['Depo','Aynı çatı altında',`<dt>Doluluk</dt><dd>${st.depot}/${DCAP} palet</dd><dt>Koridor</dt><dd>5 · A–E</dd><dt>Raf</dt><dd>5 kat</dd><dt>Bulunan</dt><dd>D-02-03</dd><dt>Forklift</dt><dd>${flState}</dd>`,'Koridor harfi, bölme ve kat numarasıyla her palet yerini bulur. Aranan ürün parlayan çerçeveyle gösterilir, forklift yolu ışıklı çizilir.'],
+ ()=>P?depoKart():['Depo','Aynı çatı altında',`<dt>Doluluk</dt><dd>${st.depot}/${DCAP} palet</dd><dt>Koridor</dt><dd>5 · A–E</dd><dt>Raf</dt><dd>5 kat</dd><dt>Bulunan</dt><dd>D-02-03</dd><dt>Forklift</dt><dd>${flState}</dd>`,'Koridor harfi, bölme ve kat numarasıyla her palet yerini bulur. Aranan ürün parlayan çerçeveyle gösterilir, forklift yolu ışıklı çizilir.'],
  ()=>['Mal çıkışı','Sevkiyat rampası',`<dt>Durum</dt><dd>${st.shipState}</dd><dt>Yük</dt><dd>${st.shipLoad}/${P&&S1.q?S1.q:10} palet</dd><dt>Bugün çıkan</dt><dd>${st.outDay} palet</dd><dt>Rampa</dt><dd>${SHIP2?'2 açık':'1 açık · gri kapı boş yer'}</dd>`,'Mal binanın öbür ucundan çıkar. Gri kapıya dokunarak 2. rampayı kurabilirsin.']];
 let sel=-1;
 function besHTML(){if(!P)return'';const S=P.S(),D=P.durum();return`<dl><dt>Besleme alanı</dt><dd>${(Math.floor(S.besleme*10)/10).toLocaleString('tr-TR')} / ${P.AYAR.beslemeKap} ton</dd><dt>Yükleyici</dt><dd>${D.aktarim!==null?'Taşıyor · '+P.sure(D.aktarim):'Sahada bekliyor'}</dd></dl><button class="go" id="tAkt">Banda tomruk aktar</button><button class="go sec" id="tOto">Otomatik besleme: ${S.otoBesle?'açık':'kapalı'}</button>`}
 function tomrukBtn(){return P?`<button class="go" id="tSip">Tomruk sipariş et · ${P.AYAR.tomrukTir} ton · ₺${(P.AYAR.tomrukTir*P.AYAR.tomrukTon).toLocaleString('tr-TR')}</button>`:''}
 function showCard(i){cardK='';card.classList.remove('wide');sel=i;if(i<0){card.hidden=true;return}const[t,s,dl,p,a]=CARDS[i]();card.innerHTML=`<div class="hd"><div><small>${s}</small><b>${t}</b></div><button class="x" aria-label="Kapat">×</button></div><dl>${dl}</dl>${p?`<p>${p}</p>`:''}${a&&!P?`<a href="${a}" target="_blank" rel="noopener">Depo içi deneme sahnesini aç</a>`:''}${i<=1?besHTML()+tomrukBtn():''}`;const ta=card.querySelector('#tAkt');if(ta)ta.onclick=()=>{P.aktar();showCard(i)};const to=card.querySelector('#tOto');if(to)to.onclick=()=>{P.otoBesle(!P.S().otoBesle);showCard(i)};const tb=card.querySelector('#tSip');if(tb)tb.onclick=()=>{if(P.tomrukSiparis())showCard(i)};card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1);markFlow(-1)}}
 function markFlow(i){document.querySelectorAll('#flow button').forEach(b=>b.classList.toggle('on',+b.dataset.s===i))}
-function goStep(i){markFlow(i);showCard(i);
+function goStep(i){if(P&&i===4&&mode==='ins')depoBakis();markFlow(i);showCard(i);
  if(mode==='out'){const v=VIEWS.out.steps[i];if(v[2]&&!roofOpen)setRoof(true);fly(v[0],v[1],1.4)}
  else{const v=VIEWS.ins.steps[i];if(!v){switchTo('out',()=>{const w=VIEWS.out.steps[5];camera.position.set(...w[0]);controls.target.set(...w[1]);markFlow(5);showCard(5)});return}fly(v[0],v[1],1.3)}}
 document.querySelectorAll('#flow button').forEach(b=>b.onclick=()=>goStep(+b.dataset.s));window.tesisAdim=goStep;
@@ -1029,7 +1035,8 @@ function alIs(F,s){const{ax,fx,hf}=rafYol(s);F.j=[
  {k:'mv',x:F.px,z:1.2,s:'Sevkiyat için palete gidiyor'},{k:'mv',x:ax,z:1.2},{k:'mv',x:ax,z:s.z},{k:'don',h:hf},{k:'kal',y:s.y,s:'Raftan alıyor'},{k:'mv',x:fx,z:s.z},
  {k:'f',f:()=>{F.yuk.visible=true;rafN--;rafGoster(rafN)}},{k:'mv',x:ax,z:s.z,geri:1},{k:'kal',y:0,s:'Mal çıkışına taşıyor'},{k:'mv',x:ax,z:1.2},{k:'mv',x:31.4,z:1.2},{k:'mv',x:31.4,z:-1.5},
  {k:'f',f:()=>{F.yuk.visible=false}},{k:'mv',x:31.4,z:1.2,geri:1,s:'Geri dönüyor'},{k:'mv',x:F.px,z:F.pz},{k:'don',h:0,s:'Bekliyor'}]}
-function depoYonet(dt){if(!P||!FK.length)return;const hedef=Math.max(0,Math.min(RAFN,st.depot));
+let isN=-2;function isaretle(){if(isN===rafN)return;isN=rafN;const s=rafN>0?SLOTS[rafN-1]:null;[fBox,fEdge].forEach(o=>o.visible=!!s);if(!s)return;fBox.position.set(s.x,s.y+.14+(s.h||.9)/2,s.z);fEdge.position.copy(fBox.position)}
+function depoYonet(dt){if(!P||!FK.length)return;isaretle();const hedef=Math.max(0,Math.min(RAFN,st.depot));
  if(rafN<0){rafN=hedef;rafGoster(rafN)}
  if(FK.every(F=>!F.j.length)){if(hedef-rafN>3){rafN=hedef-3;rafGoster(rafN)}if(rafN-hedef>3){rafN=hedef+3;rafGoster(rafN)}
   if(hedef>rafN)koyIs(FL2,SLOTS[rafN]);else if(hedef<rafN)alIs(FL3,SLOTS[rafN-1])}
@@ -1046,7 +1053,7 @@ function yatGoster(){if(!P)return;const Y=P.S().yat||{};
  TANKP.forEach(o=>o.visible=!!Y.tank);labels.forEach(L=>{if(/Mazot tankı/.test(L.el.innerHTML))L.hide=!Y.tank})}
 window.tesisBak=k=>{if(mode!=='out'){switchTo('out',()=>tesisBak(k));return}const v={gunes:[[10,34,40],[0,5,0]],kuyu:[[20,20,-14],[9,1,-36]],tank:[[48,20,-14],[36,1,-36]]}[k];if(!v)return;if(roofOpen)setRoof(false);fly(v[0],v[1],1.4)};
 window.tesisOlay=(e,a)=>{if(!P)return;if(e==='yatirim')yatGoster();if(e==='tomruk')logQ++;if(e==='sefer'&&a)SKUYRUK.push(a.id);if(e==='goster'){rafN=-1;FK.forEach(F=>{F.j=[];F.yuk.visible=false;F.x=F.px;F.z=F.pz;F.cy=0});camera.aspect=W()/H();camera.updateProjectionMatrix();renderer.setSize(W(),H())}};
-if(P){document.body.classList.add('oyun');
+if(P){document.body.classList.add('oyun');[fBeam,fRing].forEach(o=>o.visible=false);labels.forEach(L=>{if(/Ürün bulundu/.test(L.el.innerHTML))L.hide=true});
  CFG.roofPV=false;CFG.fieldPV=false;CFG.wt=0;CFG.gen=0;CFG.bat=false;CFG.kuyu=false;CFG.golet=false;applyCFG();
  EN.children.forEach((c,i)=>{if(i>0)c.visible=false});[SU,SJ,FIELD,ROOFPV,...WT.map(w=>w.g)].forEach(o=>o.visible=false);
  ribbons.forEach(m=>{if(m.parent===OUT||(m.parent===INS&&m.position.x>13))m.visible=false});
