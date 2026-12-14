@@ -1,0 +1,27 @@
+// v1.8: duyurulan olaylar (yol, fabrika, depo, müşteri, piyasa)
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())});
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2000);
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=10){Z.m+=10;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('başlangıç',await p.evaluate(()=>{const d=CORE.rakipDurum().d;return Object.values(d).map(x=>[x.guc,x.donem,x.sube])}));
+log('büyüme 60 gün',await p.evaluate(()=>{const S=CORE.S();S.kasa=5e7;for(let i=0;i<60;i++){Z.d++;CORE.yeniGun()}const D=CORE.rakipDurum();return{d:Object.values(D.d).map(x=>[x.guc,x.donem,x.sube]),plan:D.plan.map(p=>p.n),savas:!!D.savas}}));
+log('dönem atla',await p.evaluate(()=>{CORE.rakipGucEkle('a',1.2);const D=CORE.rakipDurum();return{a:[D.d.a.guc,D.d.a.donem],plan:D.plan.map(p=>[p.id,p.n])}}));
+log('şube açılır',await p.evaluate(()=>{for(let i=0;i<11;i++){Z.d++;CORE.yeniGun()}return CORE.rakipDurum().d.a.sube}));
+log('temsilci',await p.evaluate(()=>{const S=CORE.S();const k0=CORE.ayKalemler().length;CORE.rakipTemsilci('bur');const ak=CORE.ayKalemler().filter(x=>/temsilci/.test(x[0]));return{tem:S.temsilci,ak}}));
+log('fiyat savaşı',await p.evaluate(()=>{const S=CORE.S();const f0=CORE.sehirler?0:0;S.fiyatSavas={id:'b',ad:'Boğaz',bas:CORE.T()-10,bit:CORE.T()+1440,oran:.08};S.siparisler=[];let a=[];for(let i=0;i<30;i++){S.siparisler=[];const o=CORE.siparisUret();if(o&&!o.rakip&&!o.cek&&!o.buyuk&&!o.urun)a.push(o.fiyat)}S.fiyatSavas=null;let b=[];for(let i=0;i<30;i++){S.siparisler=[];const o=CORE.siparisUret();if(o&&!o.rakip&&!o.cek&&!o.buyuk&&!o.urun)b.push(o.fiyat)}const av=x=>Math.round(x.reduce((s,v)=>s+v,0)/Math.max(1,x.length));return{savas:av(a),normal:av(b)}}));
+log('rakip teklif oranı',await p.evaluate(()=>{const S=CORE.S();S.temsilci={};const k=CORE.rakipDurum().d.a.sube;let r={};for(const tem of [0,1]){S.temsilci=tem?{bur:1}:{};let n=0,v=0;for(let i=0;i<400;i++){S.siparisler=[];const o=CORE.siparisUret();if(o&&o.k==='bur'){n++;if(o.rakip)v++}}r[tem?'temsilci':'yok']=[v,n]}return r}));
+log('kredi teklif',await p.evaluate(()=>{const S=CORE.S();S.donem=1;S.ciro=1e7;const g=CORE.gunler(30);for(const x of Object.values(S.ist))x.gel&&(x.gel.satis=150000);return CORE.yatTeklif('sunta')}));
+log('krediyle kur',await p.evaluate(()=>{const S=CORE.S();S.kasa=1500000;const k0=S.kasa;const ok=CORE.yatKredi('sunta');const kr=S.banka.kredi.filter(k=>k.yat);return{ok,hat:S.suntaHat,kasaFark:S.kasa-k0,kredi:kr.map(k=>[k.ana,k.faiz,k.vade,k.taksit])}}));
+log('ay sonu kalemleri',await p.evaluate(()=>CORE.ayKalemler().filter(x=>/Kredi/.test(x[0]))));
+log('muaccel',await p.evaluate(()=>{const S=CORE.S();const n0=S.banka.not;S.kasa=-100000;const r=[];for(let i=0;i<11;i++){Z.d++;CORE.yeniGun();r.push(S.banka.kredi.filter(k=>k.yat).length)}return{r,not:[n0,S.banka.not],kasa:Math.round(S.kasa)}}));
+await p.evaluate(()=>{const S=CORE.S();S.kasa=5e6;goScr('yonetim')});await p.waitForTimeout(700);
+await p.evaluate(()=>{const e=[...document.querySelectorAll('#scrB .tile h3')].find(h=>h.textContent==='Rakipler');e&&e.scrollIntoView()});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/claude-0/s/554704540419/scratchpad/rk.png'});
+log('düğme tem',await p.evaluate(()=>{const b=document.querySelector('#scrB [data-y^="tem:"]');const k=b&&b.dataset.y.slice(4);const once=!!(CORE.S().temsilci||{})[k];b&&b.click();return{k,once,sonra:!!(CORE.S().temsilci||{})[k]}}));
+log('ERRS',errs);await b.close()})();
