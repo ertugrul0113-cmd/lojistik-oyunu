@@ -42,7 +42,7 @@ const CORE=(()=>{
   // tır satın alma (ZOR OYUN: hedefle açılır, şoför maaşı ister)
   // banka (v0.7): kredi notu 0-100 (A>=80 B>=60 C>=40 D), faizler yıllık yüzde
   banka:{not0:60,politika0:40,pMin:25,pMax:55,fark:{A:4,B:8,C:14},carpan:{A:1,B:.8,C:.5},limitOran:.25,masraf:.01,vadeler:[3,6,12],erkenCeza:.02,
-   kmhFark:20,mevFark:6,stopaj:.15,kararlar:[-3,-2,0,0,0,2,3,5],notAySonu:3,notEksiAy:-8,notEksiGun:-1},
+   kmhFark:20,mevFark:12,stopaj:.15,kararlar:[-3,-2,0,0,0,2,3,5],notAySonu:3,notEksiAy:-8,notEksiGun:-1},
   tirlar:{dizel:{ad:'Mazotlu tır',fiyat:120000,kap:20,hedef:{teslim:20,ciro:1500000}},ev:{ad:'Elektrikli tır',fiyat:210000,kap:18,hedef:{tir:2,yat:'gunes'}}},
   // nakliye firmaları: şoförlü araç kiralama (en az minGun peşin) ve anahtar teslim taşıma (km başı ücret, güvenilirlik kadar zamanında)
   firmalar:[
@@ -158,22 +158,22 @@ const CORE=(()=>{
  function mevduat(m){const b=BN();m=Math.round(m);if(m>0){if(S.kasa<m){msg('Kasada o kadar para yok');return false}hareket('Mevduata yatırıldı',-m,'mevduat');b.mevduat+=m}
   else if(m<0){m=Math.min(-m,b.mevduat);if(!m)return false;hareket('Mevduattan çekildi',m,'mevduat');b.mevduat-=m;b.mevMin=Math.min(b.mevMin,b.mevduat)}else return false;kaydet();ciz();emit('banka');return true}
  function bankaHTML(){const b=BN(),B=AYAR.banka,d=ZG().d,h=notHarf(b.not),fz=krediFaiz(),lim=krediLimit(),ab=ayBasi(d),kg=ab+AYAR.ayGun-d;
-  const notR={A:'en iyi faiz, tam limit',B:`faiz +${B.fark.B} puan, limitin %80'i`,C:`faiz +${B.fark.C} puan, limitin yarısı`,D:'kredi verilmez'}[h];
+  const notR={A:`faiz +${B.fark.A}, tam limit`,B:`faiz +${B.fark.B}, limit %80`,C:`faiz +${B.fark.C}, limit %50`,D:'kredi verilmez'}[h];
   const sec=(k,v,t)=>`<button data-b="sec:${k}:${v}" class="${BSEC[k]===v?'on':''}">${t}</button>`;
   const ops=lim>0?[.25,.5,1].map(x=>Math.floor(lim*x/10000)*10000).filter((v,i,a)=>v>0&&a.indexOf(v)===i):[];if(!ops.includes(BSEC.t))BSEC.t=ops.length?ops[0]:0;
   const P=BSEC.t,n=BSEC.v,tk=fz!==null&&P?taksitHesap(P,fz,n):0;
   const neden=d<=AYAR.ayGun?`Banka en az 1 aylık faaliyet geçmişi istiyor (${AYAR.ayGun-d+1} gün kaldı).`:h==='D'?'Kredi notu D: banka kredi vermiyor.':lim<=0?'Limit dolu ya da son 30 günde satış yok.':'';
-  const hesap=`<div class="tile"><h3>Hesap ve kredi notu</h3><dl><dt>Kasa</dt><dd class="${S.kasa<0?'dn':''}">₺${f(S.kasa)}</dd><dt>Kredi notu</dt><dd><b>${h}</b> · ${b.not}/100</dd><dt>Bu not</dt><dd>${notR}</dd><dt>Eksi bakiye faizi</dt><dd>%${kmhFaiz()} yıllık · günlük işler</dd></dl>
+  const hesap=`<div class="tile"><h3>Hesap ve kredi notu</h3><dl><dt>Kasa</dt><dd class="${S.kasa<0?'dn':''}">₺${f(S.kasa)}</dd><dt>Kredi notu</dt><dd><b>${h}</b> · ${b.not}/100</dd><dt>Bu not</dt><dd>${notR}</dd><dt>Eksi bakiye faizi</dt><dd>%${kmhFaiz()} yıllık</dd></dl>
    <div class="bar"><i style="width:${b.not}%"></i></div><p>Ay sonu ödemesini kasa eksiye düşmeden yaparsan not +${B.notAySonu}. Hesap eksideyse her gün ${B.notEksiGun}, ay sonu kasa eksiye düşerse ${B.notEksiAy}.</p></div>`;
-  const kredi=`<div class="tile"><h3>Kredi çek</h3><dl><dt>Bugünkü faiz</dt><dd>${fz===null?'—':`%${fz} yıllık (politika %${b.politika} + ${B.fark[h]})`}</dd><dt>Limit</dt><dd>₺${f(lim)}${acikKredi()?` · açık kredi ₺${f(acikKredi())}`:''}</dd><dt>Son 30 gün satış</dt><dd>₺${f(son30Satis())}</dd></dl>
+  const kredi=`<div class="tile"><h3>Kredi çek</h3><dl><dt>Bugünkü faiz</dt><dd>${fz===null?'—':`%${fz} yıllık`}</dd><dt>Limit</dt><dd>₺${f(lim)}${acikKredi()?` · açık kredi ₺${f(acikKredi())}`:''}</dd><dt>Son 30 gün satış</dt><dd>₺${f(son30Satis())}</dd></dl>
    ${neden?`<p>${neden}</p>`:`<div class="seg">${ops.map(v=>sec('t',v,'₺'+f(v))).join('')}</div><div class="seg">${B.vadeler.map(v=>sec('v',v,v+' ay')).join('')}</div>
    <dl><dt>Aylık taksit</dt><dd class="dn">₺${f(tk)} × ${n}</dd><dt>Toplam faiz</dt><dd class="dn">₺${f(tk*n-P)}</dd><dt>Dosya masrafı</dt><dd class="dn">₺${f(Math.round(P*B.masraf))} (peşin)</dd></dl>
    <button class="btn" data-b="kul">Krediyi kullan · +₺${f(P)}</button>`}<p>Faiz imzada sabitlenir. İlk ay sadece geçen günlerin faizi ödenir, taksitler sonraki ay sonundan başlar. Erken kapamada kalan anaparanın %${Math.round(B.erkenCeza*100)}'si ceza.</p></div>`;
   const acik=b.kredi.length?b.kredi.map(k=>{const m=k.kalan+Math.round(k.kalan*B.erkenCeza);return`<div class="tile"><h3>Kredi ${k.id} · ${k.vade} ay · %${k.faiz}</h3><dl><dt>Çekilen</dt><dd>₺${f(k.ana)} · gün ${k.gun}</dd><dt>Kalan anapara</dt><dd>₺${f(k.kalan)}</dd><dt>Taksit</dt><dd class="dn">₺${f(k.taksit)} / ay · ${k.kalanAy} taksit kaldı</dd></dl><button class="btn sec" data-b="kapat:${k.id}" ${S.kasa<m?'disabled':''}>Erken kapat · −₺${f(m)}</button></div>`}).join(''):'';
   const net=mevFaiz()*(1-B.stopaj),bu=Math.round(b.mevMin*mevFaiz()/1200*(1-B.stopaj)),yb=x=>`<button data-b="yat:${x}">+₺${f(x)}</button>`;
-  const mev=`<div class="tile"><h3>Mevduat</h3><dl><dt>Bakiye</dt><dd>₺${f(b.mevduat)}</dd><dt>Faiz</dt><dd>%${mevFaiz()} yıllık · stopaj sonrası %${net.toFixed(1)}</dd><dt>Bu ay sonu</dt><dd class="up">+₺${f(bu)} (${kg} gün sonra)</dd></dl>
-   <div class="seg">${[25000,100000].map(yb).join('')}<button data-b="cek:25000" ${b.mevduat?'':'disabled'}>−₺25.000</button><button data-b="cek:all" ${b.mevduat?'':'disabled'}>Hepsini çek</button></div>
-   <p>Faiz, ay başından beri hesapta hiç inmeden duran tutara işler: ay ortasında yatırılan para bu ay faiz almaz. Mevduattaki para ay sonu ödemesine kendiliğinden gitmez.</p></div>`;
+  const mev=`<div class="tile"><h3>Mevduat</h3><dl><dt>Bakiye</dt><dd>₺${f(b.mevduat)}</dd><dt>Faiz</dt><dd>%${mevFaiz()} · net %${net.toFixed(1).replace('.',',')}</dd><dt>Bu ay sonu</dt><dd class="up">+₺${f(bu)}</dd></dl>
+   <div class="seg">${[25000,100000].map(yb).join('')}</div><div class="seg"><button data-b="cek:25000" ${b.mevduat?'':'disabled'}>−₺25.000</button><button data-b="cek:all" ${b.mevduat?'':'disabled'}>Hepsini çek</button></div>
+   <p>Faiz, ay başından beri hesapta duran tutara işler (ay sonu ${kg} gün sonra); ay ortasında yatırılan para bu ay faiz almaz. Mevduattaki para ay sonu ödemesine kendiliğinden gitmez.</p></div>`;
   const mb=`<div class="tile"><h3>Merkez Bankası</h3><dl><dt>Politika faizi</dt><dd>%${b.politika}</dd><dt>Sonraki karar</dt><dd>${b.karar?`${b.karar.gun-d} gün sonra · ${b.karar.d?`%${b.politika} → %${b.politika+b.karar.d}`:'sabit'} (açıklandı)`:`ayın 15'inde · 8'inde duyurulur`}</dd>${b.sonKarar?`<dt>Son karar</dt><dd>gün ${b.sonKarar.gun} · ${b.sonKarar.d?(b.sonKarar.d>0?'+':'')+b.sonKarar.d+' puan':'sabit'}</dd>`:''}</dl><p>Politika faizi yeni kredilerin, eksi bakiyenin ve mevduatın faizini belirler. Açık kredilerin faizi değişmez.</p></div>`;
   return hesap+kredi+acik+mev+mb}
  function mbHaber(){if(!S)return'';const b=BN(),d=ZG().d;return b.karar?`Faiz kararı ${b.karar.gun-d} gün sonra: ${b.karar.d?`%${b.politika} → %${b.politika+b.karar.d}`:'faiz sabit kalacak'}.`:`Politika faizi %${b.politika}. Sonraki karar ayın 15'inde, 8'inde duyurulur.`}
