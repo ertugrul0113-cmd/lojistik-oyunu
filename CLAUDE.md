@@ -88,7 +88,7 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Siparişlerin %25'i mobilya (4-8 palet), fiyat kerestenin 2,6 katı; yalnız kapalı kasa dorse ya da kamyon (yukTur, dorseUygun; aracBos(km,tur) uygun aracı önce seçer). Nakliye firmasına verilmez, pazara satılmaz.
 - Tesiste kuzeyde Bant 3 binası (x −60…−30, z −62).
 
-### v2.0 Rakiplerin büyümesi ve yatırım kredisi (game_patch23, dalda)
+### v2.0 Rakiplerin büyümesi ve yatırım kredisi (game_patch23; main'de, yayında 2026-12-14)
 - AYAR.rakipBuyu, S.rakipD {guc,donem,sube}: günde +0,012 güç, bizden kaptığı sipariş +0,08, teklif verip bizim bitirdiğimiz −0,04. Güç 2/3/4 → Bölge/Ulusal/İhracatçı; her dönemde yeni şehre şube (10 gün önce duyurulur, S.rakipPlan). Şube şehrinde teklif ihtimali +0,15 ve başlama süresi ×0,75; dönem başına fiyat kırma +%1.
 - Fiyat savaşı (S.fiyatSavas): Bölge firması+ rakip, günde %0,5 ihtimal, 5 gün önce duyurulur, 14 gün fiyatC ×0,92 (İhracatçı ×0,90).
 - Satış temsilcisi (S.temsilci, Rakipler kartında şube başına Tut/Bırak): ayda ₺45k (ofis), o şehirde rakip teklifi %60 azalır, başlama süresi ×1,5.
