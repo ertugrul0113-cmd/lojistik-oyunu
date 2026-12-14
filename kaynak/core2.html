@@ -40,6 +40,9 @@ const CORE=(()=>{
   soforMaas:38000,
   rampa2Fiyat:40000, rampaMaas:32000,      // mal çıkışı rampası 2: kurulum ve forklift operatörünün aylık maaşı (her rampada aynı anda tek araç yüklenir)                          // kendi aracımızın şoförü: aylık maaş + SGK (kiralık araçta kiraya dahil)
   // tır satın alma (ZOR OYUN: hedefle açılır, şoför maaşı ister)
+  // banka (v0.7): kredi notu 0-100 (A>=80 B>=60 C>=40 D), faizler yıllık yüzde
+  banka:{not0:60,politika0:40,pMin:25,pMax:55,fark:{A:4,B:8,C:14},carpan:{A:1,B:.8,C:.5},limitOran:.25,masraf:.01,vadeler:[3,6,12],erkenCeza:.02,
+   kmhFark:20,mevFark:6,stopaj:.15,kararlar:[-3,-2,0,0,0,2,3,5],notAySonu:3,notEksiAy:-8,notEksiGun:-1},
   tirlar:{dizel:{ad:'Mazotlu tır',fiyat:120000,kap:20,hedef:{teslim:20,ciro:1500000}},ev:{ad:'Elektrikli tır',fiyat:210000,kap:18,hedef:{tir:2,yat:'gunes'}}},
   // nakliye firmaları: şoförlü araç kiralama (en az minGun peşin) ve anahtar teslim taşıma (km başı ücret, güvenilirlik kadar zamanında)
   firmalar:[
@@ -64,7 +67,7 @@ const CORE=(()=>{
   tomruk:AYAR.baslangicTomruk,besleme:0,otoBesle:false,aktarim:null,depo:AYAR.baslangicDepo,prog:0,bant:'',
   araclar:[{id:1,ad:'Kamyon 1',tur:'kamyon',firma:'Trakya Nakliyat',firmaId:'trakya',kiralik:true,kap:10,gunluk:2500,sofor:'Ahmet Yılmaz',depoL:300}],
   siparisler:[],sonSiparisT:0,sid:1,yolda:[],tomrukYolda:[],gecmis:[],toplamGelir:0,toplamGider:0,alinan:0,ev:0,
-  bugun:{uretilen:0,giden:0,gelenTir:0},teslimSayisi:0,ist:{},saat:[],fatura:{kwh:0,su:0,sat:0,tas:{}},yat:{},tankL:0,otoMazot:true,tasToplam:{},ciro:0,acilan:{},firmaIs:{},rampa:1});
+  bugun:{uretilen:0,giden:0,gelenTir:0},teslimSayisi:0,ist:{},saat:[],fatura:{kwh:0,su:0,sat:0,tas:{}},yat:{},tankL:0,otoMazot:true,tasToplam:{},ciro:0,acilan:{},firmaIs:{},rampa:1,banka:{not:AYAR.banka.not0,politika:AYAR.banka.politika0,kredi:[],sonId:0,mevduat:0,mevMin:0,karar:null,sonKarar:null}});
  let S=null;
  const f=n=>Math.round(n).toLocaleString('tr-TR');
  const el=id=>document.getElementById(id);
@@ -78,7 +81,7 @@ const CORE=(()=>{
  function kaydet(){if(!S)return;try{const z=ZG();S.gun=z.d;S.dk=z.m;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
  function yukle(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.surum===SURUM){const eski=r.besleme===undefined;S=Object.assign(yeniS(),r);if(eski){const m=Math.min(AYAR.beslemeKap,S.tomruk);S.besleme=+m.toFixed(2);S.tomruk=+(S.tomruk-m).toFixed(2)}S.araclar.forEach(a=>{if(!a.sofor)a.sofor=a.kiralik?'Ahmet Yılmaz':'Şoför bekleniyor';if(!a.depoL)a.depoL=a.tur==='kamyon'?300:600;if(a.kiralik&&!a.firmaId)a.firmaId='trakya'});S.fatura=Object.assign({kwh:0,su:0,sat:0,tas:{}},S.fatura);if(r.ciro===undefined)S.ciro=Object.values(S.ist).reduce((a,g)=>a+((g.gel||{}).satis||0),0);for(const k in S.yat)S.acilan[k]=S.acilan[k]||S.yat[k];return true}}catch(e){}return false}
  // --- istatistik: gün ve saat bazında (kontrol paneli için) ---
- const PLDIS={odeme:1,yatirim:1,stok:1}; // nakit çıkışı ama kâr/zarara gider değil (tahakkuk / yatırım)
+ const PLDIS={odeme:1,yatirim:1,stok:1,kredi:1,mevduat:1}; // nakit çıkışı ama kâr/zarara gider değil (tahakkuk / yatırım)
  function gs(){const d=ZG().d;let g=S.ist[d];if(!g){g=S.ist[d]={gel:{},gid:{},ur:0,sevk:0,tGel:0,tKul:0,kwh:0,su:0,bantDk:0,vardDk:0};const ks=Object.keys(S.ist).map(Number).sort((a,b)=>a-b);while(ks.length>35)delete S.ist[ks.shift()]}return g}
  function sh(){const h=Math.floor(T()/60);let e=S.saat[S.saat.length-1];if(!e||e.h!==h){e={h,ur:0,sevk:0,kwh:0,gel:0,gid:0,bant:0};S.saat.push(e);if(S.saat.length>48)S.saat.shift()}return e}
  function pl(kat,m){if(!kat||PLDIS[kat]||!m)return;const g=gs(),e=sh();if(m>0){g.gel[kat]=(g.gel[kat]||0)+m;e.gel+=m}else{g.gid[kat]=(g.gid[kat]||0)-m;e.gid-=m}}
@@ -117,7 +120,66 @@ const CORE=(()=>{
  function rampaBasla(){const t=T(),R=S.rampa||1,b=S.yolda.map(y=>y.t0).filter(x=>x>t).sort((a,b)=>a-b);return b.length<R?t:b[b.length-R]}
  function aracBos(){return S.araclar.find(a=>!S.yolda.some(y=>y.arac===a.id))}
  const gercek=sure;
+ // --- Banka (v0.7) ---
+ const BN=()=>S.banka,BSEC={t:0,v:6};
+ const notHarf=n=>n>=80?'A':n>=60?'B':n>=40?'C':'D';
+ function notDegis(d,neden){const b=BN(),o=b.not;b.not=Math.max(0,Math.min(100,b.not+d));if(notHarf(o)!==notHarf(b.not))msg(`Kredi notu ${notHarf(o)} → ${notHarf(b.not)}${neden?' · '+neden:''}`)}
+ const krediFaiz=()=>{const h=notHarf(BN().not);return h==='D'?null:BN().politika+AYAR.banka.fark[h]};
+ const kmhFaiz=()=>BN().politika+AYAR.banka.kmhFark, mevFaiz=()=>Math.max(0,BN().politika-AYAR.banka.mevFark);
+ function son30Satis(){const d=ZG().d;let t=0;for(let k=d-29;k<=d;k++){const g=S.ist[k];if(g&&g.gel)t+=g.gel.satis||0}return t}
+ const acikKredi=()=>BN().kredi.reduce((a,k)=>a+k.kalan,0);
+ function krediLimit(){const B=AYAR.banka,h=notHarf(BN().not);if(h==='D'||ZG().d<=AYAR.ayGun)return 0;return Math.max(0,Math.floor(son30Satis()*B.limitOran*B.carpan[h]/10000)*10000-acikKredi())}
+ const taksitHesap=(P,yil,n)=>{const r=yil/1200;return Math.round(P*r/(1-Math.pow(1+r,-n)))};
+ const ayBasi=d=>d-((d-1)%AYAR.ayGun);
+ // ödenecek ayın kredi ve mevduat kalemleri: [ad, tutar(+gider/-gelir), kat, kredi?, anapara]
+ function bankaKalem(ab){const r=[],b=BN();
+  for(const k of b.kredi){if(k.gun>=ab){const g=ab+AYAR.ayGun-k.gun;r.push([`Kredi ${k.id} faizi (${g} gün, %${k.faiz})`,Math.round(k.kalan*k.faiz/36500*g),'faiz'])}
+   else{const fz=Math.round(k.kalan*k.faiz/1200),an=k.kalanAy<=1?k.kalan:Math.min(k.kalan,k.taksit-fz);r.push([`Kredi ${k.id} faizi (%${k.faiz})`,fz,'faiz'],[`Kredi ${k.id} anapara (${k.vade-k.kalanAy+1}/${k.vade} taksit)`,an,'kredi',k,an])}}
+  if(b.mevMin>=1){const brut=b.mevMin*mevFaiz()/1200,net=Math.round(brut*(1-AYAR.banka.stopaj));if(net>=1)r.push([`Mevduat faizi (net, %${Math.round(AYAR.banka.stopaj*100)} stopaj düşüldü)`,-net,'faiz'])}
+  return r}
+ function bankaGun(dayN){const b=BN(),B=AYAR.banka;
+  if(S.kasa<0){const fz=Math.round(-S.kasa*kmhFaiz()/36500);if(fz>0)hareket(`Eksi bakiye faizi (%${kmhFaiz()} yıllık)`,-fz,'faiz');if(!b.eksiUyari){b.eksiUyari=1;msg(`Hesap eksiye düştü: banka günlük faiz işletiyor ve kredi notun her gün düşüyor`)}notDegis(B.notEksiGun,'hesap eksi')}else b.eksiUyari=0;
+  const ga=((dayN-1)%AYAR.ayGun)+1;
+  if(b.karar&&dayN>=b.karar.gun){const o=b.politika;b.politika=Math.max(B.pMin,Math.min(B.pMax,o+b.karar.d));b.sonKarar={gun:dayN,d:b.politika-o};b.karar=null;msg(`Merkez Bankası politika faizini ${b.politika===o?'sabit tuttu':`%${o} → %${b.politika} yaptı`}`)}
+  if(ga===8&&!b.karar){const d=B.kararlar[Math.floor(Math.random()*B.kararlar.length)],y=Math.max(B.pMin,Math.min(B.pMax,b.politika+d));b.karar={gun:dayN+7,d:y-b.politika};msg(`Merkez Bankası 7 gün sonra faizi ${y===b.politika?'sabit tutacak':`%${b.politika} → %${y} yapacak`}`)}}
+ function bankaAySonu(){const b=BN(),B=AYAR.banka;
+  b.kredi=b.kredi.filter(k=>k.kalan>0&&k.kalanAy>0);b.mevMin=b.mevduat;
+  if(S.kasa<0){notDegis(B.notEksiAy,'ay sonu ödemesi karşılanamadı');msg('Ay sonu ödemesi kasayı eksiye düşürdü: kredi notu düştü')}else notDegis(B.notAySonu)}
+ function krediKullan(P,n){const B=AYAR.banka,fz=krediFaiz(),lim=krediLimit();
+  if(ZG().d<=AYAR.ayGun){msg('Banka en az 1 aylık faaliyet geçmişi istiyor');return false}
+  if(fz===null){msg('Kredi notu D: banka kredi vermiyor');return false}
+  if(!B.vadeler.includes(n)||!(P>0)){return false}if(P>lim){msg(`Limit yetmiyor: en fazla ₺${f(lim)}`);return false}
+  const b=BN(),k={id:++b.sonId,ana:P,kalan:P,faiz:fz,vade:n,kalanAy:n,taksit:taksitHesap(P,fz,n),gun:ZG().d};b.kredi.push(k);
+  hareket(`Kredi ${k.id} kullanıldı (${n} ay, yıllık %${fz})`,P,'kredi');hareket(`Kredi ${k.id} dosya masrafı`,-Math.round(P*B.masraf),'faiz');
+  msg(`₺${f(P)} kredi hesaba geçti · aylık taksit ₺${f(k.taksit)} · ${n} ay`);BSEC.t=0;kaydet();ciz();emit('banka');return true}
+ function krediKapat(id){const b=BN(),k=b.kredi.find(x=>x.id===id);if(!k)return false;const ceza=Math.round(k.kalan*AYAR.banka.erkenCeza),m=k.kalan+ceza;
+  if(S.kasa<m){msg(`Kasa yetmiyor: ₺${f(m)} gerekli`);return false}
+  hareket(`Kredi ${k.id} erken kapatıldı`,-k.kalan,'kredi');hareket(`Kredi ${k.id} erken kapama cezası`,-ceza,'faiz');b.kredi=b.kredi.filter(x=>x!==k);msg(`Kredi ${k.id} kapandı · ceza ₺${f(ceza)}`);kaydet();ciz();emit('banka');return true}
+ function mevduat(m){const b=BN();m=Math.round(m);if(m>0){if(S.kasa<m){msg('Kasada o kadar para yok');return false}hareket('Mevduata yatırıldı',-m,'mevduat');b.mevduat+=m}
+  else if(m<0){m=Math.min(-m,b.mevduat);if(!m)return false;hareket('Mevduattan çekildi',m,'mevduat');b.mevduat-=m;b.mevMin=Math.min(b.mevMin,b.mevduat)}else return false;kaydet();ciz();emit('banka');return true}
+ function bankaHTML(){const b=BN(),B=AYAR.banka,d=ZG().d,h=notHarf(b.not),fz=krediFaiz(),lim=krediLimit(),ab=ayBasi(d),kg=ab+AYAR.ayGun-d;
+  const notR={A:'en iyi faiz, tam limit',B:`faiz +${B.fark.B} puan, limitin %80'i`,C:`faiz +${B.fark.C} puan, limitin yarısı`,D:'kredi verilmez'}[h];
+  const sec=(k,v,t)=>`<button data-b="sec:${k}:${v}" class="${BSEC[k]===v?'on':''}">${t}</button>`;
+  const ops=lim>0?[.25,.5,1].map(x=>Math.floor(lim*x/10000)*10000).filter((v,i,a)=>v>0&&a.indexOf(v)===i):[];if(!ops.includes(BSEC.t))BSEC.t=ops.length?ops[0]:0;
+  const P=BSEC.t,n=BSEC.v,tk=fz!==null&&P?taksitHesap(P,fz,n):0;
+  const neden=d<=AYAR.ayGun?`Banka en az 1 aylık faaliyet geçmişi istiyor (${AYAR.ayGun-d+1} gün kaldı).`:h==='D'?'Kredi notu D: banka kredi vermiyor.':lim<=0?'Limit dolu ya da son 30 günde satış yok.':'';
+  const hesap=`<div class="tile"><h3>Hesap ve kredi notu</h3><dl><dt>Kasa</dt><dd class="${S.kasa<0?'dn':''}">₺${f(S.kasa)}</dd><dt>Kredi notu</dt><dd><b>${h}</b> · ${b.not}/100</dd><dt>Bu not</dt><dd>${notR}</dd><dt>Eksi bakiye faizi</dt><dd>%${kmhFaiz()} yıllık · günlük işler</dd></dl>
+   <div class="bar"><i style="width:${b.not}%"></i></div><p>Ay sonu ödemesini kasa eksiye düşmeden yaparsan not +${B.notAySonu}. Hesap eksideyse her gün ${B.notEksiGun}, ay sonu kasa eksiye düşerse ${B.notEksiAy}.</p></div>`;
+  const kredi=`<div class="tile"><h3>Kredi çek</h3><dl><dt>Bugünkü faiz</dt><dd>${fz===null?'—':`%${fz} yıllık (politika %${b.politika} + ${B.fark[h]})`}</dd><dt>Limit</dt><dd>₺${f(lim)}${acikKredi()?` · açık kredi ₺${f(acikKredi())}`:''}</dd><dt>Son 30 gün satış</dt><dd>₺${f(son30Satis())}</dd></dl>
+   ${neden?`<p>${neden}</p>`:`<div class="seg">${ops.map(v=>sec('t',v,'₺'+f(v))).join('')}</div><div class="seg">${B.vadeler.map(v=>sec('v',v,v+' ay')).join('')}</div>
+   <dl><dt>Aylık taksit</dt><dd class="dn">₺${f(tk)} × ${n}</dd><dt>Toplam faiz</dt><dd class="dn">₺${f(tk*n-P)}</dd><dt>Dosya masrafı</dt><dd class="dn">₺${f(Math.round(P*B.masraf))} (peşin)</dd></dl>
+   <button class="btn" data-b="kul">Krediyi kullan · +₺${f(P)}</button>`}<p>Faiz imzada sabitlenir. İlk ay sadece geçen günlerin faizi ödenir, taksitler sonraki ay sonundan başlar. Erken kapamada kalan anaparanın %${Math.round(B.erkenCeza*100)}'si ceza.</p></div>`;
+  const acik=b.kredi.length?b.kredi.map(k=>{const m=k.kalan+Math.round(k.kalan*B.erkenCeza);return`<div class="tile"><h3>Kredi ${k.id} · ${k.vade} ay · %${k.faiz}</h3><dl><dt>Çekilen</dt><dd>₺${f(k.ana)} · gün ${k.gun}</dd><dt>Kalan anapara</dt><dd>₺${f(k.kalan)}</dd><dt>Taksit</dt><dd class="dn">₺${f(k.taksit)} / ay · ${k.kalanAy} taksit kaldı</dd></dl><button class="btn sec" data-b="kapat:${k.id}" ${S.kasa<m?'disabled':''}>Erken kapat · −₺${f(m)}</button></div>`}).join(''):'';
+  const net=mevFaiz()*(1-B.stopaj),bu=Math.round(b.mevMin*mevFaiz()/1200*(1-B.stopaj)),yb=x=>`<button data-b="yat:${x}">+₺${f(x)}</button>`;
+  const mev=`<div class="tile"><h3>Mevduat</h3><dl><dt>Bakiye</dt><dd>₺${f(b.mevduat)}</dd><dt>Faiz</dt><dd>%${mevFaiz()} yıllık · stopaj sonrası %${net.toFixed(1)}</dd><dt>Bu ay sonu</dt><dd class="up">+₺${f(bu)} (${kg} gün sonra)</dd></dl>
+   <div class="seg">${[25000,100000].map(yb).join('')}<button data-b="cek:25000" ${b.mevduat?'':'disabled'}>−₺25.000</button><button data-b="cek:all" ${b.mevduat?'':'disabled'}>Hepsini çek</button></div>
+   <p>Faiz, ay başından beri hesapta hiç inmeden duran tutara işler: ay ortasında yatırılan para bu ay faiz almaz. Mevduattaki para ay sonu ödemesine kendiliğinden gitmez.</p></div>`;
+  const mb=`<div class="tile"><h3>Merkez Bankası</h3><dl><dt>Politika faizi</dt><dd>%${b.politika}</dd><dt>Sonraki karar</dt><dd>${b.karar?`${b.karar.gun-d} gün sonra · ${b.karar.d?`%${b.politika} → %${b.politika+b.karar.d}`:'sabit'} (açıklandı)`:`ayın 15'inde · 8'inde duyurulur`}</dd>${b.sonKarar?`<dt>Son karar</dt><dd>gün ${b.sonKarar.gun} · ${b.sonKarar.d?(b.sonKarar.d>0?'+':'')+b.sonKarar.d+' puan':'sabit'}</dd>`:''}</dl><p>Politika faizi yeni kredilerin, eksi bakiyenin ve mevduatın faizini belirler. Açık kredilerin faizi değişmez.</p></div>`;
+  return hesap+kredi+acik+mev+mb}
+ function mbHaber(){if(!S)return'';const b=BN(),d=ZG().d;return b.karar?`Faiz kararı ${b.karar.gun-d} gün sonra: ${b.karar.d?`%${b.politika} → %${b.politika+b.karar.d}`:'faiz sabit kalacak'}.`:`Politika faizi %${b.politika}. Sonraki karar ayın 15'inde, 8'inde duyurulur.`}
  const api={HIZ,AYAR,carpan:1,on,T,saat,sure,f,gercek,
+  krediKullan,krediKapat,mevduat,bankaHTML,mbHaber,krediLimit,krediFaiz,notHarf,
+  bankaSec(k,v){if(k==='t')BSEC.t=+v;else if(k==='v')BSEC.v=+v},
   get hazir(){return !!S},
   S:()=>S, kaydet, kasaYaz,
   sehirler(list){SEHIR=list;if(S&&!S.ilkSiparis){S.ilkSiparis=1;yeniSiparis('bur');S.sonSiparisT=T()}},
@@ -228,13 +290,14 @@ const CORE=(()=>{
   yeniGun(){if(!S)return;const dayN=ZG().d;S.gun=dayN;acilisKontrol();S.bugun={uretilen:0,giden:0,gelenTir:0};
    {const ks=Object.keys(S.ist).map(Number).sort((a,b)=>a-b);while(ks.length>35)delete S.ist[ks.shift()]}
    const kira=S.araclar.filter(a=>a.kiralik&&!(a.pesin>=dayN)).reduce((s,a)=>s+a.gunluk,0);if(kira)hareket('Kiralık araç (şoförlü) günlük kira',-kira,'arac');
-   if(dayN%AYAR.ayGun===1&&dayN>1){let top=0;for(const[n,m]of api.ayKalemler()){hareket('Ay sonu: '+n,-m,'odeme');top+=m}S.fatura={kwh:0,su:0,sat:0,tas:{}};msg(`Ay sonu ödemesi: −₺${f(top)}`)}
+   bankaGun(dayN);
+   if(dayN%AYAR.ayGun===1&&dayN>1){let top=0;for(const[n,m,kat,k,an]of api.ayKalemler(dayN-AYAR.ayGun)){hareket('Ay sonu: '+n,-m,kat||'odeme');top+=m;if(k){k.kalan-=an;k.kalanAy--}}S.fatura={kwh:0,su:0,sat:0,tas:{}};bankaAySonu();msg(`Ay sonu ödemesi: −₺${f(top)}`)}
    {const k=AYAR.ayGun-((S.gun-1)%AYAR.ayGun),top=api.ayToplam();if(k===3)msg(S.kasa<top?`Dikkat: 3 gün sonra ₺${f(top)} ödeme var, kasa yetmiyor!`:`3 gün sonra ay sonu ödemesi: ₺${f(top)}`)}
    kaydet();ciz()},
-  ayKalemler(){const E=AYAR.enerji,ns=S.araclar.filter(a=>!a.kiralik).length;return[...AYAR.ayGiderleri.map(x=>[x[0],x[1]]),...(ns?[[`Şoför maaşı ve SGK (${ns} kişi)`,ns*AYAR.soforMaas]]:[]),...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),[`Elektrik faturası (${f(S.fatura.kwh)} kWh)`,Math.round(S.fatura.kwh*E.kwhFiyat)],[`Su faturası (${f(S.fatura.su)} m³)`,Math.round(S.fatura.su*E.suFiyat)],...(S.fatura.sat>=1?[[`Şebekeye satılan elektrik (${f(S.fatura.sat)} kWh)`,-Math.round(S.fatura.sat*AYAR.yatirim.gunes.satis)]]:[])]},
+  ayKalemler(ab){const E=AYAR.enerji,ns=S.araclar.filter(a=>!a.kiralik).length;return[...AYAR.ayGiderleri.map(x=>[x[0],x[1]]),...(ns?[[`Şoför maaşı ve SGK (${ns} kişi)`,ns*AYAR.soforMaas]]:[]),...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),[`Elektrik faturası (${f(S.fatura.kwh)} kWh)`,Math.round(S.fatura.kwh*E.kwhFiyat)],[`Su faturası (${f(S.fatura.su)} m³)`,Math.round(S.fatura.su*E.suFiyat)],...(S.fatura.sat>=1?[[`Şebekeye satılan elektrik (${f(S.fatura.sat)} kWh)`,-Math.round(S.fatura.sat*AYAR.yatirim.gunes.satis)]]:[]),...bankaKalem(ab||ayBasi(ZG().d))]},
   ayToplam:()=>api.ayKalemler().reduce((a,x)=>a+x[1],0),
   // kontrol paneli verisi
-  KAT:{satis:'Kereste satışı',nakliye:'Nakliye firması',enerji:'Elektrik satışı (güneş)',tomruk:'Tomruk (hammadde)',mazot:'Mazot',maas:'Maaş ve SGK',kira:'Tesis kirası',elektrik:'Elektrik',su:'Su',arac:'Araç kirası',diger:'Diğer'},
+  KAT:{satis:'Kereste satışı',nakliye:'Nakliye firması',enerji:'Elektrik satışı (güneş)',tomruk:'Tomruk (hammadde)',mazot:'Mazot',maas:'Maaş ve SGK',kira:'Tesis kirası',elektrik:'Elektrik',su:'Su',arac:'Araç kirası',faiz:'Faiz',diger:'Diğer'},
   gunler(n){const d=ZG().d,r=[];gs();for(let i=n-1;i>=0;i--){const k=d-i;if(k<1)continue;const g=S.ist[k]||{gel:{},gid:{},ur:0,sevk:0,tGel:0,tKul:0,kwh:0,su:0,bantDk:0,vardDk:0};r.push(Object.assign({gun:k},g))}return r},
   saatler(n){sh();const h=Math.floor(T()/60),r=[];for(let i=n-1;i>=0;i--){const k=h-i;r.push(S.saat.find(e=>e.h===k)||{h:k,ur:0,sevk:0,kwh:0,gel:0,gid:0,bant:0})}return r},
   topla(gl){const o={gel:{},gid:{},tas:{},ur:0,sevk:0,tGel:0,tKul:0,kwh:0,su:0,bantDk:0,vardDk:0,pv:0,pvSat:0,sebeke:0,suKuyu:0};for(const g of gl){for(const k in g.gel)o.gel[k]=(o.gel[k]||0)+g.gel[k];for(const k in g.gid)o.gid[k]=(o.gid[k]||0)+g.gid[k];for(const k in g.tas||{})o.tas[k]=(o.tas[k]||0)+g.tas[k];for(const k of['ur','sevk','tGel','tKul','kwh','su','bantDk','vardDk','pv','pvSat','sebeke','suKuyu'])o[k]+=g[k]||0}

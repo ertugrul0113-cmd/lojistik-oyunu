@@ -13,7 +13,7 @@ Limit dolarsa buradan devam et. Bitince bu dosyayı sil, tasarım notlarına v0.
 - P/L: kategori 'faiz' (gel: mevduat faizi, gid: kredi+KMH faizi, dosya masrafı). Kredi kullanımı/anapara/mevduat PLDIS.
 
 ## Adımlar
-1. [ ] core2.html: S.banka, AYAR.banka, fonksiyonlar, yeniGun, ayKalemler (3. eleman kat), bankaHTML
+1. [x] core2.html: S.banka, AYAR.banka, fonksiyonlar, yeniGun, ayKalemler (3. eleman kat), bankaHTML
 2. [ ] game_patch7.py: banka ekranı CORE.bankaHTML, data-f handler'ları, itibar popup gerçek not
 3. [ ] test/t_v15.js
 4. [ ] derle, t_v11-t_v15, commit, push
