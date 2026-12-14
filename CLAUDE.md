@@ -73,7 +73,7 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Tesis: tesis_patch10 M() sRGB→doğrusal renk, 300 m arazi, komşu kampüs binaları (KOMSU), yollar, tepeler, 420 ağaç, tarlalar; Görüş düğmesi (saate göre/gündüz/gece, localStorage tesis_gorus); Üretim makinesi, Depo içine gir, Yükleme rampaları (rampaBak) görünümleri; içeride sadece Depo/Rampa ve Dışarı çık; forkliftler ~2 kat hızlı.
 - Ürün görselleri (game_patch17, madde 17): kereste, tomruk, mobilya, kâğıt, tekstil, ambalaj, seramik, gıda için SVG çizimler (URUN_CIZ, window.urunSvg(tur,px)); sipariş kartı, dönüş yükü, Yönetim, market/filo Taşır satırı, tesis kart başlığı.
 
-### v1.8 Duyurulan olaylar (game_patch18, dalda)
+### v1.8 Olaylar, sunta, navlun, Terminal, kampüs (main'de, yayında 2026-12-14)
 - OLAYLAR (yol, fabrika, depo, müşteri, piyasa) ve OLAY_PLAN: takvim (bayram, kar, asgari ücret) ve rastgele (mazot zam/indirim, sis, fuar, usta, sayım...). Her olay önceden duyurulur (Yönetim > Olaylar ve duyurular, takvim "Yaklaşan olaylar", haber şeridi .olH).
 - Etkiler OB taban değerlerinden olayUygula() ile yeniden kurulur (kayıtta S.maasC, S.mazotC, S.sigortaEk...). yolC(k) sefer süresi, uretimC bant hızı, fiyatC satış fiyatı.
 - Kararlı olaylar (secenek/sec) ve hazırlık alımları (al: kış lastiği, frigo bakımı, vantilatör, yangın tüpü) para ister; almazsan etki gelir.
