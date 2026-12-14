@@ -83,7 +83,7 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Terminal ekranı (game_patch21, AYAR.terminal, menüde Terminal, S.term): gar (Bölge firması; demiryolu şehirleri, 06/18 kalkış, 40 palet, en az 20 palet ücreti, palet-km ₺0,75 + ₺6.000, %10 gecikme), havalimanı (İhracatçı; 4 palet, ₺4.500/palet + ₺15.000), liman (İhracatçı; 20 paletlik konteyner, 3 günde bir gemi, navlun $, THC, varışta € döviz hesabına, haftalık ülke kotası, %15 gecikme). sipKalan/sipYolda yoldaki yükü sayar.
 - Tesis kampüsü (tesis_patch12): Bölge firması satış ofisi + otopark, sunta hattı Bant 2 salonu + talaş silosu, Ulusal firma lojistik deposu, İhracatçı genel merkez kulesi; doğu/batı şeritte (|x| 76–96).
 
-### v1.9 Mobilya hattı (game_patch22, tesis_patch13, dalda)
+### v1.9 Mobilya hattı (game_patch22, tesis_patch13; main'de, yayında 2026-12-14)
 - AYAR.mobilya, Yönetim kartı: Ulusal firma + sunta hattı + ₺15M satış; kurulum ₺6M, kalifiye ekip ₺160k/ay, +30 kW. Palet başına 2 palet sunta + ₺2.500 aksesuar (kategori mobilya), vardiyada 6 palet (S.mob, S.mobB, S.progM). Depo ortak.
 - Siparişlerin %25'i mobilya (4-8 palet), fiyat kerestenin 2,6 katı; yalnız kapalı kasa dorse ya da kamyon (yukTur, dorseUygun; aracBos(km,tur) uygun aracı önce seçer). Nakliye firmasına verilmez, pazara satılmaz.
 - Tesiste kuzeyde Bant 3 binası (x −60…−30, z −62).
