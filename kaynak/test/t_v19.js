@@ -1,0 +1,25 @@
+// v1.1: dönüş yükü (başka fabrikaların yükü)
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});let p=await c.newPage();
+const errs=[];const izle=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())})};izle(p);
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2000);
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=5){Z.m+=5;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('ilan üretimi',await p.evaluate(()=>{const S=CORE.S();S.sonDonusT=-1e9;CORE.tick();return S.donusIlan.map(o=>[o.n,o.adet,o.fab])}));
+log('kapasite',await p.evaluate(()=>{const S=CORE.S();S.donusIlan=[{id:901,k:'ist',n:'İstanbul',adet:14,fab:'İstanbul kâğıt fabrikası',son:CORE.T()+1440}];const dt=CORE.donusTeklif('ist',156,S.araclar[0]);return{ok:dt.ok,neden:dt.neden}}));
+log('gönder',await p.evaluate(()=>{const S=CORE.S();S.depo=40;S.donusIlan=[{id:902,k:'ist',n:'İstanbul',adet:8,fab:'İstanbul mobilya fabrikası',son:CORE.T()+1440}];const dt=CORE.donusTeklif('ist',156,S.araclar[0]);
+ const y=CORE.gonder('ist','İstanbul',156,true);return{dt:{ucret:dt.ucret,ek:dt.ek,bek:dt.bek},yd:y.donus,ilan:S.donusIlan.length}}));
+log('dönüş',await p.evaluate(()=>{const S=CORE.S(),y=S.yolda[0];let n=0;while((CORE.T()-y.t0)/y.dur<2&&n<5000){adv(5);n++}adv(5);const k0=S.kasa,dur=CORE.aracDurum(S.araclar[0]).t,meş=S.yolda.length;adv(95);
+ return{dur,meş,sonra:S.yolda.length,gec:S.gecmis.filter(x=>/Dönüş yükü/.test(x.t)).map(x=>[x.t,x.m]),hazir:CORE.aracDurum(S.araclar[0]).t}}));
+log('kaçan',await p.evaluate(()=>{const S=CORE.S();S.depo=40;S.donusIlan=[{id:903,k:'ist',n:'İstanbul',adet:8,fab:'İstanbul tekstil fabrikası',son:CORE.T()+20}];const y=CORE.gonder('ist','İstanbul',156,true);
+ let n=0;while(S.yolda.includes(y)&&n<5000){adv(5);n++}return{sure:n*5,donus:y.donus,gec:S.gecmis.slice(0,4).map(x=>x.t)}}));
+await p.evaluate(()=>{const S=CORE.S();S.depo=40;S.donusIlan=[{id:904,k:'bur',n:'Bursa',adet:9,fab:'Bursa seramik fabrikası',son:CORE.T()+1440}];[...document.querySelectorAll('.lbl')].find(e=>/Bursa/.test(e.textContent)).click()});
+await p.waitForTimeout(800);log('kart',await p.evaluate(()=>{const c=document.getElementById('card');return{btn:!!c.querySelector('[data-a="sendd"]'),txt:(c.innerText.match(/Dönüş yükü[^\n]*\n[^\n]*/)||[''])[0]}}));
+await p.evaluate(()=>{const c=document.getElementById('card');c.scrollTop=c.scrollHeight});await p.waitForTimeout(300);await p.screenshot({path:'dn_kart.png'});
+log('kartla gönder',await p.evaluate(()=>{document.querySelector('#card [data-a="sendd"]').click();const y=CORE.S().yolda.slice(-1)[0];return y&&y.donus&&y.donus.fab}));
+log('ERRS',errs);await b.close()})();
