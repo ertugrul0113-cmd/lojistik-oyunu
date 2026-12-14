@@ -22,4 +22,7 @@ window.tesisOlay=(e,a)=>{if(!P)return;if(e==='yatirim')yatGoster();""")
 R(" const b=$('#geri');b.hidden=false;"," yatGoster();\n const b=$('#geri');b.hidden=false;")
 # panelden "Tesiste gör": kamera kurulan yatırıma gider
 R("window.tesisOlay=(e,a)=>{if(!P)return;","window.tesisBak=k=>{if(mode!=='out'){switchTo('out',()=>tesisBak(k));return}const v={gunes:[[10,34,40],[0,5,0]],kuyu:[[20,20,-14],[9,1,-36]],tank:[[48,20,-14],[36,1,-36]]}[k];if(!v)return;if(roofOpen)setRoof(false);fly(v[0],v[1],1.4)};\nwindow.tesisOlay=(e,a)=>{if(!P)return;")
+# Araçlarım: firmaya verilen taşımalar da görünür
+R(" for(const o of S.tomrukYolda)h+=",""" for(const y of S.yolda.filter(x=>x.firma)){const as=P.asama(y);h+=`<button class="ar" data-y="${y.id}"><b><i class="y"></i>${P.firma(y.firma).ad} · ${y.n}</b><span>${as.a==='yukleme'?'Rampada yükleniyor':as.a==='gidis'?'Yolda · varış '+P.sure(as.kalan):'Teslim etti, dönüyor'}</span></button>`}
+ for(const o of S.tomrukYolda)h+=""")
 open(d+'oyun/tesis.html','w',encoding='utf-8').write(s);print('t5')

@@ -1000,6 +1000,7 @@ function seferHazir(S){const y=tripOf(S);return !!y&&P.T()>=y.t0}
 let arH='';
 function aracListe(){if(!P)return;const k=$('#arK');k.hidden=mode!=='out';if(k.hidden)return;const S=P.S(),t=P.T();let h='';
  for(const a of S.araclar){const d=P.aracDurum(a),y=S.yolda.find(x=>x.arac===a.id);h+=`<button class="ar" data-y="${y?y.id:''}"><b><i class="${d.c||'r'}"></i>${a.ad}${a.kiralik?' · kiralık':''}</b><span>${d.t.replace(/^\d\/3 /,'')}</span></button>`}
+ for(const y of S.yolda.filter(x=>x.firma)){const as=P.asama(y);h+=`<button class="ar" data-y="${y.id}"><b><i class="y"></i>${P.firma(y.firma).ad} · ${y.n}</b><span>${as.a==='yukleme'?'Rampada yükleniyor':as.a==='gidis'?'Yolda · varış '+P.sure(as.kalan):'Teslim etti, dönüyor'}</span></button>`}
  for(const o of S.tomrukYolda)h+=`<button class="ar" data-t="1"><b><i class="y"></i>Tomruk tırı · ${o.ton} ton</b><span>${o.geldi?'Tesiste · sahaya boşaltılıyor':'Yolda · varış '+P.sure(Math.max(0,o.t0+o.dur-t))}</span></button>`;
  if(h!==arH){arH=h;$('#arL').innerHTML=h}}
 $('#arL').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b)return;if(b.dataset.t){goStep(1);return}const id=b.dataset.y;if(!id){goStep(5);return}const y=P.S().yolda.find(x=>String(x.id)===id);if(y&&P.T()<y.t0){goStep(5);return}parent.oyunEkran('kamyon:'+id)});
