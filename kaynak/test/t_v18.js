@@ -1,0 +1,25 @@
+// v1.0: elektrikli tır enerji hesabı (batarya, yol şarjı, tesiste şarj)
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});let p=await c.newPage();
+const errs=[];const izle=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())})};izle(p);
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2000);
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=5){Z.m+=5;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('satın al',await p.evaluate(()=>{const S=CORE.S();S.kasa=3e6;S.teslimSayisi=20;S.ciro=2e6;const kilit=CORE.tirAl('ev');CORE.tirAl('dizel');CORE.tirAl('dizel');S.yat.gunes=1;const k0=S.kasa,ok=CORE.tirAl('ev');const a=S.araclar.find(x=>x.tur==='elektrikli tır');return{kilit,ok,odenen:k0-S.kasa,sarj:a&&a.sarj,durum:a&&CORE.aracDurum(a).t}}));
+log('istanbul',await p.evaluate(()=>{const S=CORE.S();S.depo=60;const tk=CORE.teklif('ist',156),k0=S.kasa,y=CORE.gonder('ist','İstanbul',156),a=S.araclar.find(x=>x.tur==='elektrikli tır');return{arac:tk.a.ad,ev:tk.ev,kasaFark:k0-S.kasa,sarj:Math.round(a.sarj),yev:y.ev,html:/Batarya/.test(tekHTML({k:'ist'},156))}}));
+log('bursa (ev meşgul)',await p.evaluate(()=>{const tk=CORE.teklif('bur',250);return{arac:tk.a.ad,mazot:tk.mazot,ev:!!tk.ev}}));
+log('şarj',await p.evaluate(()=>{const S=CORE.S(),a=S.araclar.find(x=>x.tur==='elektrikli tır');let n=0;while(S.yolda.some(y=>y.arac===a.id)&&n<5000){adv(5);n++}const s0=a.sarj,f0=S.fatura.kwh;adv(60);
+ return{donus:n*5,s0:Math.round(s0),s1:Math.round(a.sarj),kwh1saat:Math.round(S.fatura.kwh-f0),durum:CORE.aracDurum(a).t,bug:Math.round(CORE.gunler(1)[0].sarj||0)}}));
+log('dolu',await p.evaluate(()=>{const S=CORE.S(),a=S.araclar.find(x=>x.tur==='elektrikli tır');adv(600);return{sarj:Math.round(a.sarj),durum:CORE.aracDurum(a).t}}));
+log('düşük batarya',await p.evaluate(()=>{const S=CORE.S(),a=S.araclar.find(x=>x.tur==='elektrikli tır');a.sarj=100;S.depo=60;
+ for(const x of S.araclar)if(x!==a&&!S.yolda.some(y=>y.arac===x.id))CORE.gonder('ist','İstanbul',156);
+ const tk=CORE.teklif('bur',250),k0=S.kasa,y=CORE.gonder('bur','Bursa',250);return{arac:tk.a.ad,ev:tk.ev,kasaFark:k0-S.kasa,ekDur:y.dur-CORE.seferSure(250),son:S.gecmis[0].t}}));
+await p.evaluate(()=>goScr('filo'));await p.waitForTimeout(600);await p.screenshot({path:'ev_filo.png'});
+await p.evaluate(()=>goScr('harita'));await p.evaluate(()=>{const S=CORE.S();S.yolda=S.yolda.filter(y=>!y.ev);const a=S.araclar.find(x=>x.tur==='elektrikli tır');a.sarj=200});
+await p.evaluate(()=>{const l=[...document.querySelectorAll('.lbl')].find(e=>/Bursa/.test(e.textContent));l&&l.click()});await p.waitForTimeout(800);await p.screenshot({path:'ev_kart.png'});
+log('ERRS',errs);await b.close()})();

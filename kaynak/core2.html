@@ -44,7 +44,8 @@ const CORE=(()=>{
   banka:{not0:60,politika0:40,pMin:25,pMax:55,fark:{A:4,B:8,C:14},carpan:{A:1,B:.8,C:.5},limitOran:.25,masraf:.01,vadeler:[3,6,12],erkenCeza:.02,
    kmhFark:20,mevFark:12,stopaj:.15,kararlar:[-3,-2,0,0,0,2,3,5],notAySonu:3,notEksiAy:-8,notEksiGun:-1},
   mesai:{saat:2,gunluk:4500,ayLimit:11},     // fazla mesai: vardiya 2 saat uzar; 6 işçi x 2 saat x 1,5 ücret + SGK; yasal sınır ayda ~11 gün
-  tirlar:{dizel:{ad:'Mazotlu tır',fiyat:120000,kap:20,hedef:{teslim:20,ciro:1500000}},ev:{ad:'Elektrikli tır',fiyat:210000,kap:18,hedef:{tir:2,yat:'gunes'}}},
+  tirlar:{dizel:{ad:'Mazotlu tır',fiyat:120000,kap:20,hedef:{teslim:20,ciro:1500000}},ev:{ad:'Elektrikli tır',fiyat:310000,kap:18,hedef:{tir:2,yat:'gunes'},
+   bat:540,tuk:1.35,sarjKW:60,yolFiyat:11,yolDur:20}}, // kWh, kWh/km, tesis şarj ünitesi (fiyata dahil), yolda hızlı şarj ₺/kWh, durak başına oyun dakikası},
   // nakliye firmaları: şoförlü araç kiralama (en az minGun peşin) ve anahtar teslim taşıma (km başı ücret, güvenilirlik kadar zamanında)
   firmalar:[
    {id:'trakya',ad:'Trakya Nakliyat',sehir:'Tekirdağ',guven:.92,minGun:7,kmUcret:22,yukKap:10,arac:{tur:'kamyon',kap:10,gunluk:2500,adet:2},
@@ -119,7 +120,12 @@ const CORE=(()=>{
  const SOFOR=['Ahmet Yılmaz','Mehmet Kaya','Hüseyin Demir','Mustafa Çelik','Ali Şahin','Hasan Arslan','İbrahim Koç','Osman Kurt','Recep Aydın','Yusuf Öztürk'];
  const firma=id=>AYAR.firmalar.find(x=>x.id===id);
  function rampaBasla(){const t=T(),R=S.rampa||1,b=S.yolda.map(y=>y.t0).filter(x=>x>t).sort((a,b)=>a-b);return b.length<R?t:b[b.length-R]}
- function aracBos(){return S.araclar.find(a=>!S.yolda.some(y=>y.arac===a.id))}
+ function aracBos(km){const L=S.araclar.filter(a=>!S.yolda.some(y=>y.arac===a.id));if(!km||L.length<2)return L[0];const sk=a=>!evMi(a)?1:evEnerji(a,km).yol>0?2:0;return L.slice().sort((a,b)=>sk(a)-sk(b))[0]}
+ const evMi=a=>a&&a.tur==='elektrikli tır';
+ function evEnerji(a,km){const E=AYAR.tirlar.ev,need=km*2*E.tuk,bat=Math.min(a.sarj||0,need),yol=need-bat,dur=yol>0?Math.ceil(yol/(E.bat*.8))*E.yolDur:0;
+  return{need,bat,yol,yolTL:Math.round(yol*E.yolFiyat),tesisTL:Math.round(bat*AYAR.enerji.kwhFiyat),dur}}
+ // tesiste şarj: boştaki elektrikli tırlar şarj ünitesinden çeker (kW), dm dakikada
+ function sarjYuk(dm){const E=AYAR.tirlar.ev;let kw=0;for(const a of S.araclar){if(!evMi(a)||S.yolda.some(y=>y.arac===a.id))continue;const eks=E.bat-(a.sarj||0);if(eks<=.01)continue;const k=Math.min(E.sarjKW,eks/(dm/60));a.sarj=Math.min(E.bat,(a.sarj||0)+k*dm/60);kw+=k}return kw}
  const gercek=sure;
  // --- Fazla mesai ve yönetim (v0.9) ---
  const vSon=()=>AYAR.vardiya[1]+(S&&S.mesaiGun===ZG().d?AYAR.mesai.saat:0);
@@ -216,15 +222,16 @@ const CORE=(()=>{
   mazotBol(km){const L=api.mazotL(km),Y=AYAR.yatirim.tank,tk=S&&S.yat.tank?Math.min(L,S.tankL):0;return{L,tk,tkTL:tk*AYAR.mazotFiyat*(1-Y.indirim),pompa:(L-tk)*AYAR.mazotFiyat,tas:tk*AYAR.mazotFiyat*Y.indirim}},
   mazot(km){const m=api.mazotBol(km);return Math.round(m.tkTL+m.pompa)},
   seferSure:km=>km/70/3*60, // tek yön, oyun dakikası
-  teklif(k,km){const o=api.siparis(k),a=aracBos(),kap=a?a.kap:10;const fiyat=o?o.fiyat:sehirFiyat(k);const adet=Math.min(kap,o?o.adet:kap,S.depo);
+  teklif(k,km){const o=api.siparis(k),a=aracBos(km),kap=a?a.kap:10;const fiyat=o?o.fiyat:sehirFiyat(k);const adet=Math.min(kap,o?o.adet:kap,S.depo);
+   if(evMi(a)){const ev=evEnerji(a,km);return{o,a,adet,fiyat,gelir:adet*fiyat,mazot:ev.yolTL,ev,dur:api.seferSure(km)+ev.dur}}
    return{o,a,adet,fiyat,gelir:adet*fiyat,mazot:api.mazot(km),dur:api.seferSure(km)}},
   gonder(k,n,km){const tk=api.teklif(k,km);
    if(!tk.a){msg('Bütün araçlar yolda. Biri dönünce gönderebilirsin.');return null}
    if(tk.adet<1){msg('Depoda kereste yok. Bant üretince gönderebilirsin.');return null}
-   const mb=api.mazotBol(km);if(S.kasa<mb.pompa){msg('Kasa mazota yetmiyor');return null}
+   const ev=tk.ev,mb=ev?{L:0,tk:0,tkTL:0,pompa:0,tas:0}:api.mazotBol(km);if(ev&&S.kasa<ev.yolTL){msg('Kasa yol şarjına yetmiyor');return null}if(!ev&&S.kasa<mb.pompa){msg('Kasa mazota yetmiyor');return null}
    S.depo-=tk.adet;S.bugun.giden+=tk.adet;
    const yd=tk.adet*AYAR.yuklemePalet,tb=rampaBasla();const y={id:Date.now(),k,n,km,adet:tk.adet,fiyat:tk.fiyat,gelir:tk.gelir,mazot:tk.mazot,tY:tb,t0:tb+yd,dur:tk.dur,teslim:false,arac:tk.a.id,sip:tk.o?tk.o.id:0};
-   S.yolda.push(y);if(mb.tk){S.tankL=Math.max(0,S.tankL-mb.tk);pl('mazot',-mb.tkTL);tas('tank',mb.tas);emit('tank')}if(mb.pompa>=1)hareket(`${n} seferi mazot (${mb.tk?'tank + ':''}pompa)`,-Math.round(mb.pompa),'mazot');else S.gecmis.unshift({gun:S.gun,t:`${n} seferi mazot tanktan (${f(mb.tk)} L)`,m:0,kat:'mazot'});api.tankKontrol();gs().sevk+=tk.adet;sh().sevk+=tk.adet;kaydet();ciz();emit('sefer',y);
+   S.yolda.push(y);if(ev){tk.a.sarj=Math.max(0,(tk.a.sarj||0)-ev.bat);y.ev={bat:Math.round(ev.bat),yol:Math.round(ev.yol)};if(ev.yolTL)hareket(`${n} seferi yolda hızlı şarj (${f(ev.yol)} kWh)`,-ev.yolTL,'sarj')}else if(mb.tk){S.tankL=Math.max(0,S.tankL-mb.tk);pl('mazot',-mb.tkTL);tas('tank',mb.tas);emit('tank')}if(ev){}else if(mb.pompa>=1)hareket(`${n} seferi mazot (${mb.tk?'tank + ':''}pompa)`,-Math.round(mb.pompa),'mazot');else S.gecmis.unshift({gun:S.gun,t:`${n} seferi mazot tanktan (${f(mb.tk)} L)`,m:0,kat:'mazot'});api.tankKontrol();gs().sevk+=tk.adet;sh().sevk+=tk.adet;kaydet();ciz();emit('sefer',y);
    msg(tb>T()?`${tk.a.ad} rampa sırasında: ${sure(tb-T())} bekleyecek, sonra ${tk.adet} palet yüklenir → ${n}`:`${tk.a.ad} tesiste yükleniyor: ${tk.adet} palet → ${n} · ${sure(yd)} sonra yola çıkar`);return y},
   asama(y){const t=T();if(t<y.tY)return{a:'sira',n:0,kalan:y.t0-t,bekle:y.tY-t};if(t<y.t0)return{a:'yukleme',n:Math.max(0,Math.min(y.adet,Math.floor((t-y.tY)/AYAR.yuklemePalet))),kalan:y.t0-t};const e=(t-y.t0)/y.dur;return e<1?{a:'gidis',kalan:(1-e)*y.dur}:{a:'donus',kalan:(2-e)*y.dur}},
   tomrukSiparis(){const b=AYAR.tomrukTir*AYAR.tomrukTon;if(S.kasa<b){msg(`Kasa yetmiyor: ₺${f(b)} gerekli`);return false}
@@ -232,7 +239,7 @@ const CORE=(()=>{
    S.tomrukYolda.push({id:Date.now(),ton:AYAR.tomrukTir,t0:T(),dur:AYAR.tomrukSure});hareket(`Tomruk siparişi (${AYAR.tomrukTir} ton)`,-b,'tomruk');kaydet();ciz();emit('tomrukSiparis');
    msg(`Tomruk tırı yola çıktı: ${AYAR.tomrukTir} ton · ₺${f(b)} · varış ${sure(AYAR.tomrukSure)}`);return true},
   tirAl(t){const TR=AYAR.tirlar[t==='ev'?'ev':'dizel'],fiyat=TR.fiyat;if(!hedefListe(TR.hedef).tamam){msg(`${TR.ad} henüz kilitli: önce hedefi tamamla`);return false}if(S.kasa<fiyat){msg(`Kasa yetmiyor: ₺${f(fiyat)} gerekli`);return false}
-   const id=Math.max(...S.araclar.map(a=>a.id))+1;S.araclar.push({id,ad:(t==='ev'?'Elektrikli tır ':'Tır ')+id,tur:t==='ev'?'elektrikli tır':'mazotlu tır',kiralik:false,kap:TR.kap,gunluk:0,sofor:SOFOR[id%SOFOR.length],depoL:t==='ev'?0:600});
+   const id=Math.max(...S.araclar.map(a=>a.id))+1;S.araclar.push({id,ad:(t==='ev'?'Elektrikli tır ':'Tır ')+id,tur:t==='ev'?'elektrikli tır':'mazotlu tır',kiralik:false,kap:TR.kap,gunluk:0,sofor:SOFOR[id%SOFOR.length],depoL:t==='ev'?0:600,...(t==='ev'?{sarj:TR.bat}:{})});
    if(t==='ev')S.ev=(S.ev||0)+1;else S.alinan=(S.alinan||0)+1;hareket(t==='ev'?'Elektrikli tır alındı':'Mazotlu tır alındı',-fiyat,'yatirim');kaydet();ciz();msg(`${TR.ad} alındı: −₺${f(fiyat)} · ${TR.kap} palet taşır · şoför maaşı ayda ₺${f(AYAR.soforMaas)}`);return true},
   aktar(sessiz){if(S.aktarim){if(!sessiz)msg('Yükleyici zaten tomruk taşıyor');return false}
    const ton=+Math.min(AYAR.beslemeKap-S.besleme,S.tomruk).toFixed(1);
@@ -292,8 +299,8 @@ const CORE=(()=>{
    const h=(t%1440)/60,vard=h>=AYAR.vardiya[0]&&h<vSon();let b;
    if(!vard)b='vardiya';else if(S.depo>=AYAR.depoKap)b='dolu';else if(S.besleme<AYAR.tomrukPalet)b=(S.tomruk<AYAR.tomrukPalet&&!S.aktarim)?'tomruk':'besleme';else b='calisiyor';
    if(b!==S.bant){const eski=S.bant;S.bant=b;if(eski){if(b==='tomruk')msg('Bant durdu: tomruk bitti. Tomruk sipariş et.');if(b==='besleme')msg(S.aktarim?'Bant bekliyor: yükleyici tomruk getiriyor':'Bant durdu: besleme alanı boş. Banda tomruk aktar.');if(b==='dolu')msg('Bant durdu: depo dolu. Kereste sat.');if(b==='calisiyor'&&eski==='vardiya')msg('Vardiya başladı, bant çalışıyor');if(b==='vardiya')msg('Vardiya bitti (16:00), bant yarın 08:00\'de başlar')}emit('bant',b)}
-   {const E=AYAR.enerji,g=gs(),e=sh(),kw=E.bazKW+(b==='calisiyor'?E.bantKW:0),pv=S.yat.gunes?gunesKW(((t-dm/2)%1440)/60):0,kendi=Math.min(kw,pv),kwh=dm/60*kw,seb=dm/60*(kw-kendi),sat=dm/60*(pv-kendi);
-    g.kwh+=kwh;e.kwh+=kwh;g.sebeke=(g.sebeke||0)+seb;S.fatura.kwh+=seb;pl('elektrik',-seb*E.kwhFiyat);
+   {const E=AYAR.enerji,g=gs(),e=sh(),skw=sarjYuk(dm),kw=E.bazKW+(b==='calisiyor'?E.bantKW:0)+skw,pv=S.yat.gunes?gunesKW(((t-dm/2)%1440)/60):0,kendi=Math.min(kw,pv),kwh=dm/60*kw,seb=dm/60*(kw-kendi),sat=dm/60*(pv-kendi);
+    g.kwh+=kwh;e.kwh+=kwh;if(skw)g.sarj=(g.sarj||0)+dm/60*skw;g.sebeke=(g.sebeke||0)+seb;S.fatura.kwh+=seb;pl('elektrik',-seb*E.kwhFiyat);
     if(pv>0){const Y=AYAR.yatirim.gunes;g.pv=(g.pv||0)+dm/60*pv;e.pv=(e.pv||0)+dm/60*pv;g.pvSat=(g.pvSat||0)+sat;S.fatura.sat+=sat;if(sat)pl('enerji',sat*Y.satis);tas('gunes',dm/60*kendi*E.kwhFiyat+sat*Y.satis)}
     suKullan(dm/1440*E.suBaz);
     for(const x of AYAR.ayGiderleri)pl(x[2],-x[1]*dm/(AYAR.ayGun*1440));{const n=S.araclar.filter(a=>!a.kiralik).length*AYAR.soforMaas+((S.rampa||1)>=2?AYAR.rampaMaas:0);if(n)pl('maas',-n*dm/(AYAR.ayGun*1440))}
@@ -325,10 +332,10 @@ const CORE=(()=>{
   ayKalemler(ab){const E=AYAR.enerji,ns=S.araclar.filter(a=>!a.kiralik).length;return[...AYAR.ayGiderleri.map(x=>[x[0],x[1]]),...(ns?[[`Şoför maaşı ve SGK (${ns} kişi)`,ns*AYAR.soforMaas]]:[]),...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),[`Elektrik faturası (${f(S.fatura.kwh)} kWh)`,Math.round(S.fatura.kwh*E.kwhFiyat)],[`Su faturası (${f(S.fatura.su)} m³)`,Math.round(S.fatura.su*E.suFiyat)],...(S.fatura.sat>=1?[[`Şebekeye satılan elektrik (${f(S.fatura.sat)} kWh)`,-Math.round(S.fatura.sat*AYAR.yatirim.gunes.satis)]]:[]),...bankaKalem(ab||ayBasi(ZG().d))]},
   ayToplam:()=>api.ayKalemler().reduce((a,x)=>a+x[1],0),
   // kontrol paneli verisi
-  KAT:{satis:'Kereste satışı',nakliye:'Nakliye firması',enerji:'Elektrik satışı (güneş)',tomruk:'Tomruk (hammadde)',mazot:'Mazot',maas:'Maaş ve SGK',kira:'Tesis kirası',elektrik:'Elektrik',su:'Su',arac:'Araç kirası',faiz:'Faiz',diger:'Diğer'},
+  KAT:{satis:'Kereste satışı',nakliye:'Nakliye firması',enerji:'Elektrik satışı (güneş)',tomruk:'Tomruk (hammadde)',mazot:'Mazot',maas:'Maaş ve SGK',kira:'Tesis kirası',elektrik:'Elektrik',su:'Su',arac:'Araç kirası',sarj:'Yolda şarj (elektrikli tır)',faiz:'Faiz',diger:'Diğer'},
   gunler(n){const d=ZG().d,r=[];gs();for(let i=n-1;i>=0;i--){const k=d-i;if(k<1)continue;const g=S.ist[k]||{gel:{},gid:{},ur:0,sevk:0,tGel:0,tKul:0,kwh:0,su:0,bantDk:0,vardDk:0};r.push(Object.assign({gun:k},g))}return r},
   saatler(n){sh();const h=Math.floor(T()/60),r=[];for(let i=n-1;i>=0;i--){const k=h-i;r.push(S.saat.find(e=>e.h===k)||{h:k,ur:0,sevk:0,kwh:0,gel:0,gid:0,bant:0})}return r},
-  topla(gl){const o={gel:{},gid:{},tas:{},ur:0,sevk:0,tGel:0,tKul:0,kwh:0,su:0,bantDk:0,vardDk:0,pv:0,pvSat:0,sebeke:0,suKuyu:0};for(const g of gl){for(const k in g.gel)o.gel[k]=(o.gel[k]||0)+g.gel[k];for(const k in g.gid)o.gid[k]=(o.gid[k]||0)+g.gid[k];for(const k in g.tas||{})o.tas[k]=(o.tas[k]||0)+g.tas[k];for(const k of['ur','sevk','tGel','tKul','kwh','su','bantDk','vardDk','pv','pvSat','sebeke','suKuyu'])o[k]+=g[k]||0}
+  topla(gl){const o={gel:{},gid:{},tas:{},ur:0,sevk:0,tGel:0,tKul:0,kwh:0,su:0,bantDk:0,vardDk:0,pv:0,pvSat:0,sebeke:0,suKuyu:0,sarj:0};for(const g of gl){for(const k in g.gel)o.gel[k]=(o.gel[k]||0)+g.gel[k];for(const k in g.gid)o.gid[k]=(o.gid[k]||0)+g.gid[k];for(const k in g.tas||{})o.tas[k]=(o.tas[k]||0)+g.tas[k];for(const k of['ur','sevk','tGel','tKul','kwh','su','bantDk','vardDk','pv','pvSat','sebeke','suKuyu','sarj'])o[k]+=g[k]||0}
    o.gelir=Object.values(o.gel).reduce((a,b)=>a+b,0);o.gider=Object.values(o.gid).reduce((a,b)=>a+b,0);o.net=o.gelir-o.gider;return o},
   kasaPop(){const ay=AYAR.ayGun-((S.gun-1)%AYAR.ayGun),net=S.toplamGelir-S.toplamGider;
    return `<b class="t">${S.sirket} · Kasa ₺${f(S.kasa)}</b><dl><dt>Toplam gelir</dt><dd class="up">+₺${f(S.toplamGelir)}</dd><dt>Toplam gider</dt><dd class="dn">−₺${f(S.toplamGider)}</dd><dt class="tot">Net</dt><dd class="tot">${net<0?'−':'+'}₺${f(Math.abs(net))}</dd></dl>`+
@@ -341,10 +348,10 @@ const CORE=(()=>{
   seferBilgi(id){const y=S.yolda.find(x=>String(x.id)===String(id));if(!y)return null;const a=S.araclar.find(x=>x.id===y.arac)||(y.firma?{ad:firma(y.firma).ad+' aracı',firma:firma(y.firma).ad,kap:firma(y.firma).yukKap,depoL:300,sofor:'Firmanın şoförü',firmaIs:1}:{ad:'Araç',kap:10,depoL:300});const t=T(),yuk=t<y.t0,e=Math.max(0,(t-y.t0)/y.dur),gid=e<1;
    const kalanKm=Math.max(0,Math.round(gid?y.km*(1-e):y.km*(2-e))),yakit=Math.max(5,Math.round(100-(y.km*Math.min(2,e))*AYAR.mazotLkm/(a.depoL||300)*100)),surus=Math.round((t-y.t0)*3);
    return{y,a,gid,yuk,kalan:gid?(1-e)*y.dur+(yuk?y.t0-t:0):(2-e)*y.dur,kalanKm,yakit,surus}},
-  aracDurum(a){const y=S.yolda.find(x=>x.arac===a.id);if(!y)return{t:'Tesiste, hazır',c:'g'};const as=api.asama(y);if(as.a==='sira')return{t:`1/3 Rampa sırasında · ${sure(as.bekle)} bekleyecek → ${y.n}`,c:'r'};if(as.a==='yukleme')return{t:`1/3 Tesiste yükleniyor · ${as.n}/${y.adet} palet · ${sure(as.kalan)} sonra yola çıkar → ${y.n}`,c:'y'};const e=(T()-y.t0)/y.dur;return e<1?{t:`2/3 ${y.n} yolunda · ${y.adet} palet · varış ${sure((1-e)*y.dur)}`,c:'y'}:{t:`3/3 Teslim etti, ${y.n}'dan dönüyor · ${sure((2-e)*y.dur)}`,c:''}},
+  aracDurum(a){const y=S.yolda.find(x=>x.arac===a.id);if(!y){if(evMi(a)){const E=AYAR.tirlar.ev,p=Math.round((a.sarj||0)/E.bat*100);return p<100?{t:`Tesiste şarj oluyor · %${p} · dolmasına ${sure((E.bat-(a.sarj||0))/E.sarjKW*60)}`,c:'y'}:{t:'Tesiste, hazır · batarya %100',c:'g'}}return{t:'Tesiste, hazır',c:'g'}}const as=api.asama(y);if(as.a==='sira')return{t:`1/3 Rampa sırasında · ${sure(as.bekle)} bekleyecek → ${y.n}`,c:'r'};if(as.a==='yukleme')return{t:`1/3 Tesiste yükleniyor · ${as.n}/${y.adet} palet · ${sure(as.kalan)} sonra yola çıkar → ${y.n}`,c:'y'};const e=(T()-y.t0)/y.dur;return e<1?{t:`2/3 ${y.n} yolunda · ${y.adet} palet · varış ${sure((1-e)*y.dur)}`,c:'y'}:{t:`3/3 Teslim etti, ${y.n}'dan dönüyor · ${sure((2-e)*y.dur)}`,c:''}},
   filoHTML(){const d=ZG().d,hl=H=>{const x=hedefListe(H);return x.r.length?`<ul class="goal">${x.r.map(r=>`<li class="${r.v>=r.h?'ok':''}">${r.v>=r.h?'✓':'○'} ${r.ad} (${r.h>=1e5?'%'+Math.floor(Math.min(1,r.v/r.h)*100):Math.min(r.v,r.h)+'/'+r.h})</li>`).join('')}</ul>`:''};
    const araclar=S.araclar.map(a=>{const dd=api.aracDurum(a),yolda=S.yolda.some(y=>y.arac===a.id),pk=a.pesin>=d?a.pesin-d+1:0;
-    return`<div class="tile"><h3>${a.ad} · ${a.tur}${a.kiralik?' · kiralık':''}</h3><dl><dt>Durum</dt><dd><span class="st ${dd.c}">${dd.t}</span></dd><dt>Kapasite</dt><dd>${a.kap} palet</dd><dt>Şoför</dt><dd>${a.sofor||'—'}</dd>${a.kiralik?`<dt>Firma</dt><dd>${a.firma} · şoförlü</dd><dt>Kira</dt><dd>₺${f(a.gunluk)} / gün${pk?` · ${pk} gün peşin ödendi`:''}</dd>`:`<dt>Sahibi</dt><dd>Biz</dd><dt>Şoför maaşı</dt><dd>₺${f(AYAR.soforMaas)} / ay</dd>`}</dl>${a.kiralik?`<button class="btn sec" data-f="iade:${a.id}" ${yolda?'disabled':''}>${yolda?'Yolda, dönünce iade edilebilir':`İade et${pk?` · ${pk} peşin gün yanar`:''}`}</button>`:''}</div>`}).join('');
+    return`<div class="tile"><h3>${a.ad} · ${a.tur}${a.kiralik?' · kiralık':''}</h3><dl><dt>Durum</dt><dd><span class="st ${dd.c}">${dd.t}</span></dd><dt>Kapasite</dt><dd>${a.kap} palet</dd><dt>Şoför</dt><dd>${a.sofor||'—'}</dd>${a.kiralik?`<dt>Firma</dt><dd>${a.firma} · şoförlü</dd><dt>Kira</dt><dd>₺${f(a.gunluk)} / gün${pk?` · ${pk} gün peşin ödendi`:''}</dd>`:`<dt>Sahibi</dt><dd>Biz</dd>${evMi(a)?`<dt>Batarya</dt><dd>%${Math.round((a.sarj||0)/AYAR.tirlar.ev.bat*100)} · ~${Math.round((a.sarj||0)/AYAR.tirlar.ev.tuk)} km</dd>`:''}<dt>Şoför maaşı</dt><dd>₺${f(AYAR.soforMaas)} / ay</dd>`}</dl>${a.kiralik?`<button class="btn sec" data-f="iade:${a.id}" ${yolda?'disabled':''}>${yolda?'Yolda, dönünce iade edilebilir':`İade et${pk?` · ${pk} peşin gün yanar`:''}`}</button>`:''}</div>`}).join('');
    const fis=S.yolda.filter(y=>y.firma).map(y=>{const F=firma(y.firma),as=api.asama(y),e=(T()-y.t0)/y.dur,gecik=y.durNormal&&e>=0&&(T()-y.t0)>y.durNormal&&e<1;
     return`<div class="tile"><h3>${F.ad} · ${y.n} taşıması</h3><dl><dt>Durum</dt><dd><span class="st ${gecik?'r':'y'}">${as.a==='sira'?`Rampa sırasında · ${sure(as.bekle)}`:as.a==='yukleme'?`Rampada yükleniyor · ${as.n}/${y.adet} palet`:e<1?(gecik?`Gecikiyor · varış ${sure((1-e)*y.dur)}`:`${y.n} yolunda · varış ${sure((1-e)*y.dur)}`):'Teslim etti'}</span></dd><dt>Yük</dt><dd>${y.adet} palet</dd><dt>Ücret</dt><dd>₺${f(y.mazot)} (ödendi)</dd></dl></div>`}).join('');
    const firmalar=AYAR.firmalar.map(F=>{const ac=api.firmaAcik(F.id),bos=api.firmaBosArac(F.id),A=F.arac;
@@ -353,7 +360,7 @@ const CORE=(()=>{
      <dt>Taşımayı ver</dt><dd>km başına ₺${f(F.kmUcret*2)} (gidiş-dönüş) · en fazla ${F.yukKap} palet</dd></dl>
      ${ac?`<button class="btn" data-f="kir:${F.id}" ${bos>0?'':'disabled'}>${bos>0?`${A.tur[0].toUpperCase()+A.tur.slice(1)} kirala · ₺${f(A.gunluk*F.minGun)} peşin`:'Kiralık araç yok'}</button>`:`<p style="margin:6px 0 0"><b>Bizimle çalışması için</b></p>${hl(F.hedef)}`}</div>`}).join('');
    const tir=`<div class="tile wide"><h3>Tır satın al</h3><p>Kendi tırın kira ödemez ama şoförüne her ay ₺${f(AYAR.soforMaas)} maaş ödersin. Satın almak gider değil yatırım sayılır.</p><div class="cmp">${['dizel','ev'].map(k=>{const TR=AYAR.tirlar[k],ok=hedefListe(TR.hedef).tamam;
-     return`<div class="${ok?'':'off'}"><h4>${TR.ad}</h4><div class="pr">₺${f(TR.fiyat)}</div><dl><dt>Kapasite</dt><dd>${TR.kap} palet</dd><dt>Yakıt</dt><dd>${k==='ev'?'elektrik, gece şarjı ucuz':'mazot'}</dd></dl>${ok?'':hl(TR.hedef)}${ok?`<button class="btn" data-f="tir:${k}">Satın al</button>`:'<button class="btn" disabled>Hedef tamamlanınca açılır</button>'}</div>`}).join('')}</div></div>`;
+     return`<div class="${ok?'':'off'}"><h4>${TR.ad}</h4><div class="pr">₺${f(TR.fiyat)}</div><dl><dt>Kapasite</dt><dd>${TR.kap} palet</dd>${k==='ev'?`<dt>Batarya</dt><dd>${TR.bat} kWh · ~${Math.round(TR.bat/TR.tuk)} km</dd><dt>Tüketim</dt><dd>${TR.tuk.toLocaleString('tr-TR')} kWh/km · km ₺${(TR.tuk*AYAR.enerji.kwhFiyat).toFixed(1).replace('.',',')}</dd><dt>Şarj</dt><dd>tesiste ${TR.sarjKW} kW (dahil) · yolda ₺${TR.yolFiyat}/kWh</dd>`:`<dt>Yakıt</dt><dd>mazot · km ₺${(AYAR.mazotLkm*AYAR.mazotFiyat).toFixed(1).replace('.',',')}</dd>`}</dl>${ok?'':hl(TR.hedef)}${ok?`<button class="btn" data-f="tir:${k}">Satın al</button>`:'<button class="btn" disabled>Hedef tamamlanınca açılır</button>'}</div>`}).join('')}</div></div>`;
    return araclar+fis+`<div class="tile wide" style="background:transparent;border:0;padding:4px 2px 0"><h3 style="margin:0">Nakliye firmaları</h3><p style="margin:2px 0 0;font-size:12px;color:var(--mut)">Şoförlü araç kirala ya da taşımayı firmaya ver (şehir kartında "Taşımayı firmaya ver"). Kiranın ilk günleri peşin ödenir, iade edilse de geri verilmez. Firma geç kalırsa siparişte müşteri %${Math.round(AYAR.gecIndirim*100)} keser.</p></div>`+firmalar+tir},
   zamanBagla(g,st){ZG=g;ZS=st;if(S)st(S.dk,S.gun)},
   baslat(sirket){S=yeniS(sirket);S.dk=7*60+30;ZS(S.dk,1);kaydet();kasaYaz();if(SEHIR.length){S.ilkSiparis=1;yeniSiparis('bur');S.sonSiparisT=T()}emit('basla')}
