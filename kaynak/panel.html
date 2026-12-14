@@ -102,6 +102,14 @@
 #pnl .sema .lv{fill:rgba(95,208,165,.22);transition:height .8s,y .8s}
 #pnl .sema .lv.am{fill:rgba(233,187,98,.25)}#pnl .sema .lv.dn{fill:rgba(255,122,127,.25)}
 #pnl .kil{opacity:.75}
+#pnl .yts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pnl .yt{border-radius:12px;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:6px}
+#pnl .yt.var{border-color:rgba(95,208,165,.35);background:linear-gradient(180deg,rgba(95,208,165,.09),rgba(255,255,255,.03))}
+#pnl .yt h4{margin:0;font-size:13px;font-weight:500;display:flex;gap:6px}#pnl .yt h4 .r{margin-left:auto;color:#8b939c;font-size:11px;font-weight:400}
+#pnl .yt .hb{margin:3px 0}#pnl .ytn{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#aeb5bc}#pnl .ytn b{font-weight:500}
+#pnl .ytk{width:100%;background:#e3141b;border-color:#e3141b}#pnl .ytk[data-yok]{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#aeb5bc}
+#pnl .ytd{font-size:10px}#pnl .bt.on{background:rgba(95,208,165,.25);border-color:rgba(95,208,165,.5)}
+@media (max-width:900px){#pnl .yts{grid-template-columns:1fr 1fr}}@media (max-width:560px){#pnl .yts{grid-template-columns:1fr}}
 #pnl .kil .bt{opacity:.6;pointer-events:none}
 #pnl .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#aeb5bc;margin-top:6px}
 #pnl .leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
@@ -165,6 +173,29 @@ function uyarilar(){const{S,A,yolTon}=D(),r=[],ay=C.ayToplam(),kalanGun=A.ayGun-
  if(S.kasa<ay)r.push(['dn',`Ay sonu ödemesine ₺${C.f(ay-S.kasa)} eksik (${kalanGun} gün)`,null]);
  if(!r.length)r.push(['up','Her şey yolunda. Bant, stok ve kasa iyi durumda.',null]);return r}
 function alHTML(){return uyarilar().map(([c,t,b])=>`<div class="al"><i class="d ${c}"></i><span>${t}</span>${b?`<button data-a="${b[1]}">${b[0]}</button>`:''}</div>`).join('')}
+// tasarruf yatırımı kartı: kurulmadan önce tahmini önce/sonra, kurulunca bu ayın gerçek önce/sonrası
+function yatKart(k){const S=C.S(),A=C.AYAR,E=A.enerji,Y=A.yatirim[k],var_=S.yat[k],t=C.tahmin(k),gs7=C.topla(C.gunler(7)),bug=C.topla(C.gunler(1));
+ const aciklama={gunes:`${Y.kw} kW tepe güç, gündüz üretir. Fazlası şebekeye ₺${nf(Y.satis,1)}/kWh satılır.`,kuyu:`Suyun %${Math.round(Y.oran*100)}'i kuyudan gelir. Pompası m³ başına ${nf(Y.pompa,1)} kWh elektrik harcar.`,tank:`${nf(Y.kap)} L. Toptan mazot %${Math.round(Y.indirim*100)} ucuz. Seferler önce tanktan alır.`}[k];
+ const kalem={gunes:'Elektrik',kuyu:'Su',tank:'Mazot'}[k];
+ const bar=(a,b,la,lb)=>{const mx=Math.max(a,b,1);return hb(la,a,mx,tl(a),'dn')+hb(lb,b,mx,tl(b),'up')};
+ let govde;
+ if(!var_){const odeme=t.tas>0?Y.fiyat/t.tas:0,yet=S.kasa>=Y.fiyat;
+  govde=`<div class="mut">${aciklama}</div><div class="ytb">${bar(t.once,t.sonra,'Şimdi','Kurulunca')}</div>
+   <div class="ytn"><span>Ayda ~<b class="up">${tl(t.tas)}</b> tasarruf</span><span>${odeme?`kendini ~${nf(odeme,1)} ayda öder`:''}</span></div>
+   <button class="bt ytk" data-a="yat:${k}" ${yet?'':'data-yok="1"'}>${yet?`Kur · ${tl(Y.fiyat)}`:`Kasa yetmiyor · ${tl(Y.fiyat)}`}</button>
+   <div class="mut ytd">${k==='tank'?'Son 7 günün seferlerine göre':'Bant her gün vardiyada çalışırsa'}, ${A.ayGun} günlük tahmin.</div>`}
+ else{const ft=S.fatura.tas[k]||0,ayGun=((S.gun-1)%A.ayGun)+1;
+  const simdi={gunes:S.fatura.kwh*E.kwhFiyat-(S.fatura.sat||0)*Y.satis,kuyu:S.fatura.su*E.suFiyat,tank:C.topla(C.gunler(ayGun)).gid.mazot||0}[k];
+  const top=S.tasToplam[k]||0,geri=Math.min(1,top/Y.fiyat);
+  const ek={gunes:`<div><span class="mut">Bugün üretilen</span><b>${nf(bug.pv)} kWh</b></div><div><span class="mut">Şebekeye satılan</span><b>${nf(bug.pvSat)} kWh</b></div>`,
+   kuyu:`<div><span class="mut">Bugün kuyudan</span><b>${nf(bug.suKuyu,1)} m³</b></div><div><span class="mut">Şebekeden</span><b>${nf(bug.su-bug.suKuyu,1)} m³</b></div>`,
+   tank:`<div><span class="mut">Tankta</span><b>${nf(S.tankL)} L</b></div><div><span class="mut">Toptan fiyat</span><b>₺${nf(A.mazotFiyat*(1-Y.indirim),1)}/L</b></div>`}[k];
+  govde=`<div class="ytb">${bar(simdi+ft,simdi,'Olmasaydı','Şimdi')}</div>
+   <div class="ytn"><span>Bu ay (${ayGun}. gün) <b class="up">${tl(ft)}</b> tasarruf</span><span>son 7 gün ${tl(gs7.tas[k]||0)}</span></div>
+   <div class="mini" style="grid-template-columns:1fr 1fr">${ek}</div>
+   ${hb('Geri dönüş',geri,1,'%'+Math.round(geri*100)+' · '+tl(top),'up')}
+   ${k==='tank'?`<div class="row" style="gap:6px;margin-top:8px"><button class="bt" data-a="tankDoldur">Tankı doldur</button><button class="bt${S.otoMazot?' on':''}" data-a="otoMazot">Otomatik: ${S.otoMazot?'açık':'kapalı'}</button></div>${hb('Tank',S.tankL,Y.kap,nf(S.tankL)+' L',S.tankL<Y.esik?'dn':'am')}`:''}`}
+ return`<div class="yt ${var_?'var':''}"><h4>${Y.ikon} ${Y.ad}<span class="r">${var_?'kurulu · gün '+var_:kalem}</span></h4>${govde}${var_?`<button class="bt" data-a="bak:${k}">Tesiste gör</button>`:''}</div>`}
 const R={
  genel(){const{S,bug,dun,du,A}=D(),ver=bug.vardDk?bug.bantDk/bug.vardDk:0,h=C.saatler(24),dNet=dun?bug.net-dun.net:null;
   return`<div class="c w7"><h3>Bugün · Gün ${S.gun}<span class="r">${du.bant}</span></h3><div class="row">${ring(ver,'bant verimi',bug.vardDk?'%'+Math.round(ver*100):'—')}<div><div class="mut">Bugünkü net (tahakkuk)</div><div class="big ${bug.net<0?'dn':'up'}">${cu(bug.net)}</div>${dNet!==null?`<span class="chip ${dNet<0?'dn':'up'}">${dNet<0?'▼':'▲'} ${tl(Math.abs(dNet))} düne göre</span>`:''}</div></div>
@@ -190,12 +221,12 @@ const R={
  gider(){const{S,bug,A}=D(),E=A.enerji,ay=C.topla(C.gunler(30)),h=C.saatler(24),kw=E.bazKW+(S.bant==='calisiyor'?E.bantKW:0),mzL=(ay.gid.mazot||0)/A.mazotFiyat;
   const kats=Object.keys(ay.gid).filter(k=>ay.gid[k]>=1).sort((a,b)=>ay.gid[b]-ay.gid[a]);let a0=0;const tot=ay.gider||1;
   const donut=`<svg viewBox="0 0 42 42" style="width:110px;height:110px;flex:none;transform:rotate(-90deg)">${kats.map(k=>{const p=ay.gid[k]/tot*100,s=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${KRENK[k]}" stroke-width="5" stroke-dasharray="${Math.max(0,p-.6)} ${100-Math.max(0,p-.6)}" stroke-dashoffset="${-a0}"/>`;a0+=p;return s}).join('')||'<circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/>'}</svg>`;
-  return`<div class="c w4"><h3>⚡ Elektrik</h3><div class="big">${nf(kw)} <span style="font-size:14px">kW</span></div><div class="mut">anlık · bant ${S.bant==='calisiyor'?'çalışıyor ('+E.bantKW+' kW)':'duruyor, sadece temel yük'}</div><div class="mini" style="grid-template-columns:1fr 1fr"><div><span class="mut">Bugün</span><b>${nf(bug.kwh)} kWh</b></div><div><span class="mut">Bu ay faturası</span><b>${tl(S.fatura.kwh*E.kwhFiyat)}</b></div></div></div>
-  <div class="c w4"><h3>💧 Su</h3><div class="big">${nf(bug.su,1)} <span style="font-size:14px">m³</span></div><div class="mut">bugün · palet başı ${nf(E.suPalet,1)} m³ + temel ${E.suBaz} m³/gün</div><div class="mini" style="grid-template-columns:1fr 1fr"><div><span class="mut">Birim</span><b>₺${E.suFiyat}/m³</b></div><div><span class="mut">Bu ay faturası</span><b>${tl(S.fatura.su*E.suFiyat)}</b></div></div></div>
-  <div class="c w4"><h3>⛽ Mazot</h3><div class="big">${cu(ay.gid.mazot||0)}</div><div class="mut">son 30 gün · ${nf(mzL)} litre · ₺${nf(A.mazotFiyat,1)}/L</div><div class="mini" style="grid-template-columns:1fr 1fr"><div><span class="mut">Tüketim</span><b>${nf(A.mazotLkm*100)} L/100 km</b></div><div><span class="mut">Bugün</span><b>${tl(bug.gid.mazot||0)}</b></div></div></div>
+  return`<div class="c w4"><h3>⚡ Elektrik</h3><div class="big">${nf(kw)} <span style="font-size:14px">kW</span></div><div class="mut">anlık · bant ${S.bant==='calisiyor'?'çalışıyor ('+E.bantKW+' kW)':'duruyor, sadece temel yük'}</div><div class="mini" style="grid-template-columns:1fr 1fr"><div><span class="mut">Bugün</span><b>${nf(bug.kwh)} kWh</b></div><div><span class="mut">Bu ay faturası</span><b>${tl(S.fatura.kwh*E.kwhFiyat-(S.fatura.sat||0)*A.yatirim.gunes.satis)}</b></div></div>${S.yat.gunes?`<div class="mut" style="margin-top:6px">☀️ şu an güneşten ${nf(C.gunesKW(C.T()%1440/60))} kW</div>`:''}</div>
+  <div class="c w4"><h3>💧 Su</h3><div class="big">${nf(bug.su,1)} <span style="font-size:14px">m³</span></div><div class="mut">bugün · palet başı ${nf(E.suPalet,1)} m³ + temel ${E.suBaz} m³/gün</div><div class="mini" style="grid-template-columns:1fr 1fr"><div><span class="mut">Birim</span><b>₺${E.suFiyat}/m³</b></div><div><span class="mut">Bu ay faturası</span><b>${tl(S.fatura.su*E.suFiyat)}</b></div></div>${S.yat.kuyu?`<div class="mut" style="margin-top:6px">💧 bugün ${nf(bug.suKuyu,1)} m³ kuyudan</div>`:''}</div>
+  <div class="c w4"><h3>⛽ Mazot</h3><div class="big">${cu(ay.gid.mazot||0)}</div><div class="mut">son 30 gün · ${nf(mzL)} litre · ₺${nf(A.mazotFiyat,1)}/L</div><div class="mini" style="grid-template-columns:1fr 1fr"><div><span class="mut">Tüketim</span><b>${nf(A.mazotLkm*100)} L/100 km</b></div><div><span class="mut">Bugün</span><b>${tl(bug.gid.mazot||0)}</b></div></div>${S.yat.tank?`<div class="mut" style="margin-top:6px">⛽ tankta ${nf(S.tankL)} L</div>`:''}</div>
   <div class="c w7"><h3>Saatlik elektrik · son 24 saat<span class="r">kWh</span></h3>${vb(h.map((e,i)=>({v:e.kwh,l:i%4===0?C.saat(e.h*60).slice(0,2):'',c:e.bant>0?'am':''})))}<div class="leg"><span><i style="background:#e9bb62"></i>bant çalışırken</span><span><i style="background:#cfd4d9"></i>temel yük (aydınlatma, ofis, kompresör)</span></div></div>
   <div class="c w5"><h3>Gider dağılımı · son 30 gün</h3><div class="row">${donut}<div class="leg" style="flex-direction:column;gap:3px">${kats.map(k=>`<span><i style="background:${KRENK[k]}"></i>${C.KAT[k]} · %${Math.round(ay.gid[k]/tot*100)}</span>`).join('')}</div></div></div>
-  <div class="c w12 kil"><h3>Tasarruf yatırımları<span class="r">yakında</span></h3><div class="row" style="flex-wrap:wrap;gap:8px">${[['☀️ Çatı güneş paneli','Elektrik faturası yaklaşık %35 düşer'],['💧 Su kuyusu ve arıtma','Su faturası yaklaşık %70 düşer'],['⛽ Tesis mazot deposu','Toptan alımla mazot ₺/L %8 ucuzlar']].map(([a,b])=>`<div class="al" style="flex:1;min-width:190px;margin:0"><span><b style="font-weight:500">${a}</b><br><span class="mut">${b}</span></span><button class="bt">Kilitli</button></div>`).join('')}</div></div>`},
+  <div class="c w12 yt0"><h3>Tasarruf yatırımları<span class="r">önce / sonra · aylık</span></h3><div class="yts">${['gunes','kuyu','tank'].map(yatKart).join('')}</div></div>`},
  stok(){const{S,A,yolTon}=D(),bug=C.topla(C.gunler(1)),h7=C.topla(C.gunler(7)),g7=C.gunler(7);
   return`<div class="c w5"><h3>Stok seviyeleri<span class="r">anlık</span></h3>${hb('Hammadde sahası',S.tomruk,A.sahaKap,nf(S.tomruk,1)+' / '+A.sahaKap+' t','am')}${hb('Besleme alanı',S.besleme,A.beslemeKap,nf(S.besleme,1)+' / '+A.beslemeKap+' t','am')}${hb('Depo (kereste)',S.depo,A.depoKap,S.depo+' / '+A.depoKap+' palet',S.depo>=A.depoKap*.8?'dn':'up')}${hb('Yolda tomruk',yolTon,A.tomrukTir*2,yolTon+' t')}<div class="row" style="margin-top:10px;gap:6px"><button class="bt" data-a="aktar">Banda aktar</button><button class="bt" data-a="tomruk">Tomruk al</button><button class="bt" data-a="tesis">Tesise git</button></div></div>
   <div class="c w7"><h3>Giriş-çıkış</h3><div class="hb" style="grid-template-columns:1.4fr 1fr 1fr;color:#8b939c;font-size:11px;margin-top:0"><span></span><b style="font-weight:400">Bugün</b><b style="font-weight:400">7 gün</b></div>
@@ -245,7 +276,7 @@ $p('#pnlPer').addEventListener('click',e=>{const b=e.target.closest('button[data
 $p('#pnlX').onclick=kapat;$p('#pnlX2').onclick=kapat;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$p('#pnl').hidden)kapat()});
 $p('#pnlB').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;
-  if(k==='aktar'){C.aktar()}else if(k==='tomruk'){C.tomrukSiparis()}else if(k==='harita'){kapat();try{oyunEkran('harita')}catch(x){}}else if(k==='tesis'){kapat();try{goScr('tesis')}catch(x){}}
+  if(k.startsWith('yat:')){if(a.dataset.yok)C.harca(C.AYAR.yatirim[k.slice(4)].fiyat);else C.yatirimAl(k.slice(4))}else if(k.startsWith('bak:')){kapat();try{goScr('tesis')}catch(x){}let i=0;const dene=()=>{try{const w=document.getElementById('tesisF').contentWindow;if(w&&w.tesisBak&&w.tesisAdim){w.tesisBak(k.slice(4));return}}catch(x){}if(++i<40)setTimeout(dene,150)};setTimeout(dene,500)}else if(k==='tankDoldur'){C.tankDoldur()}else if(k==='otoMazot'){C.otoMazot(!C.S().otoMazot)}else if(k==='aktar'){C.aktar()}else if(k==='tomruk'){C.tomrukSiparis()}else if(k==='harita'){kapat();try{oyunEkran('harita')}catch(x){}}else if(k==='tesis'){kapat();try{goScr('tesis')}catch(x){}}
   setTimeout(()=>ciz(false),60);return}
  const n=e.target.closest('.nd');if(n){const k=n.dataset.n,adim={saha:1,yuk:1,bes:1,bant:2,depo:4,rampa:5}[k];
   if(k==='tir'||k==='sevk'){kapat();try{oyunEkran('harita')}catch(x){}return}
