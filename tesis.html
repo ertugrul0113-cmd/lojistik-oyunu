@@ -1014,7 +1014,7 @@ const GDAY=new THREE.Color(0xeef1f3),GNGT=new THREE.Color(0x1b2433),GDUSK=new TH
 function gunIsik(h){return h<5.5||h>=20.5?0:h<7.5?(h-5.5)/2:h<18.5?1:(20.5-h)/2}
 function gunGece(){if(!P)return;const h=((P.T()%1440)+1440)%1440/60,f=gunIsik(h);OUT.background.lerpColors(GNGT,GDAY,f);OUT.fog.color.copy(OUT.background);
  HEMO.intensity=.22+.53*f;sun.intensity=.12+.63*f;sun.color.lerpColors(GDUSK,GWH,f<1&&f>0?f*f:1)}
-function donusHazir(S){const y=S.donus&&P.S().yolda.find(x=>x.id===S.donus);return !y||P.T()>=y.t0+2*y.dur-4}
+function donusHazir(S){const y=S.donus&&P.S().yolda.find(x=>x.id===S.donus);if(!y)return true;const as=P.asama(y);return as.a==='donus'&&as.kalan<=4}
 function donusYaz(S){const y=S.donus&&P.S().yolda.find(x=>x.id===S.donus);if(!y)return;const as=P.asama(y);S.state=as.a==='gidis'?`${y.n} yolunda · varış ${P.sure(as.kalan)}`:`Dönüyor · tesise ${P.sure(as.kalan)}`}
 /* depo: raftaki palet sayısı = depodaki stok; forkliftler paleti gerçekten rafa koyar / raftan alır */
 let rafN=-1;const FK=[];window.__dp={get rafN(){return rafN},FK,SHIP,S1,st};
