@@ -50,7 +50,7 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Otomatik tomruk tedariki (S.otoTomruk, tesis kartı): 24 ton altına düşünce sipariş, %4 fark. Otomatik besleme yeni oyunda açık; dozer 10 dk.
 - Yol haberleri dakika cinsinden. Market firma kartlarında yazı küçük.
 
-### v1.5 Denge, itibar, rakipler, döviz ve çekler (dalda; main'e gönderimi oyuncu onaylayacak)
+### v1.5 Denge, itibar, rakipler, döviz ve çekler (main'de, yayında)
 - İtibar (S.itibar, başlangıç 50, AYAR.itibar): zamanında +1, sipariş biter +2 (büyük +4), geç −3, yarım −5, iptal −6. Fiyat ±%10, sipariş sıklığı, büyük sipariş 55+, ihracat 65+ ve 15 teslimat. Üst çubukta itibar · kredi notu · karbon.
 - Rakipler (Akın Kereste, Boğaz Orman Ürünleri): siparişlerin %35'ine teklif, fiyat %4 düşer, duyurulan sürede sefere başlanmazsa siparişi alır (rakipIsle). Yönetim'de Rakipler kartı.
 - Döviz (AYAR.doviz): ihracat siparişi İstanbul'dan, %25 primli, € öder → S.doviz.eur; kur her gün değişir; Banka'da bozdurma, %1 makas.
