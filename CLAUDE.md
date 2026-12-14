@@ -33,7 +33,7 @@ Kökteki index.html ve tesis.html üretilir. Değişiklikler kaynak/ içinde yap
 kaynak/test/ içinde Playwright betikleri (t_v10.js, t_v11.js, t_v12.js: tasarruf yatırımları, t_v13.js: nakliye firmaları, t_v14.js: rampa sırası, t_v15.js: banka, t_v16.js: depo içi, t_v17.js: yönetim ve fazla mesai, t_v18.js: elektrikli tır enerjisi, t_v19.js: dönüş yükü). three@0.128 gerekir: `mkdir -p kaynak/test/t3 && cd kaynak/test/t3 && npm i three@0.128.0` (betikler t3/node_modules yolunu kullanır, kaynak/test içinden çalıştır). Oyunu `python3 -m http.server 8765` ile kaynak/oyun klasöründen sun. Kayıt localStorage'da (anahtar lojistik_kayit); sürümler arasında eski kayıt yüklenebilmeli.
 
 ## Durum (son oturum)
-Çalışma dalı claude/practical-maxwell-gxf64p. v0.7 Banka, v0.8 Depo içi, v0.9 Yönetim ve fazla mesai, v1.0 Elektrikli tır enerjisi, v1.1 Dönüş yükü dalda, testleri geçti; main'e (GitHub Pages) henüz gönderilmedi. Oyuncu onay verirse main'e hızlı ileri (fast-forward) gönder. Yayından önce oyuncuya sor.
+v0.7 Banka, v0.8 Depo içi, v0.9 Yönetim ve fazla mesai, v1.0 Elektrikli tır enerjisi, v1.1 Dönüş yükü main'de ve GitHub Pages'te yayında (2026-12-14). Yeni işler için yeni bir çalışma dalı aç; main'e göndermeden önce oyuncuya sor.
 
 ## Sıradaki işler
 Oyuncunun notları; rakip isimleri; İtibar kartı hâlâ demo; döviz ve çekler henüz yok.
