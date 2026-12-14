@@ -6,3 +6,4 @@ kaynak/test/t3/
 kaynak/test/*.png
 kaynak/g[0-9]*.js
 kaynak/ts[0-9]*.js
+kaynak/test/*.out
