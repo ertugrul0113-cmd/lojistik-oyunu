@@ -28,7 +28,7 @@ const URUN_CIZ={
   <path d="M6 40h36" stroke="#00000020" stroke-width="2"/>`,
  ambalaj:`<path d="M6 16l14-7 22 6-14 7z" fill="#e0b47a"/><path d="M6 16l22 6v20L6 36z" fill="#c9965a"/><path d="M28 22l14-7v20l-14 7z" fill="#b07f45"/>
   <path d="M15 11.5l22 6v4l-22-6z" fill="#f2d4a8" opacity=".85"/><path d="M17 19l3 .8v6l-3-.8z" fill="#8a5a2b" opacity=".7"/>
-  <text x="10" y="31" font-size="5" font-family="sans-serif" font-weight="700" fill="#8a5a2b" transform="rotate(15 10 31)">↑↑</text>`,
+  <path d="M10 33v-5m-1.6 1.6L10 28l1.6 1.6M14 34v-5m-1.6 1.6L14 29l1.6 1.6" stroke="#8a5a2b" stroke-width="1" fill="none" stroke-linecap="round"/>`,
  seramik:`${[0,1,2,3].map(i=>`<g transform="translate(${i%2?2:0} ${30-i*6})"><path d="M6 6l16-6 20 6-16 6z" fill="${i%2?'#e9ecef':'#d86f45'}"/><path d="M6 6l20 6v3L6 9z" fill="${i%2?'#c9ced4':'#b4532d'}"/><path d="M26 12l16-6v3l-16 6z" fill="${i%2?'#aeb5bd':'#97411f'}"/>${i===3?'<path d="M14 3l8 3-6 2.2-8-3zM24 7l8 3" stroke="#ffffff88" stroke-width=".8" fill="none"/>':''}</g>`).join('')}`,
  'gıda':`<path d="M6 20l6-5h28l-6 5z" fill="#d9a066"/><rect x="6" y="20" width="28" height="18" fill="#c48a48"/><path d="M34 20l6-5v18l-6 5z" fill="#a8702f"/>
   <rect x="6" y="26" width="28" height="2" fill="#a8702f"/><rect x="6" y="32" width="28" height="2" fill="#a8702f"/>
