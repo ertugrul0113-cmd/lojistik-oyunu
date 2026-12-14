@@ -472,7 +472,7 @@ Object.defineProperty(st,'shipLoad',{get:()=>S1.load});Object.defineProperty(st,
 const SHIP=shipCycle(shipT,-3.3,S1);
 shipT.position.set(18.8,0,-3.3);shipT.rotation.y=Math.PI/2;SHIP.legs[0].start();
 let SHIP2=null,shipT2=null,kasa=184250;
-function buildRamp2(){if(SHIP2)return;if(P){if(!P.harca(40000,'Mal çıkışı rampası 2'))return}else{if(kasa<40000)return;kasa-=40000}frames[1].material=BLUE;d2Out.material=doorM;
+function buildRamp2(){if(SHIP2)return;if(P){if(!((P.S().rampa||1)>=2)&&!P.rampaKur())return}else{if(kasa<40000)return;kasa-=40000}frames[1].material=BLUE;d2Out.material=doorM;
  shipT2=makeTruck(BLUE,BLUE,WHITE,OUT);shipT2.userData.k='shipT2';shipT2.position.set(170,0,49);
  SHIP2=shipCycle(shipT2,1.5,S2);SHIP2.i=2;SHIP2.t=0;S2.state='Yeni tır geliyor';
  const L=addLabel(OUT,'<b>6</b>Mal çıkışı · rampa 2<small id="lo6b">Yeni tır geliyor</small>',v=>v.set(17,8.6,1.5));}
@@ -741,8 +741,8 @@ const card=$('#card');
 function rampCard(k){cardK='';card.classList.remove('wide');sel=-1;markFlow(k==='r2in'?0:5);let h;
  if(k==='r2in')h=`<div class="hd"><div><small>Boş rampa yeri</small><b>Mal girişi rampası 2</b></div><button class="x" aria-label="Kapat">×</button></div><dl><dt>Kurulum</dt><dd>₺40.000</dd><dt>Gereken hedef</dt><dd>Bölge firması dönemi</dd><dt>Hedef durumu</dt><dd>3 tırdan 1'i · 2 depodan 1'i</dd></dl><p>Hedef tamamlanınca bu rampa parayla kurulabilir. Kurulunca aynı anda 2 tomruk tırı boşaltılır.</p><button class="go" disabled>Önce hedef tamamlanmalı</button>`;
  else if(SHIP2)h=`<div class="hd"><div><small>Rampa 2</small><b>Mal çıkışı rampası 2</b></div><button class="x" aria-label="Kapat">×</button></div><dl><dt>Durum</dt><dd>${S2.state}</dd><dt>Yük</dt><dd>${S2.load}/10 palet</dd></dl><p>İki tır aynı anda yükleniyor, sırada bekleme azaldı.</p>`;
- else h=`<div class="hd"><div><small>Boş rampa yeri</small><b>Mal çıkışı rampası 2</b></div><button class="x" aria-label="Kapat">×</button></div><dl><dt>Kurulum</dt><dd>₺40.000</dd><dt>Gereken hedef</dt><dd>Tamamlandı</dd><dt>Kasa</dt><dd>₺${kasa.toLocaleString('tr-TR')}</dd><dt>Ek gider</dt><dd>1 forklift operatörü</dd></dl><p>Kurulunca ikinci tır da yanaşır, aynı anda 2 tır yüklenir.</p><button class="go" id="build">Kur · ₺40.000</button>`;
- card.innerHTML=h;card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1);markFlow(-1)};const b=$('#build');if(b)b.onclick=()=>{buildRamp2();$('#kasa').textContent='₺'+kasa.toLocaleString('tr-TR');rampCard('r2out')}}
+ else h=`<div class="hd"><div><small>Boş rampa yeri</small><b>Mal çıkışı rampası 2</b></div><button class="x" aria-label="Kapat">×</button></div><dl><dt>Kurulum</dt><dd>₺40.000</dd><dt>Gereken hedef</dt><dd>Tamamlandı</dd><dt>Kasa</dt><dd>₺${(P?P.S().kasa:kasa).toLocaleString('tr-TR')}</dd><dt>Ek gider</dt><dd>1 forklift operatörü${P?` · ₺${P.f(P.AYAR.rampaMaas)}/ay`:''}</dd></dl><p>Kurulunca ikinci tır da yanaşır, aynı anda 2 tır yüklenir.${P?' Şimdi tek rampa var: ikinci araç birincinin yüklemesi bitene kadar sırada bekler.':''}</p><button class="go" id="build">Kur · ₺40.000</button>`;
+ card.innerHTML=h;card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1);markFlow(-1)};const b=$('#build');if(b)b.onclick=()=>{buildRamp2();if(!P)$('#kasa').textContent='₺'+kasa.toLocaleString('tr-TR');rampCard('r2out')}}
 function coldCard(){cardK='';card.classList.remove('wide');sel=-1;markFlow(4);
  card.innerHTML=`<div class="hd"><div><small>Boş alan · depo</small><b>Soğuk oda</b></div><button class="x" aria-label="Kapat">×</button></div><dl><dt>Açılır</dt><dd>Gıda sektörüyle</dd><dt>Kapasite</dt><dd>20 palet · 40 ve 80'e büyür</dd><dt>Sıcaklık</dt><dd>+2 / +6°C</dd><dt>Elektrik</dt><dd>Normal rafın yaklaşık 3 katı</dd></dl><p>Peynir, yoğurt ve aşı sadece burada durur ve sadece frigorifik tırla taşınır.</p><button class="go" id="coldPv">${coldG.visible?'Önizlemeyi kapat':'Kurulmuş halini göster (önizleme)'}</button>`;
  card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1);markFlow(-1)};$('#coldPv').onclick=()=>{setCold(!coldG.visible);coldCard()}}
@@ -995,12 +995,12 @@ const SKUYRUK=[];
 const tripOf=S=>S.trip?P.S().yolda.find(x=>x.id===S.trip):null;
 function seferYukle(S){if(!S.trip){const r=[S1,S2].map(x=>x.trip);while(SKUYRUK.length&&!S.trip){const id=SKUYRUK.shift();if(!r.includes(id)&&P.S().yolda.some(x=>x.id===id))S.trip=id}}
  const y=tripOf(S);if(!y){S.trip=null;S.q=0;S.load=0;S.state='Rampada · sefer bekliyor';return}const as=P.asama(y);S.q=y.adet;
- if(as.a==='yukleme'){S.load=as.n;S.state=`Yükleniyor → ${y.n} · ${P.sure(as.kalan)} sonra çıkış`}else{S.load=y.adet;S.state=`Yola çıktı → ${y.n}`}}
+ if(as.a==='sira'){S.load=0;S.state=`Sırada → ${y.n} · ${P.sure(as.bekle)}`}else if(as.a==='yukleme'){S.load=as.n;S.state=`Yükleniyor → ${y.n} · ${P.sure(as.kalan)} sonra çıkış`}else{S.load=y.adet;S.state=`Yola çıktı → ${y.n}`}}
 function seferHazir(S){const y=tripOf(S);return !!y&&P.T()>=y.t0}
 let arH='';
 function aracListe(){if(!P)return;const k=$('#arK');k.hidden=mode!=='out';if(k.hidden)return;const S=P.S(),t=P.T();let h='';
  for(const a of S.araclar){const d=P.aracDurum(a),y=S.yolda.find(x=>x.arac===a.id);h+=`<button class="ar" data-y="${y?y.id:''}"><b><i class="${d.c||'r'}"></i>${a.ad}${a.kiralik?' · kiralık':''}</b><span>${d.t.replace(/^\d\/3 /,'')}</span></button>`}
- for(const y of S.yolda.filter(x=>x.firma)){const as=P.asama(y);h+=`<button class="ar" data-y="${y.id}"><b><i class="y"></i>${P.firma(y.firma).ad} · ${y.n}</b><span>${as.a==='yukleme'?'Rampada yükleniyor':as.a==='gidis'?'Yolda · varış '+P.sure(as.kalan):'Teslim etti, dönüyor'}</span></button>`}
+ for(const y of S.yolda.filter(x=>x.firma)){const as=P.asama(y);h+=`<button class="ar" data-y="${y.id}"><b><i class="y"></i>${P.firma(y.firma).ad} · ${y.n}</b><span>${as.a==='sira'?'Rampa sırasında · '+P.sure(as.bekle):as.a==='yukleme'?'Rampada yükleniyor':as.a==='gidis'?'Yolda · varış '+P.sure(as.kalan):'Teslim etti, dönüyor'}</span></button>`}
  for(const o of S.tomrukYolda)h+=`<button class="ar" data-t="1"><b><i class="y"></i>Tomruk tırı · ${o.ton} ton</b><span>${o.geldi?'Tesiste · sahaya boşaltılıyor':'Yolda · varış '+P.sure(Math.max(0,o.t0+o.dur-t))}</span></button>`;
  if(h!==arH){arH=h;$('#arL').innerHTML=h}}
 $('#arL').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b)return;if(b.dataset.t){goStep(1);return}const id=b.dataset.y;if(!id){goStep(5);return}const y=P.S().yolda.find(x=>String(x.id)===id);if(y&&P.T()<y.t0){goStep(5);return}parent.oyunEkran('kamyon:'+id)});
@@ -1053,7 +1053,7 @@ if(P){document.body.classList.add('oyun');
  labels.forEach(L=>{if(/Tır şarjı|Mazot tankı|Ürün bulundu/.test(L.el.innerHTML))L.hide=true});[fBox,fEdge,fBeam,fRing].forEach(o=>o.visible=false);
  FL2.car.children.filter(c=>c.isGroup).forEach(c=>c.visible=false);
  forkHazirla(FL2,14.8,2.4,0);forkHazirla(FL3,17.4,2.4,0);
- yatGoster();
+ yatGoster();if((P.S().rampa||1)>=2)buildRamp2();
  const b=$('#geri');b.hidden=false;b.onclick=()=>parent.oyunEkran('harita');const n=$('#note');if(n)n.textContent=P.S().sirket+' · Tekirdağ tesisi';
  const S=P.S();for(const y of S.yolda)if(P.T()<y.t0+3)SKUYRUK.push(y.id);{const uz=S.yolda.find(y=>P.T()>=y.t0+3);if(uz){S1.donus=uz.id;SHIP.i=2;SHIP.t=0;shipT.position.set(170,0,47);SHIP.legs[2].start()}}for(const o of S.tomrukYolda)if(o.geldi)logQ++}
 addEventListener('resize',()=>{camera.aspect=W()/H();camera.updateProjectionMatrix();renderer.setSize(W(),H())});
