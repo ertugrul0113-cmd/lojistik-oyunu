@@ -194,5 +194,5 @@ Oyuncuya sorulan, notlarda beklenen denge konuları:
 - Gar fazla kolaysa palet-km ücreti (AYAR.terminal.gar.paletKm .75) artır. Sunta/mobilya talebi yetiyor mu, navlun değer mi, olay duyuruları yeterince erken mi.
 Bilinen test durumu: t_v16 (tesis kartı boş okuyor) ve t_v19 (son adım çöküyor) main'de de böyle; eski testler, oyun hatası değil.
 Ortam notu: yeni dal açınca `git config --add remote.origin.fetch +refs/heads/DAL:refs/remotes/origin/DAL` gerekiyor (origin yalnız main'i izliyor). Testten önce `cd kaynak/oyun && python3 -m http.server 8765` başlat.
-Bekleyen: Gıda sayıları oyuncunun notlarıyla dengelenecek (bozulma %8, talep %25). Bot testinden: dönem hedefleri (palet ve ciro) yükseltilmeli mi, yarım sipariş cezası ile itibar tavanı oyuncuya soruldu. Sonraki sektör adayları: yapı (turuncu), metal (koyu gri).
+Bekleyen (oyuncu 'sakla, evde yaparız' dedi): v3.4 dalda (claude/nice-ritchie-rmuxaq), main'e gönderilmedi; yayın onayı ve kurumlar vergisi (aylık kârın %25'i, zararlı ayda yok) kararı bekleniyor. Gıda sayıları oyuncunun notlarıyla dengelenecek (bozulma %8, talep %25). Bot testinden: dönem hedefleri (palet ve ciro) yükseltilmeli mi, yarım sipariş cezası ile itibar tavanı oyuncuya soruldu. Sonraki sektör adayları: yapı (turuncu), metal (koyu gri).
 Tekstil sayıları (sezon payı, outlet %30) oyuncu notlarıyla dengelenecek.
