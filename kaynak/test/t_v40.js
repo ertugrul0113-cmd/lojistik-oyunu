@@ -1,0 +1,22 @@
+// v3.2 tekstil hattı, sezon, kilit uyarısı
+const {chromium}=require('playwright');const fs=require('fs');const OUT=process.env.SHOT||'/tmp/';
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(3000);
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=5){Z.m+=5;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('kilitli',await p.evaluate(()=>{const S=CORE.S();S.kasa=3e7;return{r:CORE.tekstilKur(),h:!!S.tekHat}}));
+log('kur',await p.evaluate(()=>{const S=CORE.S();S.donem=2;S.ciro=19e6;Z.d=211;const k0=S.kasa;const r=CORE.tekstilKur();return{r,harca:k0-S.kasa,sezon:CORE.tekSezon()}}));
+log('üretim',await p.evaluate(()=>{const S=CORE.S();S.depo=0;window.adv(24*60);return{tek:S.tekstil,b:S.tekB}}));
+log('sipariş sezonda',await p.evaluate(()=>{const S=CORE.S();CORE.AYAR.mobilya.oran=0;CORE.AYAR.rakipOlasilik=5;let n=0,t=0,fi=[],rk=0;for(let i=0;i<300;i++){S.siparisler=[];const o=CORE.siparisUret();if(!o||o.buyuk||o.ihr)continue;n++;if(o.urun==='tekstil'){t++;fi.push(o.fiyat/o.adet>0?o.fiyat:0);if(o.rakip)rk++}}return{oran:+(t/n).toFixed(2),rakip:rk,ortFiyat:Math.round(fi.reduce((a,b)=>a+b,0)/fi.length)}}));
+log('sezon sonu outlet',await p.evaluate(()=>{const S=CORE.S();S.tekstil=20;CORE.tekstilDur();Z.d=240;Z.m=1430;S.tekAy=10;window.adv(20);return{gun:Z.d,tek:S.tekstil,outlet:S.tekOutlet,sezon:CORE.tekSezon()}}));
+log('sipariş sezon dışı',await p.evaluate(()=>{const S=CORE.S();let n=0,t=0,fi=[];for(let i=0;i<300;i++){S.siparisler=[];const o=CORE.siparisUret();if(!o||o.buyuk||o.ihr)continue;n++;if(o.urun==='tekstil'){t++;fi.push(o.fiyat)}}return{oran:+(t/n).toFixed(2),ortFiyat:Math.round(fi.reduce((a,b)=>a+b,0)/fi.length)}}));
+log('kamyonla gönder',await p.evaluate(()=>{const S=CORE.S();S.yolda=[];S.seri=[];S.tekstil=20;let o;for(let i=0;i<200;i++){S.siparisler=[];o=CORE.siparisUret();if(o&&o.urun==='tekstil')break}const sl=CORE.sehirListe().find(c=>c.k===o.k);const f=CORE.AYAR.firmalar.map(F=>CORE.firmaTeklif(o.k,sl.km,F.id).adet);const r=CORE.gonder(o.k,o.n,sl.km,false,undefined,true);return{arac:S.araclar[0].tur,r:!!r,adet:S.yolda[0]&&S.yolda[0].adet,firma:f}}));
+log('kilit uyarısı',await p.evaluate(()=>{const S=CORE.S();S.kasa=1000;S.tomruk=0;S.yolda=[];S.seri=[];S.siparisler=[];S.tomrukYolda=[];S.otoTomruk=0;Z.m=1430;window.adv(20);return[...document.querySelectorAll('#nots .nt')].map(x=>x.innerText.replace(/\n/g,' ')).slice(0,3).concat([String(S.kasa),String(S.tomruk),JSON.stringify(S.tomrukYolda)])}));
+await p.evaluate(()=>{CORE.S().kasa=5e6;goScr('yonetim')});await p.waitForTimeout(800);
+log('yönetim kartı',await p.evaluate(()=>{const t=[...document.querySelectorAll('.tile h3')].find(h=>h.textContent.includes('Tekstil'));return t?t.parentElement.innerText.slice(0,260):'yok'}));
+log('hatalar',errs);await b.close()})();
