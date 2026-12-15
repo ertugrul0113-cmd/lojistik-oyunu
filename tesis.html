@@ -200,6 +200,13 @@ flat(140,4,GRASS,0,-43,.005);flat(3,90,GRASS,-68.5,0,.005);flat(3,90,GRASS,68.5,
  // yeşil adaların kenarında çiçek tarhları (kırmızı, sarı, mor, turuncu)
  const CI=[0xe3141b,0xffc21a,0x9b5de5,0xff7a1a];CI.forEach((c,j)=>{const L=[];A.forEach(([x,z,w,dd],ai)=>{for(let i=0;i<Math.floor(w/2);i++)if((i+ai)%4===j)L.push([x-w/2+1+i*2,.3,z+dd/2-.8,1.2,.18,.8])});inst(box,M(c,{roughness:.8}),L)})}
 flat(340,5,ROAD,0,48,.012);
+// v2.3 kampüs yolları: iç halkadan çit geçitlerine, çevre yoluna ve üretim binalarına
+{const y=.0095;flat(5,101,ASPH,-74,-0.5,y);flat(5,101,ASPH,74,-0.5,y);flat(153,5,ASPH,0,-50,y);
+ flat(32,5,ASPH,-63,-26.5,y);flat(20,5,ASPH,64,-26.5,y);flat(3,5,ASPH,77,-26.5,y);
+ flat(5,25,ASPH,-46.5,-39,y);flat(5,6,ASPH,-45,-54.5,y);flat(3,4,ASPH,77,26,y);flat(5,5,ASPH,-78.5,34,y);
+ const wl=new THREE.MeshBasicMaterial({color:0xffffff}),L=[];for(let z=-50;z<46;z+=3)L.push([-74,.018,z,.14,1,1.4],[74,.018,z,.14,1,1.4]);for(let x=-72;x<72;x+=3)L.push([x,.018,-50,1.4,1,.14]);
+ inst(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),wl,L,false);
+ for(const[x,z,r]of[[-70,-26.5,0],[70,-26.5,0],[-46.5,-45,1]]){for(const sd of[-1,1]){const p=r?[x+sd*3.1,.9,z]:[x,.9,z+sd*3.1];bx(.35,1.8,.35,WHITE,p[0],p[1],p[2])}}}
 // iç yol halkası + giriş/çıkış ağızları
 flat(107,5,ASPH,4.5,-26.5,.008);flat(107,5,ASPH,4.5,19.5,.008);flat(5,51,ASPH,-46.5,-3.5,.008);flat(5,51,ASPH,55.5,-3.5,.008);
 flat(5,24.5,ASPH,-46.5,34,.0085);flat(5,24.5,ASPH,55.5,34,.0085);
@@ -287,14 +294,14 @@ const nbIc=(x,z,p)=>KOMSU.some(([bx_,bz,w,dd])=>Math.abs(x-bx_)<w/2+(p||0)&&Math
  inst(tp,M(0x6fb44f,{roughness:1,flatShading:true}),T2)}
 // fences + trees
 const posts=[],rails=[];const X0=-70,X1=70,Z0=-45,Z1=45;
-for(let x=X0;x<=X1;x+=2){posts.push([x,.55,Z0]);if(Math.abs(x+46.5)>3&&Math.abs(x-55.5)>3)posts.push([x,.55,Z1])}
-for(let z=Z0;z<=Z1;z+=2){posts.push([X0,.55,z]);posts.push([X1,.55,z])}
+for(let x=X0;x<=X1;x+=2){if(Math.abs(x+46.5)>3.2)posts.push([x,.55,Z0]);if(Math.abs(x+46.5)>3&&Math.abs(x-55.5)>3)posts.push([x,.55,Z1])}
+for(let z=Z0;z<=Z1;z+=2){if(Math.abs(z+26.5)>3.2){posts.push([X0,.55,z]);posts.push([X1,.55,z])}}
 inst(new THREE.BoxGeometry(.14,1.1,.14),WHITE,posts);
-for(const y of[.45,.9]){rails.push([0,y,Z0,X1-X0,.08,.06],[X0,y,(Z0+Z1)/2,.06,.08,Z1-Z0],[X1,y,(Z0+Z1)/2,.06,.08,Z1-Z0],[-59.75,y,Z1,20.5,.08,.06],[4.5,y,Z1,95,.08,.06],[64.25,y,Z1,11.5,.08,.06])}
+for(const y of[.45,.9]){rails.push([(X0-49.7)/2,y,Z0,-49.7-X0,.08,.06],[(X1-43.3)/2,y,Z0,X1+43.3,.08,.06],[X0,y,(Z0-29.7)/2,.06,.08,-29.7-Z0],[X0,y,(Z1-23.3)/2,.06,.08,Z1+23.3],[X1,y,(Z0-29.7)/2,.06,.08,-29.7-Z0],[X1,y,(Z1-23.3)/2,.06,.08,Z1+23.3],[-59.75,y,Z1,20.5,.08,.06],[4.5,y,Z1,95,.08,.06],[64.25,y,Z1,11.5,.08,.06])}
 inst(box,BLUE2,rails);
 const trunks=[],cr1=[],cr2=[];sd=11;
-for(let x=-66;x<=66;x+=6.5){trunks.push([x,.5,-43.4,1,1,1]);cr1.push([x,1.7,-43.4,1,1,1])}for(const z of[-20,-8,4]){trunks.push([-68.6,.5,z+30,1,1,1]);cr2.push([-68.6,1.7,z+30,1,1,1])}
-for(let n=0;n<5000&&trunks.length<420;n++){const x=-260+R()*520,z=-230+R()*430;if((x>-73&&x<73&&z>-48&&z<47)||(Math.abs(x)>73&&Math.abs(x)<98&&z>-50&&z<46)||(x>-64&&x<-26&&z>-74&&z<-49)||nbIc(x,z,6)||Math.abs(x+100)<5||Math.abs(x-100)<5||Math.abs(z+112)<5||Math.abs(z-48)<4.5||(Math.abs(x-14)<10&&Math.abs(z+57)<7)||(Math.abs(x-44)<4&&Math.abs(z+55)<4))continue;const s=.8+R()*.6;trunks.push([x,.5*s,z,s,s,s]);(R()<.5?cr1:cr2).push([x,1.7*s,z,s,s,s])}
+for(let x=-66;x<=66;x+=6.5)if(Math.abs(x+46.5)>4){trunks.push([x,.5,-43.4,1,1,1]);cr1.push([x,1.7,-43.4,1,1,1])}for(const z of[-20,-8,4]){trunks.push([-68.6,.5,z+30,1,1,1]);cr2.push([-68.6,1.7,z+30,1,1,1])}
+for(let n=0;n<5000&&trunks.length<420;n++){const x=-260+R()*520,z=-230+R()*430;if((x>-73&&x<73&&z>-48&&z<47)||(Math.abs(x)>73&&Math.abs(x)<98&&z>-50&&z<46)||(x>-64&&x<-26&&z>-74&&z<-49)||nbIc(x,z,6)||Math.abs(x+100)<5||(Math.abs(Math.abs(x)-74)<5&&z>-56&&z<51)||(Math.abs(z+50)<5&&Math.abs(x)<80)||(Math.abs(z+26.5)<5&&Math.abs(x)<82)||(Math.abs(x+46.5)<5&&z<-40&&z>-56)||Math.abs(x-100)<5||Math.abs(z+112)<5||Math.abs(z-48)<4.5||(Math.abs(x-14)<10&&Math.abs(z+57)<7)||(Math.abs(x-44)<4&&Math.abs(z+55)<4))continue;const s=.8+R()*.6;trunks.push([x,.5*s,z,s,s,s]);(R()<.5?cr1:cr2).push([x,1.7*s,z,s,s,s])}
 inst(new THREE.CylinderGeometry(.14,.18,1,6),M(0x8d7b67),trunks);
 inst(new THREE.IcosahedronGeometry(.95,0),M(0x3fae46,{flatShading:true}),cr1);
 inst(new THREE.ConeGeometry(.85,2.2,6),M(0x237a46,{flatShading:true}),cr2);
