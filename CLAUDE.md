@@ -188,7 +188,7 @@ Oyuncu oynayıp diğer seviyelerdeki hataları not edecek; bant 4 kat ve 24 tonl
 - Bot notu: 240. günden sonra depo hatların satılmayan ürünleriyle dolunca kereste üretimi duruyor; oyuncu bandı durdurmalı (bilerek bırakıldı, ZOR OYUN).
 - Bilerek değiştirilmeyen: yarım sipariş cezası (−5) tavansız kaldı, itibarın günlük artış tavanı aynı; aceleci oyuncunun cezası kendi kararı. Gıda ve tekstil sayıları oyuncu notlarını bekliyor.
 
-### v3.5 Depo dolma uyarısı (game_patch43)
+### v3.5 Depo dolma uyarısı (game_patch43; main'de, yayında 2026-12-15)
 - depoUyari(gunluk): ortak depo %80, %90, %100'e varınca acil bildirim (emit 'kilit' nesneyle {t,s,go:'yonetim'}): içindekiler (depoDagilim), en çok yer kaplayan ürün, çıkış yolları. Doluluk sürerse 3 günde bir yinelenir (S.depoUyK, S.depoUyGun), %75 altında sıfırlanır. Yalnız ikinci üretim hattı kuruluysa çalışır (keresteyle küçük depo hep dolar). tick ve yeniGun'dan çağrılır.
 - on.kilit artık nesne de alır (string gelirse eski "tomruk parası yok" başlığı, Banka). Metal sac uyarısı kendi başlığıyla Yönetim'e gider.
 - Yönetim > Depo kartında "İçinde: kereste 51 · yapı 20" satırı. Oyunu kolaylaştırmaz, yalnız görünür yapar.
