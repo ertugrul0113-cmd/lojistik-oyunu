@@ -188,3 +188,17 @@ R("</style></head><body>", """/* v2.7: üst çubuk telefonda kolay basılsın; s
 R(" terminal:['Terminal',", " hedef:['Hedefler','Açılan ve açılacak her şey, aşama aşama',()=>CORE.hazir?CORE.hedeflerHTML():''],\n terminal:['Terminal',")
 open(d+'oyun/index.html','w',encoding='utf-8').write(s)
 print('game_patch30 tamam')
+
+# --- 10× düğmesinin yanına 20× ve 30× (test hızı, kaydedilmez) ---
+s=open(d+'oyun/index.html',encoding='utf-8').read()
+R("""  b.onclick=()=>{api.carpan=api.carpan>1?1:10;const a=api.carpan>1;b.setAttribute('aria-pressed',a);b.textContent=a?'10× açık':'10×';msg(a?'Test hızı açık: zaman ve araçlar 10 kat hızlı':'Normal hız')};""",
+"""  const HB=[[b,10]];for(const k of[20,30]){const x=document.createElement('button');x.id='hiz'+k;x.className='hiz hizE';x.textContent=k+'×';x.setAttribute('aria-pressed','false');x.setAttribute('aria-label','Zamanı '+k+' kat hızlandır');document.body.appendChild(x);HB.push([x,k])}
+  const hizYaz=()=>HB.forEach(([x,k])=>{const a=api.carpan===k;x.setAttribute('aria-pressed',a);x.textContent=k+'×'});
+  HB.forEach(([x,k])=>x.onclick=()=>{api.carpan=api.carpan===k?1:k;hizYaz();msg(api.carpan>1?`Test hızı açık: zaman ve araçlar ${k} kat hızlı`:'Normal hız')});""")
+R("""   else if(n==='hiz'){api.carpan=api.carpan>1?1:10;""", """   else if(n==='hiz'){api.carpan=api.carpan>1?1:10;document.querySelectorAll('#notBtn,.hizE').forEach(x=>x.setAttribute('aria-pressed',x.textContent===api.carpan+'×'));""")
+R("</style></head><body>", """#hiz20,#hiz30{position:fixed;z-index:60;color:#fff;border:0;border-radius:999px;padding:9px 0;font:600 14px/1 inherit;box-shadow:0 4px 14px #0003;cursor:pointer;min-width:54px;background:#16191d;bottom:calc(max(32px,calc(env(safe-area-inset-bottom) + 26px)) + 62px);right:calc(max(10px,env(safe-area-inset-right)) + 62px)}
+#hiz30{right:calc(max(10px,env(safe-area-inset-right)) + 124px)}.hizE[aria-pressed=true]{background:#e3141b}
+@media (max-height:430px){#hiz20,#hiz30{bottom:calc(max(18px,calc(env(safe-area-inset-bottom) + 14px)) + 34px);min-width:40px;padding:7px 0;font-size:12px;right:calc(max(10px,env(safe-area-inset-right)) + 46px)}#hiz30{right:calc(max(10px,env(safe-area-inset-right)) + 92px)}}
+</style></head><body>""")
+open(d+'oyun/index.html','w',encoding='utf-8').write(s)
+print('hız düğmeleri tamam')

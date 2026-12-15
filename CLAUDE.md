@@ -135,7 +135,7 @@ Oyuncu "yayınlama, oynamaya devam edeceğim" dedi: main'e ve GitHub Pages'e gö
 - Hedefler ekranı: menüde Hedefler (SCR.hedef, CORE.hedeflerHTML), Dönem penceresinde "Bütün hedefler". Ana ekran uygulamasında Tam ekran düğmesi gizli.
 - Harita: siparişsiz şehir etiketi "sipariş yok · pazar ₺X" (eskiden haftalık talep "130 palet istiyor" sipariş sanılıyordu); pazar tablosu "Pazar bilgisi (sipariş değil)". Sefer önizlemesi dolu yükle gelir ve tomruk dahil kâr; firma teklifinde zarar kırmızı.
 - Navlun: yük Süleymanpaşa'dan alınır, rampa ve depo kullanılmaz (y.navlun, t0=T(), dur + AYAR.navlun.alim 40 dk); kartta "Navlun nedir?" açıklaması.
-- Tesis: uzaklaştıkça camera.near büyür (gece zeminde çizgi bozulması), ışık havuzlarına polygonOffset; sağ panelde dışarıda sadece "Fabrikaya gir", Görüş saate göre (GOR='oto'); bandın başındaki tomruklar (LRL) besleme alanına bağlı; hammadde kartında Otomatik tedarik; Araçlarım'da araca dokununca kart (ne taşıyor, nereye, taşıyabildiği mallar, Haritada izle). Üst kutular telefonda 40 px.
+- Tesis: uzaklaştıkça camera.near büyür (gece zeminde çizgi bozulması), ışık havuzlarına polygonOffset; sağ panelde dışarıda sadece "Fabrikaya gir", Görüş saate göre (GOR='oto'); bandın başındaki tomruklar (LRL) besleme alanına bağlı; hammadde kartında Otomatik tedarik; Araçlarım'da araca dokununca kart (ne taşıyor, nereye, taşıyabildiği mallar, Haritada izle). Üst kutular telefonda 40 px. Test hızı 10× yanında 20× ve 30× (#hiz20, #hiz30, kaydedilmez; açık olana yeniden dokununca normal hız).
 
 ## Sıradaki işler
 Son oturum (2026-12-15): v2.1–v2.6 main'de ve GitHub Pages'te yayında. Oyuncu oynayıp kaydı, kapalıyken nakliyeyi ve kampüs yollarını deneyecek; yeni sohbet o notlarla başlar.

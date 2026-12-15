@@ -348,6 +348,9 @@ dd.urunL .urunC{white-space:nowrap}
 .lbl small.pz{color:#7b858e;font-weight:400}
 .ord.pzK{background:#f3f5f7;border-color:#cfd5db!important}.ord.pzK span{font-size:11px}.ord.pzK b{color:var(--ink)}
 @media (display-mode:standalone){#tamB{display:none}}
+#hiz20,#hiz30{position:fixed;z-index:60;color:#fff;border:0;border-radius:999px;padding:9px 0;font:600 14px/1 inherit;box-shadow:0 4px 14px #0003;cursor:pointer;min-width:54px;background:#16191d;bottom:calc(max(32px,calc(env(safe-area-inset-bottom) + 26px)) + 62px);right:calc(max(10px,env(safe-area-inset-right)) + 62px)}
+#hiz30{right:calc(max(10px,env(safe-area-inset-right)) + 124px)}.hizE[aria-pressed=true]{background:#e3141b}
+@media (max-height:430px){#hiz20,#hiz30{bottom:calc(max(18px,calc(env(safe-area-inset-bottom) + 14px)) + 34px);min-width:40px;padding:7px 0;font-size:12px;right:calc(max(10px,env(safe-area-inset-right)) + 46px)}#hiz30{right:calc(max(10px,env(safe-area-inset-right)) + 92px)}}
 </style></head><body>
 <div id="stage"></div>
 <div id="labels"></div>
@@ -1421,14 +1424,16 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   // v1.7: "Not al" kalktı; yerine test için 10× hız düğmesi (kaydedilmez, sayfa açılınca normal hız)
   const b=document.createElement('button');b.id='notBtn';b.className='hiz';b.textContent='10×';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Zamanı 10 kat hızlandır');document.body.appendChild(b);
   const p=document.createElement('aside');p.id='notP';p.hidden=true;document.body.appendChild(p);
-  b.onclick=()=>{api.carpan=api.carpan>1?1:10;const a=api.carpan>1;b.setAttribute('aria-pressed',a);b.textContent=a?'10× açık':'10×';msg(a?'Test hızı açık: zaman ve araçlar 10 kat hızlı':'Normal hız')};
+  const HB=[[b,10]];for(const k of[20,30]){const x=document.createElement('button');x.id='hiz'+k;x.className='hiz hizE';x.textContent=k+'×';x.setAttribute('aria-pressed','false');x.setAttribute('aria-label','Zamanı '+k+' kat hızlandır');document.body.appendChild(x);HB.push([x,k])}
+  const hizYaz=()=>HB.forEach(([x,k])=>{const a=api.carpan===k;x.setAttribute('aria-pressed',a);x.textContent=k+'×'});
+  HB.forEach(([x,k])=>x.onclick=()=>{api.carpan=api.carpan===k?1:k;hizYaz();msg(api.carpan>1?`Test hızı açık: zaman ve araçlar ${k} kat hızlı`:'Normal hız')});
   p.addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(!t)return;const n=t.dataset.n;
    if(n==='kapat')p.hidden=true;
    else if(n==='ekle'){const v=el('notT').value.trim();if(v){N.push({t:v,g:S?S.gun:0,z:new Date().toLocaleString('tr-TR')});nk();api.ciz();msg('Not kaydedildi')}}
    else if(n==='sil'){N.splice(+t.dataset.i,1);nk();api.ciz()}
    else if(n==='kopya'){const txt=N.map((x,i)=>`${i+1}. ${x.t} (Gün ${x.g}, ${x.z})`).join('\n')||'Not yok';
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>msg('Notlar kopyalandı'),()=>{el('notT').value=txt;el('notT').select();msg('Seçili metni kopyala')})}
-   else if(n==='hiz'){api.carpan=api.carpan>1?1:10;msg(api.carpan>1?'Test hızı açık: zaman ve araçlar 10 kat hızlı':'Normal hız');api.ciz()}
+   else if(n==='hiz'){api.carpan=api.carpan>1?1:10;document.querySelectorAll('#notBtn,.hizE').forEach(x=>x.setAttribute('aria-pressed',x.textContent===api.carpan+'×'));msg(api.carpan>1?'Test hızı açık: zaman ve araçlar 10 kat hızlı':'Normal hız');api.ciz()}
    else if(n==='sifirla'){if(confirm('Kayıt silinsin mi? Notların silinmez.')){localStorage.removeItem(KEY);location.reload()}}});
   if(!S){const y=document.createElement('div');y.id='yeni';y.innerHTML=`<div class="k"><h1>Yeni oyun</h1><p>Tekirdağ'da küçük bir kereste tesisi kiraladın. Tomruk alıp kereste üreteceksin, şehirlerden gelen siparişleri kamyonla taşıyıp satacaksın.</p>
    <label for="sAd">Şirketinin adı</label><input id="sAd" maxlength="28" value="Kırmızı Lojistik" autocomplete="off">
