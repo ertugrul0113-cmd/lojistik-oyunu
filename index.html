@@ -490,20 +490,20 @@ const CORE=(()=>{
    hukuk:{ad:'Hukuk ve sigorta',donem:2,kur:35000,maas:22000,etki:'Karşılıksız çekte icra tahsil ihtimali %50 → %80; yangın sigortası ek primi yarıya iner.'},
    dis:{ad:'Dış ticaret ve gümrük',donem:3,kur:60000,maas:25000,etki:'Gümrük beyannamesi ücretsiz, döviz makası %1 → %0,5, yurt dışı alıcının fiyat kırması %8 → %5.'}},
   depoSv:[{ad:'Kiralık küçük depo',kap:60,raf:{kap:30,fiyat:60000,aylik:6000}},
-   {ad:'Orta depo',kap:400,fiyat:1800000,aylik:45000,hedef:{donem:1,ciro:6000000}},
-   {ad:'Büyük depo',kap:1000,fiyat:4500000,aylik:110000,hedef:{donem:2,ciro:20000000}},
-   {ad:'Dağıtım merkezi',kap:2000,fiyat:9000000,aylik:220000,hedef:{donem:3,ciro:50000000}}],
-  kimya:{fiyat:9000000,maas:220000,izin:30000,kw:50,palet:6,usd:110,atik:400,depoMax:30,oran:.2,fiyatOran:3,adetler:[4,6,6,8,10],tutkalC:.5,aksesuarInd:600,hedef:{donem:2,sunta:1,ciro:20000000}},
-  tekstil:{fiyat:7000000,maas:200000,kw:35,palet:8,hammadde:5500,oran:.3,disOran:.25,fiyatOran:2.8,sezonFiyat:1.15,disFiyat:.85,adetler:[5,6,8,10,12],sezon:[2,3,4,8,9,10],outlet:.3,outletFiyat:3000,hedef:{donem:2,ciro:18000000}},
-  gida:{fiyat:8000000,maas:180000,kw:40,palet:10,hammadde:4500,oran:.25,fiyatOran:2.2,adetler:[6,8,10,12,12],bozulma:.08,sureC:.75,hedef:{donem:2,ciro:12000000,frigo:1}},
-  mobilya:{fiyat:6000000,maas:160000,kw:30,palet:6,suntaPalet:2,aksesuar:2500,oran:.25,fiyatOran:2.6,adetler:[4,5,6,6,8],hedef:{donem:2,ciro:15000000}},
-  sunta:{fiyat:3500000,maas:85000,kw:45,palet:8,talasPalet:1.2,tutkal:900,talasUret:.6,silo:60,talasAl:{ton:20,fiyat:30000},oran:.35,fiyatOran:.8,hedef:{donem:1,ciro:6000000}},
+   {ad:'Orta depo',kap:400,fiyat:1800000,aylik:45000,hedef:{donem:1,ciro:12000000}},
+   {ad:'Büyük depo',kap:1000,fiyat:4500000,aylik:110000,hedef:{donem:2,ciro:44000000}},
+   {ad:'Dağıtım merkezi',kap:2000,fiyat:9000000,aylik:220000,hedef:{donem:3,ciro:120000000}}],
+  kimya:{fiyat:9000000,maas:220000,izin:30000,kw:50,palet:6,usd:110,atik:400,depoMax:30,oran:.2,fiyatOran:3,adetler:[4,6,6,8,10],tutkalC:.5,aksesuarInd:600,hedef:{donem:2,sunta:1,ciro:50000000}},
+  tekstil:{fiyat:7000000,maas:200000,kw:35,palet:8,hammadde:5500,oran:.3,disOran:.25,fiyatOran:2.8,sezonFiyat:1.15,disFiyat:.85,adetler:[5,6,8,10,12],sezon:[2,3,4,8,9,10],outlet:.3,outletFiyat:3000,hedef:{donem:2,ciro:46000000}},
+  gida:{fiyat:8000000,maas:180000,kw:40,palet:10,hammadde:4500,oran:.25,fiyatOran:2.2,adetler:[6,8,10,12,12],bozulma:.08,sureC:.75,hedef:{donem:2,ciro:40000000,frigo:1}},
+  mobilya:{fiyat:6000000,maas:160000,kw:30,palet:6,suntaPalet:2,aksesuar:2500,oran:.25,fiyatOran:2.6,adetler:[4,5,6,6,8],hedef:{donem:2,ciro:42000000}},
+  sunta:{fiyat:3500000,maas:85000,kw:45,palet:8,talasPalet:1.2,tutkal:900,talasUret:.6,silo:60,talasAl:{ton:20,fiyat:30000},oran:.35,fiyatOran:.8,hedef:{donem:1,ciro:12000000}},
   vardiyaDuzen:[{ad:'1 vardiya',bas:8,bit:16,maas:0},{ad:'2 vardiya',bas:8,bit:24,maas:150000},{ad:'3 vardiya (7/24)',bas:0,bit:24,maas:340000}],
   bantSv:[{palet:28},{palet:39,fiyat:3000000,maas:30000,kw:14,hedef:{teslim:30}},{palet:50,fiyat:5000000,maas:30000,kw:14,hedef:{teslim:60,ciro:5000000}}],
   // otomatik tomruk tedariki (v1.4): saha eşiğin altına düşünce tır kendiliğinden sipariş edilir; tedarikçi sözleşme farkı alır
   otoTomruk:{esik:48,fark:.04},
   // itibar (v1.5): 0-100. Sipariş fiyatı ±%10, sipariş sıklığı, büyük sipariş (55+) ve ihracat (65+) buna bağlı
-  itibar:{bas:50,zamaninda:1,tamam:2,tamamBuyuk:4,gec:-3,yarim:-5,iptal:-6,buyukMin:55,ihracatMin:65},
+  itibar:{bas:50,zamaninda:1,tamam:2,tamamBuyuk:4,gec:-3,yarim:-3,iptal:-6,buyukMin:55,ihracatMin:65},
   // rakipler (v1.5): yeni siparişe teklif verir, fiyat kırar; duyurulan sürede sefere başlanmazsa siparişi alır
   rakipler:[{id:'a',ad:'Akın Kereste',renk:'gri'},{id:'b',ad:'Boğaz Orman Ürünleri',renk:'lacivert'}],rakipOlasilik:.35,rakipKir:.04,
   rakipBuyu:{gunluk:.012,kapti:.04,kaybetti:.04,sube:.15,temsilci:{aylik:45000,azalt:.6,sure:1.5},savas:{sans:.005,once:5,sure:14,oran:[.08,.08,.1]},ev:{a:'bur',b:'ist'}},
@@ -514,9 +514,9 @@ const CORE=(()=>{
   cek:{olasilik:.3,vadeGun:30,prim:1.08,riskler:[.05,.1,.2],kirdirAy:.035,takipGun:20,takipOran:.5,takipMasraf:.1},
   // dönemler (v1.6): hedef + açılış bedeli; her dönem yeni şehirler açar ve kalıcı aylık ekip gideri ekler
   donemler:[{ad:'Esnaf'},
-   {ad:'Bölge firması',hedef:{teslim:40,ciro:4000000,itibar:55},fiyat:250000,gider:['Bölge satış ofisi (2 satış elemanı)',90000]},
-   {ad:'Ulusal firma',hedef:{teslim:120,ciro:15000000,itibar:65,tir:3},fiyat:900000,gider:['Ulusal satış ve planlama ekibi',220000]},
-   {ad:'İhracatçı',hedef:{teslim:250,ciro:40000000,itibar:75},fiyat:2000000,gider:['Dış ticaret ve gümrük ekibi',350000]}],
+   {ad:'Bölge firması',hedef:{teslim:100,ciro:10000000,itibar:55},fiyat:250000,gider:['Bölge satış ofisi (2 satış elemanı)',90000]},
+   {ad:'Ulusal firma',hedef:{teslim:300,ciro:38000000,itibar:65,tir:3},fiyat:900000,gider:['Ulusal satış ve planlama ekibi',220000]},
+   {ad:'İhracatçı',hedef:{teslim:600,ciro:100000000,itibar:75},fiyat:2000000,gider:['Dış ticaret ve gümrük ekibi',350000]}],
   // tomruk ithali (v1.6, Bölge firması döneminde): dolarla, gümrük sabit, 3 günde gelir; yerli tedarikçi aynı anda en fazla 2 tır
   ithal:{ton:48,usdTon:46,gumruk:8000,sure:4320,donem:1,ulke:'Gürcistan'},yerliMax:2,
   // nakliye firmaları: şoförlü araç kiralama (en az minGun peşin) ve anahtar teslim taşıma (km başı ücret, güvenilirlik kadar zamanında)
@@ -1760,6 +1760,7 @@ const trains=[];RAILS.slice(1,4).length;{const pts=[];[['ist','esk'],['esk','ank
 const sea1=[P(27.3,40.75),P(26.75,40.45),P(26.35,40.12),P(26.0,39.9),P(25.9,39.3),P(26.35,38.75),P(26.75,38.6)];
 const shipV={g:ship(RBcab),pts:sea1,cum:measure(sea1),d:0,dir:1,sp:3};SC.add(shipV.g);shipV.g.scale.setScalar(1.2);
 const fly={g:plane(WHITE,RBcab),a:[C.ist.x,C.ist.z],b:[C.ant.x,C.ant.z],t:0};fly.g.scale.setScalar(1.6);SC.add(fly.g);
+window.haritaKamera=(a,b)=>{camera.position.set(...a);controls.target.set(...b);camera.lookAt(controls.target);controls.update()};window.haritaNesne=()=>{const v=o=>{const w=new THREE.Vector3();o.getWorldPosition(w);return[+w.x.toFixed(1),+w.y.toFixed(1),+w.z.toFixed(1)]};return{tren:v(trains[0].cars[0]),gemi:v(shipV.g),ucak:v(fly.g)}};
 
 /* ---------- labels ---------- */
 const LBL=$('#labels');
@@ -1835,9 +1836,10 @@ function ordHTML(c){if(!CORE.hazir)return'';const o=CORE.siparis(c.k);return o?`
 function gonderBtn(km){if(!CORE.hazir)return'<button class="go" data-a="send">Kamyon gönder</button>';const S=CORE.S(),bk=sel&&CORE.bekleyen(sel.k);
  if(bk){const ek=CORE.bosArac().length;return`<div class="ord pzK"><div><b>${bk.a.ad} rampada dolmayı bekliyor · ${Math.min(bk.stok,bk.ih)}/${bk.ih} palet</b><div class="lvl"><i style="width:${Math.round(Math.min(1,bk.stok/bk.ih)*100)}%"></i></div><span>Bant ürettikçe dolar; dolunca kendiliğinden ${sel.n} yoluna çıkar.</span></div></div><button class="go sec" data-a="sendnow" ${bk.stok<1?'disabled':''}>Beklemeden gönder · ${Math.min(bk.stok,bk.ih)} palet</button><button class="go sec" data-a="sendcancel">Beklemeyi bırak</button>${ek?'<button class="go" data-a="send">Başka araç gönder</button>':''}`}
  const bos=CORE.bosArac()[0];if(!bos){const a=S.araclar[0];return`<button class="go" data-a="send" disabled>Kamyon gönder</button><p class="hint" style="color:var(--a)">Gönderemezsin: araç meşgul · ${CORE.aracDurum(a).t.replace(/^\d\/3 /,'')}</p>`}{const so=sel&&CORE.siparis(sel.k),su=so&&so.urun&&so.urun!=='kereste'&&!so.navlun;if(CORE.stokFor(sel&&sel.k)<1)return`<button class="go" data-a="send">Rampaya çek, dolunca gönder</button><p class="hint" style="color:var(--a)">Depoda ${su?so.urun:'kereste'} yok. Araç rampada bekler; ${su?(so.urun==='mobilya'?'mobilya hattı':so.urun==='gıda'?'gıda hattı':so.urun==='kimya'?'kimya hattı':so.urun==='tekstil'?'tekstil hattı':'sunta hattı'):'bant'} ürettikçe dolar, dolunca kendiliğinden çıkar.</p>`}const dt=sel&&CORE.donusTeklif(sel.k,km,CORE.teklif(sel.k,km,1).a),tk=CORE.teklif(sel.k,km),nv=tk.o&&tk.o.navlun,ih=tk.a?Math.min(tk.a.kap,tk.o?CORE.sipKalan(tk.o):tk.a.kap):0,eks=!nv&&tk.a&&tk.adet<Math.min(ih,CORE.AYAR.depoKap);
+ const yk=tk.o&&!nv?CORE.sipKalan(tk.o):0,ys=CORE.stokFor(sel&&sel.k),uy=yk>ys?`<p class="hint" style="color:var(--a)">Depoda ${ys} palet var, siparişin kalanı ${yk} palet. Eksiği süre dolmadan üretip teslim edemezsen sipariş yarım kalır: itibar ${CORE.AYAR.itibar.yarim}, teslim edilen kısım %15 kesintiyle ödenir.</p>`:'';
  if(nv)return`<button class="go" data-a="send">Navlunu taşı · ${tk.a?tk.a.ad:'araç'} ${tk.o.navlun.fab}'dan yükler</button>`;
- if(eks)return`<button class="go" data-a="send">Rampada doldur, dolunca gönder · ${tk.adet}/${ih} palet hazır</button><button class="go sec" data-a="sendnow">Beklemeden gönder · ${tk.adet} palet</button>${dt&&dt.ok?`<p class="hint">Dönüş yüküyle gönderilecekse önce araç dolmalı ya da beklemeden gönder.</p>`:''}`;
- return'<button class="go" data-a="send">Kamyon gönder</button>'+(dt&&dt.ok?`<button class="go sec" data-a="sendd">Dönüş yüküyle gönder · +₺${fmt(dt.ucret-dt.ek)}</button>`:'')}
+ if(eks)return uy+`<button class="go" data-a="send">Rampada doldur, dolunca gönder · ${tk.adet}/${ih} palet hazır</button><button class="go sec" data-a="sendnow">Beklemeden gönder · ${tk.adet} palet</button>${dt&&dt.ok?`<p class="hint">Dönüş yüküyle gönderilecekse önce araç dolmalı ya da beklemeden gönder.</p>`:''}`;
+ return uy+'<button class="go" data-a="send">Kamyon gönder</button>'+(dt&&dt.ok?`<button class="go sec" data-a="sendd">Dönüş yüküyle gönder · +₺${fmt(dt.ucret-dt.ek)}</button>`:'')}
 function firmaBtn(c,km){if(!CORE.hazir)return'';const L=CORE.AYAR.firmalar.filter(F=>CORE.firmaAcik(F.id));if(!L.length)return'';
  return`<details class="fv"><summary>Taşımayı firmaya ver</summary>${L.map(F=>{const tk=CORE.firmaTeklif(c.k,km,F.id),ne=tk.mesgul?'aracı başka işte':tk.adet<1?'depoda mal yok':CORE.S().kasa<tk.ucret?'kasa yetmiyor':'';
   return`<button class="go sec" data-a="fver:${F.id}" ${ne?'disabled':''}><b>${F.ad}</b> · ${tk.adet} palet · −₺${fmt(tk.ucret)}<small>${ne||`${tk.gelir-tk.ucret<0?`<span style="color:#e3141b">zarar −₺${fmt(tk.ucret-tk.gelir)}</span>`:`kâr ₺${fmt(tk.gelir-tk.ucret)}`} (₺${fmt(tk.gelir)} gelir − ₺${fmt(tk.ucret)} ücret)${tk.adet<F.yukKap?` · eksik yük: ${tk.adet}/${F.yukKap}, firma yine tam ücret alır`:''} · %${Math.round(F.guven*100)} zamanında`}</small></button>`}).join('')}<p class="hint">Ücret peşin. Firma aracı yükü rampadan alır; geç kalırsa siparişte müşteri %${Math.round(CORE.AYAR.gecIndirim*100)} keser.</p></details>`}
