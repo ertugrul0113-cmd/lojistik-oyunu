@@ -160,7 +160,7 @@ Oyuncu oynayıp diğer seviyelerdeki hataları not edecek; bant 4 kat ve 24 tonl
 - Denge (60 günlük otomatik oyunla ölçüldü, tek kiralık kamyon): itibar günde en çok +1,5 (70 üstü +0,75, 85 üstü +0,4; S.itGunD/itGunT), eskiden 16. günde 100 oluyordu. Bant seviyesi ₺3M/₺5M (~1 ayda ödüyordu). Rakip kapma büyümesi .08 → .04 (Akın 56 günde Ulusal oluyordu; şimdi ~46. günde Bölge). Ölçüm: 56. günde kasa ~₺2,7M, ay sonunda ₺150 bine kadar iniyor.
 - Ölçüm betiği: CORE.sehirListe() ile km; bot boştaki araçla en yakın siparişe ya da pazara gönderir (gonder(...,hemen=true)).
 
-### v3.2 Tekstil hattı, tomruk kilidi uyarısı (game_patch37, tesis_patch20; dalda, yayında değil)
+### v3.2 Tekstil hattı, tomruk kilidi uyarısı (game_patch37, tesis_patch20; main'de, yayında)
 - Tekstil (Bant 5, AYAR.tekstil, S.tekHat, S.tekstil, S.tekB, S.progX, S.tekDur): hazır giyim. Ulusal firma + ₺18M kereste satışı. Kurulum ₺7M (krediyle de, YATIRIM.tekstil), ekip ₺200k/ay, +35 kW. Vardiyada 8 palet, palet başına ₺5.500 iplik ve kumaş (kategori tekstil). Sipariş 5–12 palet, keresteden 2,8 kat; kapalı kasa dorse ya da kamyon, firma taşımaz, rakip teklif vermez.
 - Koleksiyon sezonu (tekSezon): Şubat–Nisan ve Ağustos–Ekim (takvimAy 1-tabanlı). Sezonda siparişlerin %30'u tekstil, fiyat ×1,15; sezon dışında %7, fiyat ×0,85. Sezon biterken depodaki tekstilin %30'u outlet'e palet ₺3.000'e gider (S.tekAy). Bitişten 7 gün önce uyarı. Yönetim kartında sezon yazısı ve "Bandı durdur".
 - Liman: 'tekstil' 16 palet konteyner ×2,8, talep IT 1,05, DE 1,15, GB 1,1.
@@ -168,7 +168,7 @@ Oyuncu oynayıp diğer seviyelerdeki hataları not edecek; bant 4 kat ve 24 tonl
 - Kilit uyarısı (kilitUyari, günlük): kasa bir tır tomruğa yetmez, tomruk yarına yetmez ve yolda tomruk yoksa acil bildirim "Bant duracak: tomruk parası yok" (CORE.on.kilit, Banka'ya gider), çıkış yollarını yazar.
 
 ## Sıradaki işler
-Son oturum (2026-12-15): v2.8–v3.1 main'de ve GitHub Pages'te yayında. Oyuncu oynayıp kaydı, kapalıyken nakliyeyi ve kampüs yollarını deneyecek; yeni sohbet o notlarla başlar.
+Son oturum (2026-12-15): v2.8–v3.2 main'de ve GitHub Pages'te yayında. Oyuncu oynayıp kaydı, kapalıyken nakliyeyi ve kampüs yollarını deneyecek; yeni sohbet o notlarla başlar.
 Oyuncuya sorulan, notlarda beklenen denge konuları:
 - Bursa'da rakip teklifi baştan ~%50-60 (Akın Bursa'yı şube sayıyor, AYAR.rakipBuyu.sube .15). Erken oyun fazla zorsa sube bonusu yalnız sonradan açılan şubelere verilebilir.
 - Rakip büyüme hızı (gunluk .012, kapti .08), fiyat savaşı sıklığı (sans .005) ve etkisi, temsilci ₺45k/ay değer mi.
@@ -176,5 +176,5 @@ Oyuncuya sorulan, notlarda beklenen denge konuları:
 - Gar fazla kolaysa palet-km ücreti (AYAR.terminal.gar.paletKm .75) artır. Sunta/mobilya talebi yetiyor mu, navlun değer mi, olay duyuruları yeterince erken mi.
 Bilinen test durumu: t_v16 (tesis kartı boş okuyor) ve t_v19 (son adım çöküyor) main'de de böyle; eski testler, oyun hatası değil.
 Ortam notu: yeni dal açınca `git config --add remote.origin.fetch +refs/heads/DAL:refs/remotes/origin/DAL` gerekiyor (origin yalnız main'i izliyor). Testten önce `cd kaynak/oyun && python3 -m http.server 8765` başlat.
-Bekleyen: v3.2 oyuncuya gösterildi, main'e göndermek için onay bekleniyor. Gıda sayıları oyuncunun notlarıyla dengelenecek (bozulma %8, talep %25). Sonraki sektör adayları: kimya (mavi), yapı (turuncu), metal (koyu gri).
+Bekleyen: Gıda sayıları oyuncunun notlarıyla dengelenecek (bozulma %8, talep %25). Sonraki sektör adayları: kimya (mavi), yapı (turuncu), metal (koyu gri).
 Tekstil sayıları (sezon payı, outlet %30) oyuncu notlarıyla dengelenecek.
