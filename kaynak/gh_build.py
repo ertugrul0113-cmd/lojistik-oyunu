@@ -3,6 +3,8 @@ import shutil,json,os
 from PIL import Image,ImageDraw
 d=os.path.dirname(os.path.abspath(__file__))+'/oyun/';o=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 for f in ['tesis.html','world.json']:shutil.copy(d+f,o+f)
+# v3.4 görsel yuvaları: kaynak/oyun/gorsel -> gorsel (liste.json ve urun-*.webp)
+if os.path.isdir(d+'gorsel'):shutil.copytree(d+'gorsel',o+'gorsel',dirs_exist_ok=True)
 s=open(d+'index.html',encoding='utf-8').read()
 a='<meta name="apple-mobile-web-app-capable" content="yes">'
 assert s.count(a)==1
