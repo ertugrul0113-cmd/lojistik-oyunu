@@ -1,0 +1,24 @@
+// v3.3 kimya hattı: kilit, kurulum, dolar maliyeti, 30 palet sınırı, sipariş, ADR taşıma, sunta tutkalı indirimi, liman
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(3000);
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
+ window.adv=dk=>{for(let i=0;i<dk;i+=5){Z.m+=5;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('kilitli (sunta yok)',await p.evaluate(()=>{const S=CORE.S();S.kasa=3e7;S.donem=2;S.ciro=21e6;return{r:CORE.kimyaKur(),h:!!S.kimHat}}));
+log('kur',await p.evaluate(()=>{const S=CORE.S();S.suntaHat=1;const k0=S.kasa;const r=CORE.kimyaKur();return{r,harca:k0-S.kasa,maliyet:CORE.kimMaliyet(),usd:S.kur.usd}}));
+log('üretim ve maliyet',await p.evaluate(()=>{const S=CORE.S();S.depo=0;const k0=S.kasa;window.adv(24*60);return{kim:S.kimya,b:S.kimB}}));
+log('dolar +%20',await p.evaluate(()=>{const S=CORE.S();const m0=CORE.kimMaliyet();S.kur.usd=+(S.kur.usd*1.2).toFixed(2);return{once:m0,sonra:CORE.kimMaliyet()}}));
+log('30 palet sınırı',await p.evaluate(()=>{const S=CORE.S();S.kimya=29;S.depo=0;Z.m=600;window.adv(120);const b1=S.kimB;const k1=S.kimya;window.adv(60);return{kim:k1,b:b1,sonra:S.kimya}}));
+log('siparişler',await p.evaluate(()=>{const S=CORE.S();CORE.AYAR.mobilya.oran=0;CORE.AYAR.rakipOlasilik=5;let n=0,t=0,fi=[],rk=0,ad=[];for(let i=0;i<400;i++){S.siparisler=[];const o=CORE.siparisUret();if(!o||o.buyuk||o.ihr)continue;n++;if(o.urun==='kimya'){t++;fi.push(o.fiyat);ad.push(o.adet);if(o.rakip)rk++}}return{oran:+(t/n).toFixed(2),rakip:rk,ortFiyat:Math.round(fi.reduce((a,b)=>a+b,0)/fi.length),adet:[Math.min(...ad),Math.max(...ad)]}}));
+log('kamyonla gönderilemez',await p.evaluate(()=>{const S=CORE.S();S.yolda=[];S.seri=[];S.kimya=20;let o;for(let i=0;i<300;i++){S.siparisler=[];o=CORE.siparisUret();if(o&&o.urun==='kimya')break}const sl=CORE.sehirListe().find(c=>c.k===o.k);const f=CORE.AYAR.firmalar.map(F=>CORE.firmaTeklif(o.k,sl.km,F.id).adet);const r=CORE.gonder(o.k,o.n,sl.km,false,undefined,true);return{arac:S.araclar.map(a=>a.tur),r:!!r,yolda:S.yolda.length,firma:f,son:[...document.querySelectorAll('.toast,#toast')].map(x=>x.innerText).slice(-1)}}));
+log('tenteli tırla gider',await p.evaluate(()=>{const S=CORE.S();const a0=S.araclar[0];S.araclar.push({...a0,id:'tt1',tur:'tir',ck:'std',dk:'tente',kira:0});S.yolda=[];S.seri=[];S.kimya=20;let o;for(let i=0;i<300;i++){S.siparisler=[];o=CORE.siparisUret();if(o&&o.urun==='kimya')break}const sl=CORE.sehirListe().find(c=>c.k===o.k);S.araclar=S.araclar.filter(a=>a.id==='tt1');const r=CORE.gonder(o.k,o.n,sl.km,false,undefined,true);return{r:!!r,yolda:S.yolda.map(y=>y.adet+' '+y.aid),kimya:S.kimya}}));
+log('sunta tutkalı',await p.evaluate(()=>{const S=CORE.S();S.talas=60;S.sunta=0;S.kimDur=0;S.depo=0;S.kimya=0;Z.m=600;window.adv(5);const a=CORE.AYAR;const g0=(CORE.S().gunler||[]).length;let once=S.kasa;S.progS=.999;window.adv(5);const acik=once-S.kasa;CORE.kimyaDur();once=S.kasa;S.progS=.999;S.progK=0;S.progX=0;window.adv(5);const kapali=once-S.kasa;return{tutkalKapali:kapali,suntaArtti:S.sunta,tutkalAcik:acik,kimDur:S.kimDur}}));
+log('liman',await p.evaluate(()=>{const L=CORE.AYAR.terminal.liman;return{u:L.urun.kimya,t:[L.talep.RU.kimya,L.talep.AE.kimya,L.talep.US.kimya]}}));
+await p.evaluate(()=>{CORE.S().kasa=5e6;goScr('yonetim')});await p.waitForTimeout(800);
+log('yönetim kartı',await p.evaluate(()=>{const t=[...document.querySelectorAll('.tile h3')].find(h=>h.textContent.includes('Kimya'));return t?t.parentElement.innerText.slice(0,400):'yok'}));
+log('hatalar',errs);await b.close()})();
