@@ -193,18 +193,18 @@ Oyuncu oynayıp diğer seviyelerdeki hataları not edecek; bant 4 kat ve 24 tonl
 - on.kilit artık nesne de alır (string gelirse eski "tomruk parası yok" başlığı, Banka). Metal sac uyarısı kendi başlığıyla Yönetim'e gider.
 - Yönetim > Depo kartında "İçinde: kereste 51 · yapı 20" satırı. Oyunu kolaylaştırmaz, yalnız görünür yapar.
 
-### v3.6 Ürün görselleri (kaynak/gorsel_uret)
+### v3.6 Ürün görselleri (kaynak/gorsel_uret; main'de, yayında)
 - 12 ürün görseli Higgsfield yerine kodla üretildi: kaynak/gorsel_uret/urunler.js her ürünü euro paletin üstünde three.js ile kurar (izometrik, yumuşak ışık, saydam arka plan); `cd kaynak/gorsel_uret && node uret.js` → kaynak/oyun/gorsel/urun-*.webp (256×256, içeriğe kırpılmış, 5–15 KB) ve liste.json. Sonra gh_build.py. Ürün eklenince URUN'a bir işlev ve game_patch41 GORSEL_AD'a ad eklenir.
 - Görsel değişiklik, oyunu kolaylaştırmaz.
 
-### v3.7 Tır modeli (tesis_patch23, game_patch44)
+### v3.7 Tır modeli (tesis_patch23, game_patch44; main'de, yayında)
 - Tesis makeTruck sonuna tirDetay(g,dorse): yan camlar, ızgara, güneşlik, aynalar, rüzgârlık, egzoz, yakıt depoları, çamurluk, jant göbeği, stop lambaları, kapı çizgisi, yan lambalar. Parçalar grubun sonunda: tirRenk'in ilk 7 çocuğu aynı.
 - Haritadaki truck(): 6 tekerlek (TEKER) ve stop lambası. Görsel, oyunu kolaylaştırmaz.
 
-### v3.8 Tesis yolları (tesis_patch24)
+### v3.8 Tesis yolları (tesis_patch24; main'de, yayında)
 - ROAD (ana yol z=48, x=±100, z=-112) koyu asfalt 0x6c737b (eskiden beton gibi açık). Kenarlarda sürekli beyaz çizgi (çıkış ağızlarında boşluk), kampüs kapılarının önünde (x −46,5 ve 55,5) zebra, x ±74, −46,5, 55,5 çıkışlarında dur çizgisi (z 44,9), kapı ağızlarında ve iç halkada yön okları (okG, sağdan trafik). Sonraki görsel adaylar: bina detayları, harita şehir binaları.
 
-### v3.9 Bina detayları (tesis_patch25)
+### v3.9 Bina detayları (tesis_patch25; main'de, yayında 2026-12-15)
 - buyumeKur içindeki bina() sonunda binaDetay(g,x,z,w,dd,h): koyu kaide, köşe pilastırları, ön/arka cephede saydam panel çizgileri, çatıda havalandırma kutusu ve fan (w/9 adet), cephede LHEAD duvar lambaları (gece yanar), dipte çiçeklik. Komşu binalara kaide ve panel çizgisi. Sonraki görsel aday: haritadaki şehir binaları.
 
 ## Sıradaki işler
