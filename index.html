@@ -325,6 +325,10 @@ body.gece #labels .lbl{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 3px 10px rgb
 dd.urunL{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:flex-end}
 dd.urunL .urunC{white-space:nowrap}
 @media (max-height:430px){.ord.urunK .urunG{width:34px;height:34px}}
+/* v2.1 liman ürünleri ve rakip özeti */
+.luS{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.luS button{flex:1 1 0;min-width:96px;border:1px solid #0002;background:#fff;border-radius:8px;padding:6px 8px;font:inherit;text-align:left;cursor:pointer}.luS button.on{border-color:var(--a,#e3141b);box-shadow:inset 0 0 0 1px var(--a,#e3141b)}.luS small{display:block;color:var(--mut);font-size:.85em}
+.rpR{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-top:1px solid #0001}.rpR.dn{color:var(--a,#e3141b)}.rpG{height:4px;border-radius:2px;background:#0001;margin:3px 0 2px}.rpG i{display:block;height:100%;border-radius:2px;background:#3c4a63}
+#rakipBtn.uy b{color:var(--a,#e3141b)}#pop.rk{max-height:calc(100vh - 96px);overflow:auto;width:290px}
 /* v2.0 rakipler */
 .rkB{margin:3px 0 10px;text-align:left}.rkB small{display:block;color:var(--mut);font-size:.9em;margin:2px 0}.rkS{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0;border-top:1px solid #0001}.rkS b{font-size:1.05em}.tmB{border:1px solid var(--a,#e3141b);color:var(--a,#e3141b);background:#fff;border-radius:6px;padding:1px 6px;font:inherit;font-size:.9em;font-weight:600;white-space:nowrap}
 /* v1.8 olaylar */
@@ -356,6 +360,7 @@ dd.urunL .urunC{white-space:nowrap}
  <button data-p="doviz"><span>Döviz hesabı</span><b id="dovizB">€0</b></button>
  <button data-p="takvim"><span>Takvim</span><b id="clock">Gün 12 · 14:00</b></button>
  <button data-p="itibar"><span>İtibar · kredi · karbon</span><b id="itibarB">50 · B · C</b></button>
+ <button data-p="rakip" id="rakipBtn"><span>Rakipler</span><b id="rakipB">teklif yok</b></button>
  <div class="grow"></div>
  <button id="bell" aria-label="Bildirimler"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bd" id="bBell" hidden>0</span></button>
 </div>
@@ -450,12 +455,14 @@ const CORE=(()=>{
   // vardiya düzeni (v1.7): bant her vardiyada aynı hızda çalışır. Ek vardiya ekibi maaş ister, gece ekibi gece zammıyla.
   // ZOR OYUN: üretim 2-3 katına çıkar ama satılamayan palet depoyu doldurur, tomruk ve elektrik de 2-3 kat gider.
   terminal:{
-   gar:{donem:1,sehir:['ist','esk','ank','siv','erz','kon','ada','gaz','diy'],kap:40,min:20,kalkis:[6,18],hiz:45,aktarma:180,paletKm:.75,sabit:6000,gecikme:.1},
+   gar:{donem:1,sehir:['ist','esk','ank','siv','erz','kon','ada','gaz','diy'],kap:40,min:20,kalkis:[6,18],hiz:45,aktarma:180,paletKm:.9,sabit:6000,gecikme:.1},
    hava:{donem:3,sehir:['ist','ank','izm','ant','ada','gaz','tra','diy','erz','van','kon','mug'],kap:4,hiz:600,aktarma:120,her:180,palet:4500,sabit:15000},
    liman:{donem:3,kont:20,gun:3,saat:10,thc:9000,beyan:4000,gecikme:.15,ulke:[
     {k:'IT',n:'İtalya · Trieste',gun:5,usd:700,prim:.38,vergi:0,kota:2},{k:'DE',n:'Almanya · Hamburg',gun:9,usd:950,prim:.45,vergi:0,kota:2},
     {k:'GB',n:'İngiltere · Felixstowe',gun:10,usd:1100,prim:.5,vergi:0,kota:1},{k:'RU',n:'Rusya · Novorossiysk',gun:4,usd:800,prim:.32,vergi:.15,kota:3},
-    {k:'AE',n:'BAE · Cebel Ali',gun:14,usd:1500,prim:.48,vergi:.05,kota:1},{k:'US',n:'ABD · New York',gun:21,usd:2600,prim:.6,vergi:.1,kota:1}]}},
+    {k:'AE',n:'BAE · Cebel Ali',gun:14,usd:1500,prim:.48,vergi:.05,kota:1},{k:'US',n:'ABD · New York',gun:21,usd:2600,prim:.6,vergi:.1,kota:1}],
+   urun:{kereste:{ad:'Kereste',oran:1,kont:20},sunta:{ad:'Sunta',oran:.8,kont:20,hat:'suntaHat'},mobilya:{ad:'Mobilya',oran:2.6,kont:12,hat:'mobHat'}},
+   talep:{IT:{mobilya:.85,sunta:.95},DE:{mobilya:1.1,sunta:1.05},GB:{mobilya:1.1},RU:{kereste:.85,sunta:1.1,mobilya:1.05},AE:{kereste:1.1,mobilya:1.2},US:{sunta:.95,mobilya:1.15}}}},
   navlun:{hedef:{teslim:10},aralik:2,sans:.6,carpan:2.1,Lkm:.28,adetler:[8,10,12,16,20],turler:['ambalaj','kâğıt','tekstil','gıda','seramik'],
    fab:{ambalaj:'Ergene Ambalaj',kâğıt:'Trakya Kâğıt',tekstil:'Çorlu Tekstil',gıda:'Marmara Gıda',seramik:'Kumbağ Seramik'}},
   mobilya:{fiyat:6000000,maas:160000,kw:30,palet:6,suntaPalet:2,aksesuar:2500,oran:.25,fiyatOran:2.6,adetler:[4,5,6,6,8],hedef:{donem:2,ciro:15000000}},
@@ -562,18 +569,19 @@ const CORE=(()=>{
   const kalk=m==='gar'?garKalk(t):havaKalk(t),yol=Math.round(km/A.hiz/3*60)+A.aktarma*(m==='gar'?2:1),ucret=m==='gar'?Math.round((Math.max(adet,A.min)*km*A.paletKm+A.sabit)/100)*100:adet*A.palet+A.sabit;
   return{m,o,adet,km,kalk,varis:kalk+yol,ucret,yetmez:adet<1}}
  function limanKota(k){const d=ZG().d;return(S.limanGec||[]).filter(x=>x.k===k&&d-x.d<7).length}
- function limanTeklif(u){const L=TA().liman,t=T(),kalk=limanKalk(t),tl=Math.round(sehirFiyat('ist')*L.kont*(1+u.prim)*(1-u.vergi)),eur=Math.round(tl/kur('eur')),nav=Math.round(u.usd*kur('usd'));
-  return{u,kalk,varis:kalk+u.gun*1440,eur,tl,nav,gider:nav+L.thc+L.beyan,kota:limanKota(u.k)}}
+ const limanUrunler=()=>Object.entries(TA().liman.urun).filter(([k,U])=>!U.hat||S[U.hat]||stok({urun:k})>0).map(([k])=>k);
+ function limanTeklif(u,ur){const L=TA().liman,t=T(),kalk=limanKalk(t);ur=L.urun[ur]?ur:'kereste';const U=L.urun[ur],tc=(L.talep[u.k]||{})[ur]||1,tl=Math.round(sehirFiyat('ist')*U.oran*tc*U.kont*(1+u.prim)*(1-u.vergi)),eur=Math.round(tl/kur('eur')),nav=Math.round(u.usd*kur('usd'));
+  return{u,ur,ad:U.ad,kont:U.kont,tc,stok:stok({urun:ur}),kalk,varis:kalk+u.gun*1440,eur,tl,nav,gider:nav+L.thc+L.beyan,kota:limanKota(u.k)}}
  function termAcik(m){return(S.donem||0)>=TA()[m].donem}
- function termGonder(m,a){S.term=S.term||[];
+ function termGonder(m,a,ur){S.term=S.term||[];
   if(!termAcik(m)){msg(`${m==='gar'?'Gar':m==='hava'?'Havalimanı':'Liman'} ${AYAR.donemler[TA()[m].donem].ad} döneminde açılır`);return false}
-  if(m==='liman'){const L=TA().liman,u=L.ulke.find(x=>x.k===a);if(!u)return false;const tk=limanTeklif(u);
+  if(m==='liman'){const L=TA().liman,u=L.ulke.find(x=>x.k===a);if(!u)return false;const tk=limanTeklif(u,ur);
    if(tk.kota>=u.kota){msg(`${u.n}: bu haftanın kotası doldu (${u.kota} konteyner)`);return false}
-   if(S.depo<L.kont){msg(`Konteyner için depoda ${L.kont} palet kereste gerekir`);return false}
+   if(tk.stok<tk.kont){msg(`Konteyner için depoda ${tk.kont} palet ${tk.ad.toLocaleLowerCase('tr')} gerekir (var: ${tk.stok})`);return false}
    if(!api.harca(tk.gider,`Konteyner navlunu ${u.n} ($${f(u.usd)}) + liman`,'mazot'))return false;
-   S.depo-=L.kont;S.limanGec=[...(S.limanGec||[]).filter(x=>ZG().d-x.d<7),{k:u.k,d:ZG().d}];
-   const gec=Math.random()<L.gecikme;S.term.push({id:Date.now()+Math.random(),mod:'liman',k:u.k,n:u.n,adet:L.kont,kalk:tk.kalk,varis:tk.varis+(gec?3*1440:0),eur:tk.eur,gec});
-   msg(`Konteyner limana gitti: gemi ${sure(tk.kalk-T())} sonra kalkar, ${u.n} ~${u.gun} gün. Varışta €${f(tk.eur)} döviz hesabına geçer.`);kaydet();emit('terminal');return true}
+   stokDus({urun:tk.ur},tk.kont);S.bugun.giden+=tk.kont;S.limanGec=[...(S.limanGec||[]).filter(x=>ZG().d-x.d<7),{k:u.k,d:ZG().d}];
+   const gec=Math.random()<L.gecikme;S.term.push({id:Date.now()+Math.random(),mod:'liman',k:u.k,n:u.n,adet:tk.kont,urun:tk.ur,kalk:tk.kalk,varis:tk.varis+(gec?3*1440:0),eur:tk.eur,gec});
+   msg(`${tk.ad} konteyneri (${tk.kont} palet) limana gitti: gemi ${sure(tk.kalk-T())} sonra kalkar, ${u.n} ~${u.gun} gün. Varışta €${f(tk.eur)} döviz hesabına geçer.`);kaydet();emit('terminal');return true}
   const o=S.siparisler.find(x=>String(x.id)===String(a));if(!o||o.navlun)return false;const A=TA()[m];
   if(!A.sehir.includes(o.k)){msg(`${o.n}: ${m==='gar'?'demiryolu':'havalimanı'} yok`);return false}
   const tk=termTeklif(m,o);if(tk.yetmez){msg(sipKalan(o)<1?'Bu siparişin kalanı zaten yolda':`Depoda ${o.urun==='sunta'?'sunta':'kereste'} yok`);return false}
@@ -582,7 +590,7 @@ const CORE=(()=>{
   S.term.push({id:Date.now()+Math.random(),mod:m,k:o.k,n:o.n,sip:o.id,adet:tk.adet,fiyat:o.fiyat,urun:o.urun||'kereste',kalk:tk.kalk,varis:tk.varis+(gec?1440:0),gec});
   msg(`${m==='gar'?'Tren':'Uçak'} ${sure(tk.kalk-T())} sonra kalkar: ${o.n} · ${tk.adet} palet · varış ${sure(tk.varis-T())} sonra`);kaydet();emit('terminal');return true}
  function termIsle(t){if(!S.term||!S.term.length)return;for(const x of S.term.slice()){if(t<x.varis)continue;S.term=S.term.filter(z=>z!==x);
-   if(x.mod==='liman'){S.doviz=S.doviz||{eur:0,usd:0};S.doviz.eur+=x.eur;S.ciro=(S.ciro||0)+Math.round(x.eur*kur('eur'));S.gecmis.unshift({gun:S.gun,t:`Konteyner ${x.n} vardı · €${f(x.eur)} döviz hesabına`,m:0,kat:'doviz'});msg(`Konteyner ${x.n} limanına vardı${x.gec?' (gemi 3 gün gecikti)':''}: €${f(x.eur)} döviz hesabına geçti`);continue}
+   if(x.mod==='liman'){S.doviz=S.doviz||{eur:0,usd:0};S.doviz.eur+=x.eur;S.ciro=(S.ciro||0)+Math.round(x.eur*kur('eur'));S.gecmis.unshift({gun:S.gun,t:`${x.urun&&x.urun!=='kereste'?(TA().liman.urun[x.urun]||{ad:''}).ad+' konteyneri':'Konteyner'} ${x.n} vardı · €${f(x.eur)} döviz hesabına`,m:0,kat:'doviz'});msg(`Konteyner ${x.n} limanına vardı${x.gec?' (gemi 3 gün gecikti)':''}: €${f(x.eur)} döviz hesabına geçti`);continue}
    const o=S.siparisler.find(z=>z.id===x.sip);let gel=x.adet*x.fiyat;
    if(!o){const p=Math.round(x.adet*sehirFiyat(x.k)*.85);hareket(`${x.n} ${x.mod==='gar'?'tren':'uçak'} yükü (sipariş kalmamış, pazara)`,p,'satis');S.ciro=(S.ciro||0)+p;msg(`${x.n}: sipariş kalmamıştı, yük pazara ₺${f(p)} satıldı`);continue}
    if(t>o.son){const kes=Math.round(gel*AYAR.gecIndirim);gel-=kes;itibarDeg(AYAR.itibar.gec,'geç teslim');msg(`${o.n} ${x.mod==='gar'?'tren':'uçak'} yükü geç vardı: ₺${f(kes)} kesinti`)}else itibarDeg(AYAR.itibar.zamaninda,'zamanında teslim');
@@ -597,9 +605,11 @@ const CORE=(()=>{
    ${termAcik('gar')?`<dl><dt>Sonraki tren</dt><dd>${saat(garKalk(t))} · ${sure(garKalk(t)-t)} sonra</dd>${sip('gar').map(o=>satir('gar',o)).join('')||'<dt>Demiryolu şehrinde sipariş yok</dt><dd></dd>'}</dl>`:kilit('gar')}</div>`;
   const hava=`<div class="tile"><h3>Havalimanı · kargo</h3><p>En hızlı ve en pahalı yol: uçuş başına en çok ${A.hava.kap} palet, palet ₺${f(A.hava.palet)} + ₺${f(A.hava.sabit)}. Süresi dolmak üzere olan siparişi kurtarır.</p>
    ${termAcik('hava')?`<dl><dt>Sonraki uçuş</dt><dd>${saat(havaKalk(t))}</dd>${sip('hava').map(o=>satir('hava',o)).join('')||'<dt>Havalimanlı şehirde sipariş yok</dt><dd></dd>'}</dl>`:kilit('hava')}</div>`;
-  const L=A.liman,liman=`<div class="tile"><h3>Liman · konteyner ihracatı</h3><p>Tekirdağ limanından ${L.kont} paletlik konteyner. Gemi ${L.gun} günde bir ${s2(L.saat)}:00'da kalkar. Navlun dolarla peşin + THC ₺${f(L.thc)} + beyanname ₺${f(L.beyan)}. Ödeme varışta € olarak döviz hesabına; kur değişir. %${L.gecikme*100} gemi 3 gün gecikir.</p>
-   ${termAcik('liman')?`<dl><dt>Sonraki gemi</dt><dd>${sure(limanKalk(t)-t)} sonra</dd>${L.ulke.map(u=>{const tk=limanTeklif(u);return`<dt>${u.n}</dt><dd>~${u.gun} gün · €${f(tk.eur)}${u.vergi?` (vergi %${u.vergi*100})`:''}</dd><dd style="grid-column:1/-1;margin-bottom:8px"><button class="btn" data-t="liman:${u.k}" ${tk.kota>=u.kota||S.depo<L.kont||S.kasa<tk.gider?'disabled':''}>Konteyner gönder · navlun ₺${f(tk.gider)} · bu hafta ${tk.kota}/${u.kota}</button></dd>`}).join('')}</dl>`:kilit('liman')}</div>`;
-  const yol=(S.term||[]).length?`<div class="tile"><h3>Yoldaki yükler</h3><dl>${S.term.map(x=>`<dt>${x.mod==='gar'?'Tren':x.mod==='hava'?'Uçak':'Gemi'} → ${x.n}</dt><dd>${x.adet} palet · ${t<x.kalk?`kalkışa ${sure(x.kalk-t)}`:`varışa ${sure(x.varis-t)}`}</dd>`).join('')}</dl></div>`:'';
+  const L=A.liman,LU=limanUrunler(),lu=LU.includes(S.limanUrun)?S.limanUrun:'kereste',LD=L.urun[lu],
+   uSec=`<div class="luS">${LU.map(k=>`<button class="${k===lu?'on':''}" data-lu="${k}"><span class="urunC">${urunSvg(k,16)}${L.urun[k].ad}</span><small>${stok({urun:k})} palet · konteyner ${L.urun[k].kont}</small></button>`).join('')}</div>`,
+   liman=`<div class="tile"><h3>Liman · konteyner ihracatı</h3>${termAcik('liman')?uSec:''}<p>Tekirdağ limanından ${LD.ad.toLocaleLowerCase('tr')} konteyneri: ${LD.kont} palet${lu==='mobilya'?' (mobilya hacimli, az sığar)':''}. Gemi ${L.gun} günde bir ${s2(L.saat)}:00'da kalkar. Navlun dolarla peşin + THC ₺${f(L.thc)} + beyanname ₺${f(L.beyan)}. Ödeme varışta € olarak döviz hesabına; kur değişir. %${L.gecikme*100} gemi 3 gün gecikir.</p>
+   ${termAcik('liman')?`<dl><dt>Sonraki gemi</dt><dd>${sure(limanKalk(t)-t)} sonra</dd>${L.ulke.map(u=>{const tk=limanTeklif(u,lu);return`<dt>${u.n}</dt><dd>~${u.gun} gün · €${f(tk.eur)}${u.vergi?` (vergi %${u.vergi*100})`:''}${tk.tc!==1?` · <span class="${tk.tc>1?'up':'dn'}">talep ${tk.tc>1?'+':'−'}%${Math.round(Math.abs(tk.tc-1)*100)}</span>`:''}</dd><dd style="grid-column:1/-1;margin-bottom:8px"><button class="btn" data-t="liman:${u.k}:${lu}" ${tk.kota>=u.kota||tk.stok<tk.kont||S.kasa<tk.gider?'disabled':''}>${tk.stok<tk.kont?`Depoda ${tk.stok}/${tk.kont} palet`:'Konteyner gönder'} · navlun ₺${f(tk.gider)} · bu hafta ${tk.kota}/${u.kota}</button></dd>`}).join('')}</dl>`:kilit('liman')}</div>`;
+  const yol=(S.term||[]).length?`<div class="tile"><h3>Yoldaki yükler</h3><dl>${S.term.map(x=>`<dt>${x.mod==='gar'?'Tren':x.mod==='hava'?'Uçak':'Gemi'} → ${x.n}</dt><dd>${x.adet} palet${x.urun&&x.urun!=='kereste'?' '+(A.liman.urun[x.urun]||{ad:''}).ad.toLocaleLowerCase('tr'):''} · ${t<x.kalk?`kalkışa ${sure(x.kalk-t)}`:`varışa ${sure(x.varis-t)}`}</dd>`).join('')}</dl></div>`:'';
   return yol+gar+hava+liman}
  function navlunGun(){const N=AYAR.navlun;if(!hedefListe(N.hedef).tamam||S.siparisler.some(o=>o.navlun))return;if(ZG().d-(S.navlunGun||0)<N.aralik||Math.random()>N.sans)return;S.navlunGun=ZG().d;
   const pool=SEHIR.filter(x=>x.acik&&x.k!=='tek'&&!S.siparisler.some(o=>o.k===x.k));if(!pool.length)return;const c=pool[Math.floor(Math.random()*pool.length)],tur=N.turler[Math.floor(Math.random()*N.turler.length)];
@@ -616,7 +626,7 @@ const CORE=(()=>{
   else if(!k&&Math.random()<AYAR.cek.olasilik){const C=AYAR.cek;o.cek={vade:C.vadeGun,risk:C.riskler[Math.floor(Math.random()*C.riskler.length)]};o.fiyat=Math.round(o.fiyat*C.prim/10)*10}
   if(!k&&!ihr&&!buyuk&&S.mobHat&&Math.random()<AYAR.mobilya.oran){const U=AYAR.mobilya;o.urun='mobilya';o.adet=o.top=U.adetler[Math.floor(Math.random()*U.adetler.length)];o.fiyat=Math.round(o.fiyat*U.fiyatOran/10)*10}
   else if(!k&&!ihr&&!buyuk&&S.suntaHat&&Math.random()<AYAR.sunta.oran){o.urun='sunta';o.fiyat=Math.round(o.fiyat*AYAR.sunta.fiyatOran/10)*10}
-  {const x=!k&&!ihr&&rakipSec(c.k);if(x){const r=x.r,dn=x.R_.donem,sb=x.R_.sube.includes(c.k),tem=S.temsilci&&S.temsilci[c.k];let w=buyuk?1440:240+Math.floor(Math.random()*240);if(sb)w*=.75;w*=1-dn*.08;if(tem)w*=AYAR.rakipBuyu.temsilci.sure;o.rakip={id:r.id,ad:r.ad,t:T()+Math.round(Math.max(120,w))};o.fiyat=Math.round(o.fiyat*(1-AYAR.rakipKir-dn*.01)/10)*10}}
+  {const x=!k&&!ihr&&rakipSec(c.k);if(x){const r=x.r,dn=x.R_.donem,sb=subeEtkin(r.id,x.R_,c.k),tem=S.temsilci&&S.temsilci[c.k];let w=buyuk?1440:240+Math.floor(Math.random()*240);if(sb)w*=.75;w*=1-dn*.08;if(tem)w*=AYAR.rakipBuyu.temsilci.sure;o.rakip={id:r.id,ad:r.ad,t:T()+Math.round(Math.max(120,w))};o.fiyat=Math.round(o.fiyat*(1-AYAR.rakipKir-dn*.01)/10)*10}}
   if(mg&&c.k===mg.p.k&&!buyuk){o.adet=o.top=Math.round(o.adet*1.2)}S.siparisler.push(o);emit('siparis',o);return o}
  const SOFOR=['Ahmet Yılmaz','Mehmet Kaya','Hüseyin Demir','Mustafa Çelik','Ali Şahin','Hasan Arslan','İbrahim Koç','Osman Kurt','Recep Aydın','Yusuf Öztürk'];
  const firma=id=>AYAR.firmalar.find(x=>x.id===id);
@@ -831,7 +841,8 @@ const CORE=(()=>{
   if(S.fiyatSavas&&t>S.fiyatSavas.bit){msg(`${S.fiyatSavas.ad}'ın fiyat savaşı bitti, fiyatlar toparlandı`);S.fiyatSavas=null}
   for(const p of (S.rakipPlan||[]).slice())if(t>=p.t){S.rakipPlan=S.rakipPlan.filter(x=>x!==p);const R_=RD()[p.id];if(!R_.sube.includes(p.k))R_.sube.push(p.k);msg(`${AYAR.rakipler.find(z=>z.id===p.id).ad} ${p.n}'da şube açtı`);emit('rakipHaber',{id:p.id})}}
  const savasC=()=>S.fiyatSavas&&T()>=S.fiyatSavas.bas&&T()<S.fiyatSavas.bit?1-S.fiyatSavas.oran:1;
- function rakipSec(k){const B=AYAR.rakipBuyu,D=RD(),tem=S.temsilci&&S.temsilci[k];const L=AYAR.rakipler.map(r=>{const R_=D[r.id];let p=AYAR.rakipOlasilik/AYAR.rakipler.length*(1+R_.donem*.15);if(R_.sube.includes(k))p+=B.sube;if(S.fiyatSavas&&S.fiyatSavas.id===r.id)p+=.1;if(tem)p*=1-B.temsilci.azalt;return{r,R_,p}});
+ const subeEtkin=(id,R_,k)=>R_.sube.includes(k)&&(k!==AYAR.rakipBuyu.ev[id]||R_.donem>=1);
+ function rakipSec(k){const B=AYAR.rakipBuyu,D=RD(),tem=S.temsilci&&S.temsilci[k];const L=AYAR.rakipler.map(r=>{const R_=D[r.id];let p=AYAR.rakipOlasilik/AYAR.rakipler.length*(1+R_.donem*.15);if(subeEtkin(r.id,R_,k))p+=B.sube;if(S.fiyatSavas&&S.fiyatSavas.id===r.id)p+=.1;if(tem)p*=1-B.temsilci.azalt;return{r,R_,p}});
   for(const x of L)if(Math.random()<x.p)return x;return null}
  function rakipIsle(){const t=T();for(const o of S.siparisler.slice()){if(!o.rakip||t<o.rakip.t||(o.teslim||0)>0||sipYolda(o))continue;
   S.siparisler=S.siparisler.filter(x=>x!==o);S.rakipAldi=S.rakipAldi||{};S.rakipAldi[o.rakip.id]=(S.rakipAldi[o.rakip.id]||0)+1;rakipGuc(o.rakip.id,AYAR.rakipBuyu.kapti);S.seri=(S.seri||[]).filter(x=>x.sip!==o.id);msg(`${o.rakip.ad} ${o.n} siparişini kaptı (${o.adet} palet): zamanında sefere başlamadık`);emit('rakip',{id:o.rakip.id,ad:o.rakip.ad,k:o.k,n:o.n});emit('siparis',null)}}
@@ -1214,6 +1225,17 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   dovizPop(){const E=(S.doviz||{}).eur||0;return`<b class="t">Döviz hesabı</b><dl><dt>Euro</dt><dd>€${f(E)}</dd><dt>Kur</dt><dd>€1 = ₺${kur('eur').toFixed(2).replace('.',',')}</dd><dt></dt><dd>$1 = ₺${kur('usd').toFixed(2).replace('.',',')}</dd><dt>Elde çek</dt><dd>${(S.cekler||[]).filter(c=>!c.son).length} · ₺${f((S.cekler||[]).filter(c=>!c.son&&!c.kirdi).reduce((a,c)=>a+c.tutar,0))}</dd></dl><p>Bozdurmak ve çek kırdırmak için Banka'ya git.</p>`},
   itibarPop(){const I=AYAR.itibar,v=itb(),L=S.itLog||[];return`<b class="t">İtibar ${v} / 100 · kredi notu ${notHarf(S.banka.not)} · karbon ${karbon()}</b><dl><dt>Sipariş fiyatı</dt><dd>${v>=50?'+':'−'}%${Math.abs((v-50)/5).toFixed(0)}</dd><dt>Sipariş sıklığı</dt><dd>${v>=50?'daha sık':'daha seyrek'}</dd><dt>Büyük sipariş</dt><dd>${v>=I.buyukMin?'açık':'itibar '+I.buyukMin+' gerekir'}</dd><dt>İhracat</dt><dd>${ihracatAcik()?'açık':'İhracatçı dönemi, itibar '+I.ihracatMin+', 15 teslimat'}</dd>${L.slice(0,4).map(x=>`<dt>Gün ${x[0]} · ${x[2]}</dt><dd class="${x[1]<0?'dn':'up'}">${x[1]>0?'+':''}${x[1]}</dd>`).join('')}</dl><p>Zamanında teslim ve biten sipariş itibarı artırır; geç teslim, yarım kalan ve iptal olan sipariş düşürür. Karbon: elektrikli tır ve güneş paneli iyileştirir.</p>`},
   rakipTemsilci(k){S.temsilci=S.temsilci||{};if(S.temsilci[k]){delete S.temsilci[k];msg(`${(SEHIR.find(c=>c.k===k)||{n:k}).n} temsilcisi bırakıldı`)}else{S.temsilci[k]=ZG().d;msg(`${(SEHIR.find(c=>c.k===k)||{n:k}).n}'da satış temsilcisi işe başladı: ayda ₺${f(AYAR.rakipBuyu.temsilci.aylik)}. Rakip teklifleri orada %${AYAR.rakipBuyu.temsilci.azalt*100} azalır.`)}kaydet();emit('banka');return true},
+  rakipKisa(){const t=T(),n=S.siparisler.filter(o=>o.rakip&&!(o.teslim||0)&&!sipYolda(o)).length,sv=S.fiyatSavas;
+   return{t:sv?(t<sv.bas?`savaş ${sure(sv.bas-t)} sonra`:'fiyat savaşı'):n?`${n} rakip teklifi`:'teklif yok',uy:!!sv||n>0}},
+  rakipPop(){const t=T(),D_=RD(),sn=k=>(SEHIR.find(c=>c.k===k)||{n:k}).n,sv=S.fiyatSavas;
+   const tek=S.siparisler.filter(o=>o.rakip&&!(o.teslim||0)&&!sipYolda(o)).sort((a,b)=>a.rakip.t-b.rakip.t);
+   const rk=AYAR.rakipler.map(r=>{const R_=D_[r.id],pl=(S.rakipPlan||[]).filter(p=>p.id===r.id),y=Math.round((R_.guc%1)*100);
+    return`<div style="margin:6px 0 8px"><div class="rpR" style="border:0;font-size:13px"><b>${r.ad}</b><span>${AYAR.donemler[R_.donem].ad}</span></div><div class="rpG"><i style="width:${R_.donem<3?y:100}%"></i></div>
+     <div class="rpR" style="border:0;color:var(--mut)"><span>${R_.donem<3?`${AYAR.donemler[R_.donem+1].ad} olmaya %${y}`:'en büyük dönemde'}</span><span>${S.rakipAldi&&S.rakipAldi[r.id]?`bizden ${S.rakipAldi[r.id]} sipariş aldı`:''}</span></div>
+     <div class="rpR"><span>Şubeler</span><span>${R_.sube.map(sn).join(', ')}</span></div>${pl.map(p=>`<div class="rpR dn"><span>Yeni şube: ${sn(p.k)}</span><span>${sure(Math.max(0,p.t-t))} sonra</span></div>`).join('')}</div>`}).join('');
+   return`<b class="t">Rakipler</b>${sv?`<div class="rpR dn"><b>Fiyat savaşı · ${sv.ad}</b><span>${t<sv.bas?`${sure(sv.bas-t)} sonra, %${Math.round(sv.oran*100)}`:`%${Math.round(sv.oran*100)} düşük · ${sure(sv.bit-t)} kaldı`}</span></div>`:''}${rk}
+    <b class="t" style="font-size:13px">Siparişlerimize teklifler</b>${tek.length?tek.map(o=>`<div class="rpR${o.rakip.t-t<60?' dn':''}"><span>${o.n} · ${o.rakip.ad}</span><span>${o.rakip.t>t?`sefere ${sure(o.rakip.t-t)} içinde başla`:'süre doldu'}</span></div>`).join(''):'<div class="rpR"><span>Şu an rakip teklifi yok</span></div>'}
+    <button onclick="if(window.CORE){closePop();goScr('yonetim')}else parent.oyunEkran('yonetim')" style="width:100%;margin-top:8px;border:0;border-radius:10px;background:#16191d;color:#fff;font:600 13px Rubik,sans-serif;padding:10px;cursor:pointer">Yönetim'de aç (temsilci, ayrıntı) →</button>`},
   rakipDurum:()=>({d:RD(),plan:S.rakipPlan||[],savas:S.fiyatSavas||null,tem:S.temsilci||{}}),
   rakipGucEkle:(id,x)=>rakipGuc(id,x),rakipGunTest:()=>rakipGun(),yatKredi,yatTeklif,yatLimit,yatKrediGun,
   rakipHTML(){const D_=RD(),B=AYAR.rakipBuyu,t=T(),sn=k=>(SEHIR.find(c=>c.k===k)||{n:k}).n,sv=S.fiyatSavas;
@@ -1230,7 +1252,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   olayBekleyen:()=>S?olayL().filter(o=>OLAYLAR[o.k]&&OLAYLAR[o.k].secenek&&o.sec===null&&o.son>oT()).length:0,
   olayYakin(n){const t=oT();return olayL().filter(o=>!o.bitti&&o.k!=='kur').sort((a,b)=>a.bas-b.bas).slice(0,n||4).map(o=>{const x=olaySatir(o,t);return[x.O.ad,x.ne]})},
   stokFor:k=>S?stok(api.siparis(k)):0,
-  siparisUret:()=>yeniSiparis(),termHTML,termGonder,termAcik,termTeklif:(m,id)=>termTeklif(m,S.siparisler.find(o=>o.id===id)),navlunUret:()=>{S.navlunGun=-99;const x=AYAR.navlun.sans;AYAR.navlun.sans=1;navlunGun();AYAR.navlun.sans=x;return S.siparisler.find(o=>o.navlun)},
+  siparisUret:()=>yeniSiparis(),termHTML,termGonder,termAcik,limanTeklif:(k,ur)=>limanTeklif(TA().liman.ulke.find(x=>x.k===k),ur),limanUrunler,limanUrunSec(k){S.limanUrun=k},termTeklif:(m,id)=>termTeklif(m,S.siparisler.find(o=>o.id===id)),navlunUret:()=>{S.navlunGun=-99;const x=AYAR.navlun.sans;AYAR.navlun.sans=1;navlunGun();AYAR.navlun.sans=x;return S.siparisler.find(o=>o.navlun)},
   suntaKur(){const U=AYAR.sunta;if(S.suntaHat)return false;if(!hedefListe(U.hedef).tamam){msg('Sunta hattı kilitli: önce hedefi tamamla');return false}if(!api.harca(U.fiyat,'Sunta hattı (Bant 2) kurulumu'))return false;S.suntaHat=1;S.sunta=S.sunta||0;S.talas=S.talas||0;msg(`Sunta hattı kuruldu: vardiyada ${U.palet} palet, palet başına ${String(U.talasPalet).replace('.',',')} ton talaş ve ₺${f(U.tutkal)} tutkal. Ekip ayda ₺${f(U.maas)}.`);kaydet();emit('bant',S.bant);return true},
   mobilyaKur(){const U=AYAR.mobilya;if(S.mobHat)return false;if(!S.suntaHat){msg('Mobilya hattı için önce sunta hattı kurulmalı');return false}if(!hedefListe(U.hedef).tamam){msg('Mobilya hattı kilitli: önce hedefi tamamla');return false}if(!api.harca(U.fiyat,'Mobilya hattı (Bant 3) kurulumu'))return false;S.mobHat=1;S.mob=S.mob||0;msg(`Mobilya hattı kuruldu: vardiyada ${U.palet} palet, palet başına ${U.suntaPalet} palet sunta ve ₺${f(U.aksesuar)} aksesuar. Kalifiye ekip ayda ₺${f(U.maas)}.`);kaydet();emit('bant',S.bant);return true},
   mobilyaHTML(){const U=AYAR.mobilya,h=hedefListe(U.hedef);
@@ -1615,7 +1637,7 @@ function oyunTesis(){if(tesisAcik)return;try{closePop()}catch(e){}card.hidden=tr
   else{try{f.contentWindow.tesisOlay('goster')}catch(e){}}},RM?0:700)}
 function haritaDon(){const w=$('#tesisW');w.classList.remove('on');tesisAcik=false;CORE.tesisAcik=false;document.body.classList.remove('tesis');setTimeout(()=>{if(!tesisAcik)w.hidden=true},380);document.querySelectorAll('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.s==='harita'));cur='harita';flyTo([HOME.x,HOME.z],1);gmEv('harita')}
 function kartYenile(){if(card.hidden||!sel||mode==='w')return;const y=card.scrollTop,op=card.querySelector('details.pz')?.open;showCity(sel);if(op)card.querySelector('details.pz').open=true;card.scrollTop=y}
-window.oyunEkran=k=>{if(k==='harita')haritaDon();if(k.startsWith('kamyon:')){const id=k.slice(7);haritaDon();setTimeout(()=>{if(!YOLT[id])return;takip=id;const p=YOLT[id].g.position;flyTo([p.x,p.z],1);setTimeout(()=>showTrip(id),RM?0:900)},450)}};
+window.oyunEkran=k=>{if(k==='harita')haritaDon();if(k==='yonetim'){haritaDon();setTimeout(()=>goScr('yonetim'),RM?0:600)}if(k.startsWith('kamyon:')){const id=k.slice(7);haritaDon();setTimeout(()=>{if(!YOLT[id])return;takip=id;const p=YOLT[id].g.position;flyTo([p.x,p.z],1);setTimeout(()=>showTrip(id),RM?0:900)},450)}};
 function showFac(f){sel=null;card._trip=null;const c=C[f.city];const T={port:['Liman','Gemi ve konteyner yeri kiralanır. İthalat ve ihracat buradan yapılır.','İhracatçı döneminde açılır'],air:['Havalimanı','Kargo alanı kiralanır. En hızlı ama en pahalı yol; ilaç ve aşı için.','İhracatçı döneminde açılır (ilaç için ilaç sektörüyle)'],gar:['Gar','Vagon kiralanır. Yavaş ama ucuz, çok büyük kapasite. Trenler belli saatlerde kalkar.','Bölge firması döneminde açılır']}[f.kind];
  const open=CORE.hazir?CORE.termAcik(f.kind==='port'?'liman':f.kind==='air'?'hava':'gar'):false;
  card.innerHTML=`<div class="hd"><div><small>${c.n}</small><b>${c.n} ${T[0]}</b></div><button class="x" aria-label="Kapat">×</button></div><p>${T[1]}</p><p>Terminal ekranından ${f.kind==='gar'?'vagon':f.kind==='port'?'konteyner':'kargo'} ayırtılır.</p>
@@ -1823,8 +1845,9 @@ const POPS={
  doviz:()=>CORE.hazir?CORE.dovizPop():'',
  takvim:()=>CORE.takvimPop(),
  donem:()=>CORE.hazir?CORE.donemHTML():'',
- itibar:()=>CORE.hazir?CORE.itibarPop():''};
-function showPop(k,btn){if(popK===k){closePop();return}popK=k;pop.innerHTML=POPS[k]();pop.hidden=false;{const db=pop.querySelector('[data-donem]');if(db)db.onclick=()=>{if(CORE.donemAtla())closePop()}}const r=btn.getBoundingClientRect();
+ itibar:()=>CORE.hazir?CORE.itibarPop():'',
+ rakip:()=>CORE.hazir?CORE.rakipPop():''};
+function showPop(k,btn){if(popK===k){closePop();return}popK=k;pop.classList.toggle('rk',k==='rakip');pop.innerHTML=POPS[k]();pop.hidden=false;{const db=pop.querySelector('[data-donem]');if(db)db.onclick=()=>{if(CORE.donemAtla())closePop()}}const r=btn.getBoundingClientRect();
  pop.style.top=(r.bottom+6+pop.offsetHeight>innerHeight-8?Math.max(8,r.top-6-pop.offsetHeight):r.bottom+6)+'px';pop.style.left=Math.min(r.left,innerWidth-pop.offsetWidth-10)+'px'}
 function closePop(){pop.hidden=true;popK=null}
 $('#top').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)showPop(b.dataset.p,b)});
@@ -1929,7 +1952,7 @@ function vitrin(){const host=document.getElementById('mkv');if(!host||!window.TH
  if(!VT.raf){const lp=()=>{if(!VT.r.domElement.isConnected||$('#scr').hidden){VT.raf=0;return}VT.raf=requestAnimationFrame(lp);if(performance.now()-VT.hold>1800)VT.ang+=.006;VT.g.rotation.y=VT.ang;VT.r.render(VT.sc,VT.cam)};VT.raf=requestAnimationFrame(lp)}}
 function goScr(k){closePop();if(k==='panel'){window.panelAc&&panelAc();return}if(k==='tesis'){oyunTesis();return}if(tesisAcik&&k!=='tesis'){const w=$('#tesisW');w.classList.remove('on');w.hidden=true;tesisAcik=false;CORE.tesisAcik=false;document.body.classList.remove('tesis')}cur=k;document.querySelectorAll('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
  if(k==='harita'){$('#scr').hidden=true;return}const[t,s,f]=SCR[k];$('#scrT').textContent=t;$('#scrS').textContent=s;$('#scrB').innerHTML=f();$('#scr').hidden=false;if(k==='market')vitrin();$('#scr').style.animation='none';void $('#scr').offsetWidth;$('#scr').style.animation=''}
-$('#scrB').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const[m,a]=b.dataset.t.split(':');CORE.termGonder(m,a);if(cur==='terminal')$('#scrB').innerHTML=SCR.terminal[2]()});
+$('#scrB').addEventListener('click',e=>{const lb=e.target.closest('[data-lu]');if(lb){CORE.limanUrunSec(lb.dataset.lu);if(cur==='terminal')$('#scrB').innerHTML=SCR.terminal[2]();return}const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const[m,a,u]=b.dataset.t.split(':');CORE.termGonder(m,a,u);if(cur==='terminal')$('#scrB').innerHTML=SCR.terminal[2]()});
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)goScr(b.dataset.s)});window.goScr=goScr;window.closePop=closePop;
 function tamYaz(){const b=$('#tamB');if(b)b.lastChild.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Küçült':'Tam ekran'}
 $('#tamB').addEventListener('click',()=>{const d=document,el=d.documentElement;const red=()=>toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?'iPhone web sayfalarının tam ekran olmasına izin vermiyor (Apple kısıtlaması). Telefonu yan çevirmen yeterli, oyun ekranı kaplar.':'Bu uygulama tam ekrana izin vermiyor. Bağlantıyı Chrome\'da açarsan tam ekran çalışabilir.');
@@ -2301,6 +2324,6 @@ $p('#pnlB').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if
 }
 </script>
 
-<script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const S=CORE.S(),d=document.getElementById('dovizB'),i=document.getElementById('itibarB');if(d)d.textContent='€'+Math.round((S.doviz||{}).eur||0).toLocaleString('tr-TR')+((S.cekler||[]).some(c=>!c.son)?' · '+(S.cekler||[]).filter(c=>!c.son).length+' çek':'');if(i)i.textContent=CORE.itb()+' · '+CORE.notHarf(S.banka.not)+' · '+CORE.karbon()},1500)</script>
+<script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const S=CORE.S(),d=document.getElementById('dovizB'),i=document.getElementById('itibarB');if(d)d.textContent='€'+Math.round((S.doviz||{}).eur||0).toLocaleString('tr-TR')+((S.cekler||[]).some(c=>!c.son)?' · '+(S.cekler||[]).filter(c=>!c.son).length+' çek':'');if(i)i.textContent=CORE.itb()+' · '+CORE.notHarf(S.banka.not)+' · '+CORE.karbon();const rb=document.getElementById('rakipB');if(rb&&CORE.rakipKisa){const k=CORE.rakipKisa();rb.textContent=k.t;rb.parentNode.classList.toggle('uy',k.uy)}},1500)</script>
 <script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const t=CORE.mbHaber();document.querySelectorAll('.mbH').forEach(e=>{if(e.textContent!==t)e.textContent=t})},3000)</script><script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const n=CORE.aksakliklar().length,e=document.getElementById('bYon');if(e){e.textContent=n;e.hidden=!n}},3000)</script><style>@media (display-mode:standalone),(display-mode:fullscreen){#tamB{display:none!important}}</style><script>if(navigator.standalone){const b=document.getElementById("tamB");if(b)b.style.display="none"}</script>
 </body></html>
