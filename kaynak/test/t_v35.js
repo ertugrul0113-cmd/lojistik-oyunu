@@ -1,0 +1,21 @@
+// v2.6 işçiler: moral, tecrübe, zam, ikramiye, istifa
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});CORE.tick()});
+log('başla',await p.evaluate(()=>CORE.ekipDurum()));
+log('3 vardiya 6 gün',await p.evaluate(()=>{const S=CORE.S();S.vardiyaN=3;CORE.AYAR;const r=[];for(let i=0;i<6;i++){CORE.ekipGunTest();r.push(Math.round(CORE.ekipDurum().moral))}return{r,hedef:CORE.ekipDurum().hedef,c:CORE.ekipDurum().c}}));
+log('istifa',await p.evaluate(()=>{window.Z.d=200;for(let i=0;i<16;i++)CORE.ekipGunTest();const d=CORE.ekipDurum(),S=CORE.S();return{moral:d.moral,c:d.c,istifa:S.istifaBit>CORE.T(),tecrube:S.tecrube}}));
+log('zam',await p.evaluate(()=>{const S=CORE.S();S.vardiyaN=1;const m0=CORE.AYAR.ayGiderleri.filter(x=>x[2]==='maas').reduce((a,x)=>a+x[1],0);CORE.zamYap(2);const m1=CORE.AYAR.ayGiderleri.filter(x=>x[2]==='maas').reduce((a,x)=>a+x[1],0);return{m0,m1,hedef:CORE.ekipDurum().hedef}}));
+log('ikramiye',await p.evaluate(()=>{const S=CORE.S();S.kasa=1e6;const k=S.kasa,m=S.moral;const a=CORE.ikramiye(),b2=CORE.ikramiye();return{a,b2,odenen:k-S.kasa,dm:S.moral-m}}));
+await p.evaluate(()=>{CORE.kaydet()});await p.reload();await p.waitForTimeout(3000);
+log('kayıt',await p.evaluate(()=>({zam:CORE.S().zam,moral:CORE.S().moral,ik:CORE.S().ikramiyeGun})));
+await p.evaluate(()=>goScr('yonetim'));await p.waitForTimeout(800);
+log('kart',await p.evaluate(()=>{const t=[...document.querySelectorAll('#scrB .tile')].find(x=>/İnsan kaynakları/.test(x.textContent));t&&t.scrollIntoView();const bt=t&&t.querySelector('[data-y="zam1"]');if(bt)bt.click();return{var:!!t,moralYazi:t&&/Moral/.test(t.textContent),zam:CORE.S().zam}}));
+await p.waitForTimeout(400);await p.screenshot({path:'/tmp/claude-0/s/352157143435/scratchpad/ekip.png'});
+log('ERRS',errs);await b.close()})();

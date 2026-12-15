@@ -465,6 +465,7 @@ const CORE=(()=>{
    talep:{IT:{mobilya:.85,sunta:.95},DE:{mobilya:1.1,sunta:1.05},GB:{mobilya:1.1},RU:{kereste:.85,sunta:1.1,mobilya:1.05},AE:{kereste:1.1,mobilya:1.2},US:{sunta:.95,mobilya:1.15}}}},
   navlun:{hedef:{teslim:10},aralik:2,sans:.6,carpan:2.1,Lkm:.28,adetler:[8,10,12,16,20],turler:['ambalaj','kâğıt','tekstil','gıda','seramik'],
    fab:{ambalaj:'Ergene Ambalaj',kâğıt:'Trakya Kâğıt',tekstil:'Çorlu Tekstil',gıda:'Marmara Gıda',seramik:'Kumbağ Seramik'}},
+  ekip:{bas:65,zamEtki:150,vard:[0,-10,-28],mesai:-10,gunluk:3,zamlar:[0,.05,.1,.15],ikramiye:{kisi:5000,etki:15,aralik:30},tecrubeGun:120,tecrubeMax:.05,istifaGun:5,zamsizAy:4,zamsizMax:24},
   ofisler:{sevkiyat:{ad:'Sevkiyat ve filo planlama',donem:1,kur:40000,maas:17000,etki:'Rampada yükleme %15 hızlı: araç tesisten daha erken çıkar.'},
    satinalma:{ad:'Satın alma',donem:1,kur:30000,maas:16000,etki:'Yerli tomruk %2 ucuz (tedarikçi pazarlığı).'},
    teknik:{ad:'Teknik servis ve bakım',donem:2,kur:50000,maas:20000,etki:'Bant 1 düzenli bakımla %3 hızlı; forklift arızasında yükleme yavaşlamaz.'},
@@ -698,7 +699,7 @@ const CORE=(()=>{
   {const o=aktif('yolCalisma',t);if(o&&o.p.k===k)ek(o,'Yol çalışması',1.25)}
   if(['kon','ada'].includes(k))ek(aktif('hasat',t),'Hasat, yolda traktör',1.1);
   return{c,r}}
- function uretimC(h,t){let c=(S.bantBonus||1)*(ofis('teknik')?1.03:1);
+ function uretimC(h,t){let c=(S.bantBonus||1)*(ofis('teknik')?1.03:1)*ekipC(t);
   if(aktif('sicak',t)&&!(S.al&&S.al.vantilator)&&h>=13&&h<16)c*=.9;
   {const o=aktif('bayramIzin',t);if(o&&o.sec!=='isci')c*=.7}
   {const o=aktif('usta',t);if(o&&o.sec==='evet'&&h>=8&&h<12)c=0}
@@ -706,7 +707,16 @@ const CORE=(()=>{
   return c}
  // AYAR'ı temel değerlerden yeniden kur (kayıt yüklenince, olay başlayınca ve bitince)
  const ofis=k=>!!(S&&S.ofis&&S.ofis[k]);
- function olayUygula(){if(!S)return;const mc=S.maasC||1,t=oT();
+ const ekipKisi=()=>6+(vIdx()-1)*4;
+ function moralHedef(){const E=AYAR.ekip;let m=E.bas+(S.zam||0)*E.zamEtki+E.vard[vIdx()-1]+(S.mesai&&vIdx()===1?E.mesai:0)-zamsizC();return Math.max(10,Math.min(95,Math.round(m)))}
+ function zamsizC(){const E=AYAR.ekip;if(S.zamGun===undefined)S.zamGun=ZG().d;return Math.min(E.zamsizMax,Math.floor(Math.max(0,ZG().d-(S.zamGun||1))/30)*E.zamsizAy)}
+ function ekipInit(){if(S.moral===undefined)S.moral=moralHedef();if(S.tecrube===undefined)S.tecrube=Math.min(AYAR.ekip.tecrubeGun,(S.gun||1)-1)}
+ function moralC(){const m=S.moral===undefined?65:S.moral;return m<25?.8:m<40?.9:m>80?1.03:1}
+ function ekipC(t){if(!S)return 1;const E=AYAR.ekip;return moralC()*(1+Math.min(1,(S.tecrube||0)/E.tecrubeGun)*E.tecrubeMax)*((S.istifaBit||0)>t?.5:1)}
+ function ekipGun(){ekipInit();const E=AYAR.ekip,h=moralHedef();S.moral=S.moral<h?Math.min(h,S.moral+E.gunluk):Math.max(h,S.moral-E.gunluk);S.tecrube=(S.tecrube||0)+1;
+  if(S.moral<25){S.dusukMoral=(S.dusukMoral||0)+1;if(S.dusukMoral>=E.istifaGun){S.dusukMoral=0;S.istifaBit=T()+1440;S.tecrube=Math.max(0,S.tecrube-30);S.moral=Math.min(95,S.moral+8);msg('Bir işçi istifa etti: yerine yeni biri alınıyor, bant bugün yarı hızda. Ekibin tecrübesi düştü.')}
+   else if(S.dusukMoral===2)msg(`Ekip morali çok düşük (${Math.round(S.moral)}): ${E.istifaGun-S.dusukMoral} gün içinde düzelmezse istifa gelir. Zam, ikramiye ya da daha az vardiya.`)}else S.dusukMoral=0}
+ function olayUygula(){if(!S)return;const mc=(S.maasC||1)*(1+(S.zam||0)),t=oT();
   AYAR.ayGiderleri=OB.ag.map(x=>x[2]==='maas'?[x[0],Math.round(x[1]*mc),x[2]]:[...x]);
   {const o=aktif('stajyer');if(o&&o.sec==='evet')AYAR.ayGiderleri.push(['Stajyerler (2 kişi)',10000,'maas'])}
   if(S.sigortaEk)AYAR.ayGiderleri.push(['Yangın sigortası ek primi (söndürme sistemi yok)',ofis('hukuk')?Math.round(S.sigortaEk/2):S.sigortaEk,'ofis']);
@@ -945,6 +955,13 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   const acik=S.mesaiGun===d,kal=M.ayLimit-S.mesaiAy;
   const ik=`<div class="tile"><h3>İnsan kaynakları</h3><dl><dt>Bant ekibi</dt><dd>${isci+(vIdx()-1)*4} kişi · ${vYaz()}</dd>${ns?`<dt>Şoför</dt><dd>${ns} kişi</dd>`:''}${(S.rampa||1)>=2?'<dt>Forklift operatörü</dt><dd>1 kişi</dd>':''}
    <dt>Fazla mesai</dt><dd>${acik?'bugün var':'bugün yok'} · bu ay ${S.mesaiAy}/${M.ayLimit} gün</dd></dl>
+   ${(()=>{ekipInit();const E=AYAR.ekip,m=Math.round(S.moral),hd=moralHedef(),mc=moralC(),tc=Math.min(1,(S.tecrube||0)/E.tecrubeGun)*E.tecrubeMax,n=ekipKisi(),ik=n*E.ikramiye.kisi,son=S.ikramiyeGun?ZG().d-S.ikramiyeGun:999,zm=Math.round(AYAR.ayGiderleri.filter(x=>x[2]==='maas').reduce((a,x)=>a+x[1],0)/(1+(S.zam||0)));
+    return`<p style="margin:12px 0 4px;font-weight:700">Ekip morali ve tecrübe</p><div class="lvl"><i style="width:${m}%;background:${m<25?'#e3141b':m<40?'#f0a020':'#2f9e5b'}"></i></div>
+    <dl><dt>Moral</dt><dd class="${m<40?'dn':m>80?'up':''}">${m} / 100 · ${hd>m?'yükseliyor':hd<m?'düşüyor':'sabit'} (hedef ${hd})</dd><dt>Bant hızına etkisi</dt><dd>${mc===1?'yok':(mc>1?'+':'−')+'%'+Math.round(Math.abs(mc-1)*100)}${tc?` · tecrübe +%${(tc*100).toFixed(1).replace('.',',')}`:''}${(S.istifaBit||0)>T()?' · <span class="dn">istifa: bugün yarı hız</span>':''}</dd>
+    <dt>Morali düşüren</dt><dd>${[vIdx()>1?`${vIdx()} vardiya (${E.vard[vIdx()-1]})`:'',S.mesai&&vIdx()===1?`fazla mesai (${E.mesai})`:'',zamsizC()?`${Math.floor((ZG().d-(S.zamGun||1))/30)} aydır zam yok (−${zamsizC()})`:''].filter(Boolean).join(', ')||'yok'}</dd></dl>
+    <div class="seg">${E.zamlar.map((z,i)=>`<button data-y="zam${i}" class="${(S.zam||0)===z?'on':''}">${z?`Zam %${z*100}`:'Zam yok'}</button>`).join('')}</div>
+    <p>Zam bant ekibi maaşını kalıcı artırır (%5 ≈ ayda ₺${f(Math.round(zm*.05))}), moral hedefini %5 başına 7,5 puan yükseltir; zam yapılmayan her ay hedef 4 puan düşer (en çok 24), zam artırınca sayaç sıfırlanır. Moral 40'ın altında bant %10, 25'in altında %20 yavaşlar; 5 gün 25'in altında kalırsa istifa gelir.</p>
+    <button class="btn sec" data-y="ikramiye" ${son<E.ikramiye.aralik||S.kasa<ik?'disabled':''}>${son<E.ikramiye.aralik?`İkramiye ${E.ikramiye.aralik-son} gün sonra verilebilir`:`İkramiye ver · ₺${f(ik)} (${n} kişi) · moral +${E.ikramiye.etki}`}</button>`})()}
    <h3 style="margin:10px 0 2px;font-size:13px">Vardiya düzeni</h3><div class="seg">${AYAR.vardiyaDuzen.map((v,i)=>`<button data-y="vard${i+1}" class="${vIdx()===i+1?'on':''}">${v.ad}</button>`).join('')}</div>
    <p>Bant her vardiyada ${AYAR.bantPaletVardiya} palet üretir. 2 vardiya (08:00–24:00) ayda +₺${f(AYAR.vardiyaDuzen[1].maas)}, 3 vardiya (7/24) ayda +₺${f(AYAR.vardiyaDuzen[2].maas)} maaş ister (gece zammı dahil). Tomruk ve elektrik de üretimle artar; satamayacağın palet depoyu doldurur.</p>
    ${vIdx()>1?'<p>Birden çok vardiyada fazla mesai yok.</p>':`<div class="sw">Her gün fazla mesai<button data-y="mesai" aria-pressed="${!!S.mesai}" aria-label="Fazla mesai"></button></div>`}
@@ -1185,7 +1202,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
    bankaGun(dayN);S.mesaiUyari=0;
    if(dayN%AYAR.ayGun===1&&dayN>1){let top=0;for(const[n,m,kat,k,an]of api.ayKalemler(dayN-AYAR.ayGun)){hareket('Ay sonu: '+n,-m,kat||'odeme');top+=m;if(k){k.kalan-=an;k.kalanAy--}}S.fatura={kwh:0,su:0,sat:0,tas:{}};bankaAySonu();S.mesaiAy=0;msg(`Ay sonu ödemesi: −₺${f(top)}`)}
    {const k=AYAR.ayGun-((S.gun-1)%AYAR.ayGun),top=api.ayToplam();if(k===3)msg(S.kasa<top?`Dikkat: 3 gün sonra ₺${f(top)} ödeme var, kasa yetmiyor!`:`3 gün sonra ay sonu ödemesi: ₺${f(top)}`)}
-   olayGun(dayN);navlunGun();rakipGun();yatKrediGun();mesaiBaslat();kaydet();ciz()},
+   olayGun(dayN);navlunGun();rakipGun();yatKrediGun();ekipGun();mesaiBaslat();kaydet();ciz()},
   ayKalemler(ab){const E=AYAR.enerji,ns=S.araclar.filter(a=>!a.kiralik).length,bk=S.araclar.filter(a=>!a.kiralik).reduce((s_,a)=>s_+aracBakim(a),0);return[...AYAR.ayGiderleri.map(x=>[x[0],x[1]]),...(ns?[[`Şoför maaşı ve SGK (${ns} kişi)`,ns*AYAR.soforMaas]]:[]),...(bk?[[`Araç bakım, sigorta, muayene (${ns} araç)`,bk]]:[]),...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),...(bantMaas()?[[`Bant ekibi ek maaş (seviye ${S.bantSv})`,bantMaas()]]:[]),...(depoAylik()?[[`Depo (${DSV()[S.depoSv||0].ad}${S.depoRaf?' + ek raf':''}): kira, operatör, elektrik`,depoAylik()]]:[]),...(Object.keys(S.temsilci||{}).length?[[`Satış temsilcileri (${Object.keys(S.temsilci).map(k=>(SEHIR.find(c=>c.k===k)||{n:k}).n).join(', ')})`,Object.keys(S.temsilci).length*AYAR.rakipBuyu.temsilci.aylik]]:[]),...(S.mobHat?[['Mobilya ekibi (Bant 3, kalifiye)',Math.round(AYAR.mobilya.maas*(S.maasC||1))]]:[]),...(S.suntaHat?[['Sunta hattı ekibi (Bant 2)',Math.round(AYAR.sunta.maas*(S.maasC||1))]]:[]),...(vardMaas()?[[`Ek vardiya ekipleri (${AYAR.vardiyaDuzen[vIdx()-1].ad})`,vardMaas()]]:[]),...donemGider().map(x=>[x[0],x[1]]),[`Elektrik faturası (${f(S.fatura.kwh)} kWh)`,Math.round(S.fatura.kwh*E.kwhFiyat)],[`Su faturası (${f(S.fatura.su)} m³)`,Math.round(S.fatura.su*E.suFiyat)],...(S.fatura.sat>=1?[[`Şebekeye satılan elektrik (${f(S.fatura.sat)} kWh)`,-Math.round(S.fatura.sat*AYAR.yatirim.gunes.satis)]]:[]),...bankaKalem(ab||ayBasi(ZG().d))]},
   ayToplam:()=>api.ayKalemler().reduce((a,x)=>a+x[1],0),
   // kontrol paneli verisi
@@ -1287,6 +1304,9 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   stokFor:k=>S?stok(api.siparis(k)):0,
   siparisUret:()=>yeniSiparis(),termHTML,termGonder,termAcik,kapaliYakala:()=>{KAPALI0=S.kapanis||0;return kapaliYakala()},termYer,gemiBos,limanTeklif:(k,ur)=>limanTeklif(TA().liman.ulke.find(x=>x.k===k),ur),limanUrunler,limanUrunSec(k){S.limanUrun=k},termTeklif:(m,id)=>termTeklif(m,S.siparisler.find(o=>o.id===id)),navlunUret:()=>{S.navlunGun=-99;const x=AYAR.navlun.sans;AYAR.navlun.sans=1;navlunGun();AYAR.navlun.sans=x;return S.siparisler.find(o=>o.navlun)},
   suntaKur(){const U=AYAR.sunta;if(S.suntaHat)return false;if(!hedefListe(U.hedef).tamam){msg('Sunta hattı kilitli: önce hedefi tamamla');return false}if(!api.harca(U.fiyat,'Sunta hattı (Bant 2) kurulumu'))return false;S.suntaHat=1;S.sunta=S.sunta||0;S.talas=S.talas||0;msg(`Sunta hattı kuruldu: vardiyada ${U.palet} palet, palet başına ${String(U.talasPalet).replace('.',',')} ton talaş ve ₺${f(U.tutkal)} tutkal. Ekip ayda ₺${f(U.maas)}.`);kaydet();emit('bant',S.bant);return true},
+  zamYap(i){const z=AYAR.ekip.zamlar[i];if(z===undefined)return false;if(z>(S.zam||0))S.zamGun=ZG().d;S.zam=z;olayUygula();msg(z?`Bant ekibine %${z*100} zam yapıldı: moral hedefi ${moralHedef()}.`:'Zam geri alındı: moral düşecek.');kaydet();emit('banka');return true},
+  ikramiye(){ekipInit();const E=AYAR.ekip,ik=ekipKisi()*E.ikramiye.kisi;if(S.ikramiyeGun&&ZG().d-S.ikramiyeGun<E.ikramiye.aralik)return false;if(!api.harca(ik,`İkramiye (${ekipKisi()} kişi)`,'maas'))return false;S.ikramiyeGun=ZG().d;S.moral=Math.min(100,S.moral+E.ikramiye.etki);msg(`İkramiye verildi: moral ${Math.round(S.moral)}. Zamanla hedefe (${moralHedef()}) döner.`);kaydet();emit('banka');return true},
+  ekipDurum:()=>{ekipInit();return{moral:S.moral,hedef:moralHedef(),c:ekipC(T()),tecrube:S.tecrube}},ekipGunTest:()=>ekipGun(),
   ofisKur(k){const O=AYAR.ofisler[k];if(!O||ofis(k))return false;if((S.donem||0)<O.donem){msg(`${O.ad} ${AYAR.donemler[O.donem].ad} döneminde açılır`);return false}
    if(!api.harca(O.kur,`${O.ad} ofisi kurulumu`,'yatirim'))return false;S.ofis=S.ofis||{};S.ofis[k]=ZG().d;olayUygula();msg(`${O.ad} ofisi kuruldu: ${O.etki} Ayda ₺${f(O.maas)} maaş.`);kaydet();emit('banka');return true},
   ofisKapat(k){if(!ofis(k))return false;delete S.ofis[k];olayUygula();msg(`${AYAR.ofisler[k].ad} ofisi kapatıldı: maaş durdu, kurulum parası geri gelmez.`);kaydet();emit('banka');return true},
@@ -2011,7 +2031,7 @@ $('#back').addEventListener('click',()=>goScr('harita'));
 $('#scrB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.m){const p=b.dataset.m.split(':');if(p[0]==='c')MKS.ck=p[1];else if(p[0]==='d')MKS.dk=p[1];else if(p[0]==='al')CORE.aracAl(p[1],p[2]);mkCiz();return}
  if(b.dataset.go){goScr(b.dataset.go);return}
- if(b.dataset.y){if(b.dataset.y.startsWith('olay:')){const[,id,k]=b.dataset.y.split(':');CORE.olaySec(id,k)}if(b.dataset.y.startsWith('olayAl:'))CORE.olayAl(b.dataset.y.slice(7));if(b.dataset.y==='sunta')CORE.suntaKur();if(b.dataset.y==='talas')CORE.talasAl();if(b.dataset.y==='mobilya')CORE.mobilyaKur();if(b.dataset.y==='depoRaf')CORE.depoRafKur();if(b.dataset.y.startsWith('ofis:'))CORE.ofisKur(b.dataset.y.slice(5));if(b.dataset.y.startsWith('ofisKapat:'))CORE.ofisKapat(b.dataset.y.slice(10));if(b.dataset.y==='depoBuyut')CORE.depoBuyut();if(b.dataset.y.startsWith('yk:'))CORE.yatKredi(b.dataset.y.slice(3));if(b.dataset.y.startsWith('tem:'))CORE.rakipTemsilci(b.dataset.y.slice(4));if(b.dataset.y==='bant')CORE.bantYukselt();if(b.dataset.y.startsWith('vard'))CORE.vardiyaAyar(+b.dataset.y.slice(4));if(b.dataset.y==='mesai')CORE.mesaiAyar(b.getAttribute('aria-pressed')!=='true');$('#scrB').innerHTML=SCR.yonetim[2]();return}
+ if(b.dataset.y){if(b.dataset.y.startsWith('olay:')){const[,id,k]=b.dataset.y.split(':');CORE.olaySec(id,k)}if(b.dataset.y.startsWith('olayAl:'))CORE.olayAl(b.dataset.y.slice(7));if(b.dataset.y==='sunta')CORE.suntaKur();if(b.dataset.y==='talas')CORE.talasAl();if(b.dataset.y==='mobilya')CORE.mobilyaKur();if(b.dataset.y==='depoRaf')CORE.depoRafKur();if(/^zam\d$/.test(b.dataset.y))CORE.zamYap(+b.dataset.y.slice(3));if(b.dataset.y==='ikramiye')CORE.ikramiye();if(b.dataset.y.startsWith('ofis:'))CORE.ofisKur(b.dataset.y.slice(5));if(b.dataset.y.startsWith('ofisKapat:'))CORE.ofisKapat(b.dataset.y.slice(10));if(b.dataset.y==='depoBuyut')CORE.depoBuyut();if(b.dataset.y.startsWith('yk:'))CORE.yatKredi(b.dataset.y.slice(3));if(b.dataset.y.startsWith('tem:'))CORE.rakipTemsilci(b.dataset.y.slice(4));if(b.dataset.y==='bant')CORE.bantYukselt();if(b.dataset.y.startsWith('vard'))CORE.vardiyaAyar(+b.dataset.y.slice(4));if(b.dataset.y==='mesai')CORE.mesaiAyar(b.getAttribute('aria-pressed')!=='true');$('#scrB').innerHTML=SCR.yonetim[2]();return}
  if(b.dataset.d){const a=b.dataset.d.split(':');if(a[0]==='boz'){const E=(CORE.S().doviz||{}).eur||0;CORE.dovizBoz(a[1]==='half'?Math.floor(E/2):E)}else if(a[0]==='kir')CORE.cekKirdir(+a[1]);const B=$('#scrB'),y=B.scrollTop;B.innerHTML=SCR.banka[2]();B.scrollTop=y;return}
  if(b.dataset.b){const a=b.dataset.b.split(':');if(a[0]==='sec')CORE.bankaSec(a[1],a[2]);else if(a[0]==='kul'){const sec=[...$('#scrB').querySelectorAll('.seg button.on')].map(x=>x.dataset.b.split(':'));const t=sec.find(x=>x[1]==='t'),v=sec.find(x=>x[1]==='v');if(t&&v)CORE.krediKullan(+t[2],+v[2])}
   else if(a[0]==='kapat')CORE.krediKapat(+a[1]);else if(a[0]==='yat')CORE.mevduat(+a[1]);else if(a[0]==='cek')CORE.mevduat(a[1]==='all'?-1e12:-a[1]);$('#scrB').innerHTML=SCR.banka[2]();return}
