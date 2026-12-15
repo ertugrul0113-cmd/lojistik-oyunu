@@ -1078,7 +1078,7 @@ const SEKTOR_RENK={kereste:0xe3141b,sunta:0x2f9e5b,mobilya:0xc8874a,gida:0xf2b51
 function buyume(dt){if(!P)return;GROW.t+=dt;if(GROW.t>1.5){GROW.t=0;const S=P.S(),key=`${S.donem||0}|${S.suntaHat?1:0}|${S.mobHat?1:0}`;if(key!==GROW.key){GROW.key=key;buyumeKur(S)}}
  for(const w of GROW.yuru){const p=w.k.position;p.z+=w.v*dt;if(p.z>w.z1||p.z<w.z0){w.v=-w.v;p.z=Math.max(w.z0,Math.min(w.z1,p.z))}w.k.rotation.y=w.v>0?0:Math.PI;w.k.children[0].scale.y=.84*(1+Math.sin(T*8+p.z)*.04)}}
 function frame(){const dt=Math.min(clock.getDelta(),.05);if(P&&!gorunur()){requestAnimationFrame(frame);return}T+=dt;
- sim(dt);yukleyici();buyume(dt);uiT+=dt;if(uiT>.25){uiT=0;ui()}
+ {const k=P?Math.max(1,Math.min(30,Math.round(P.carpan||1))):1;for(let i=0;i<k;i++)sim(dt);yukleyici();buyume(dt*k)}uiT+=dt;if(uiT>.25){uiT=0;ui()}
  gmin+=dt/2.5;const hh=Math.floor(gmin/60)%24,mm=Math.floor(gmin%60);
  if(P)MZ.l=P.S().tankL||0;else{const r=atNow();MZ.l=Math.max(0,MZ.l-r.gen*.27*dt/2.5/60);if(hh===7&&MZ.h!==7)MZ.l-=210;MZ.h=hh;if(MZ.l<1500)MZ.l=10000}if(!P)$('#clock').textContent=`Gün 12 · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
  if(tw){tw.k=Math.min(1,tw.k+dt/tw.d);const e=ease(tw.k);camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1){tw=null;controls.enabled=true}camera.lookAt(controls.target)}

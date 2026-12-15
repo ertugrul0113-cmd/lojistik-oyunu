@@ -126,8 +126,8 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Zam %5/%10/%15 maaş (ayGiderleri 'maas') ×(1+zam), kalıcı. İkramiye kişi başı ₺5.000, moral +15, 30 günde bir. Eski kayıtta zamsız sayacı yüklendiği günden başlar.
 - İK kartında moral çubuğu, zam düğmeleri (data-y zam0-3), ikramiye düğmesi.
 
-### v2.7 Oyuncu notları (game_patch30, tesis_patch17; dalda: claude/bold-cannon-8zctkt, YAYINDA DEĞİL)
-Oyuncu "yayınlama, oynamaya devam edeceğim" dedi: main'e ve GitHub Pages'e gönderme, önce sor.
+### v2.7 Oyuncu notları (game_patch30, tesis_patch17; main'de, yayında 2026-12-15)
+Oyuncu oynayıp diğer seviyelerdeki hataları not edecek; bant 4 kat ve 24 tonluk tomruk tırı sonra dengelenecek.
 - Bant 1 dört kat: AYAR.bantSv 40/56/72 palet/vardiya (eski 10/14/18). Tomruk tırı 24 ton, tır yine ₺30.000 (tomrukTon 1250); ithal 48 ton $27,5; oto tedarik eşiği 48 ton. Oyuncu istedi, "sonra indiririz": oyunu belirgin kolaylaştırıyor, denge sonra.
 - Rampada dolma: gonder(k,n,km,donus,aid,hemen) depoda yük eksikse aracı S.seri'ye {bekle:1, sip:0 (pazar) ya da sipariş} koyar; seriIsle dolunca hemen=true ile gönderir. Bekleyen araç aracBos/aracDonus'a girmez (seride ikinci gönderme hatası buydu). Şehir kartı: "Rampada doldur, dolunca gönder", "Beklemeden gönder" (seriHemen), "Beklemeyi bırak". CORE.bekleyen(k), bosArac(), aracBilgi(id).
 - İtibar: o.alindi (gonder, firmaGonder, termGonder, rampada bekleme) yoksa süresi dolan sipariş itibar düşürmez.
@@ -135,7 +135,7 @@ Oyuncu "yayınlama, oynamaya devam edeceğim" dedi: main'e ve GitHub Pages'e gö
 - Hedefler ekranı: menüde Hedefler (SCR.hedef, CORE.hedeflerHTML), Dönem penceresinde "Bütün hedefler". Ana ekran uygulamasında Tam ekran düğmesi gizli.
 - Harita: siparişsiz şehir etiketi "sipariş yok · pazar ₺X" (eskiden haftalık talep "130 palet istiyor" sipariş sanılıyordu); pazar tablosu "Pazar bilgisi (sipariş değil)". Sefer önizlemesi dolu yükle gelir ve tomruk dahil kâr; firma teklifinde zarar kırmızı.
 - Navlun: yük Süleymanpaşa'dan alınır, rampa ve depo kullanılmaz (y.navlun, t0=T(), dur + AYAR.navlun.alim 40 dk); kartta "Navlun nedir?" açıklaması.
-- Tesis: uzaklaştıkça camera.near büyür (gece zeminde çizgi bozulması), ışık havuzlarına polygonOffset; sağ panelde dışarıda sadece "Fabrikaya gir", Görüş saate göre (GOR='oto'); bandın başındaki tomruklar (LRL) besleme alanına bağlı; hammadde kartında Otomatik tedarik; Araçlarım'da araca dokununca kart (ne taşıyor, nereye, taşıyabildiği mallar, Haritada izle). Üst kutular telefonda 40 px. Test hızı 10× yanında 20× ve 30× (#hiz20, #hiz30, kaydedilmez; açık olana yeniden dokununca normal hız).
+- Tesis: uzaklaştıkça camera.near büyür (gece zeminde çizgi bozulması), ışık havuzlarına polygonOffset; sağ panelde dışarıda sadece "Fabrikaya gir", Görüş saate göre (GOR='oto'); bandın başındaki tomruklar (LRL) besleme alanına bağlı; hammadde kartında Otomatik tedarik; Araçlarım'da araca dokununca kart (ne taşıyor, nereye, taşıyabildiği mallar, Haritada izle). Üst kutular telefonda 40 px. Test hızı 10× yanında 20× ve 30× (#hiz20, #hiz30, kaydedilmez; açık olana yeniden dokununca normal hız). Tesiste sim() hız kadar ara adımla çalışır, araçlar ve bant da hızlanır.
 
 ## Sıradaki işler
 Son oturum (2026-12-15): v2.1–v2.6 main'de ve GitHub Pages'te yayında. Oyuncu oynayıp kaydı, kapalıyken nakliyeyi ve kampüs yollarını deneyecek; yeni sohbet o notlarla başlar.

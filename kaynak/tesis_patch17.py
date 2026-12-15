@@ -53,3 +53,10 @@ R("</style></head><body>", """@media (max-height:430px){#top{top:max(10px,env(sa
 </style></head><body>""")
 open(d+'oyun/tesis.html','w',encoding='utf-8').write(s)
 print('tesis_patch17 tamam')
+
+# 7) test hızı (10×/20×/30×) tesisteki hareketleri de hızlandırır: sim ara adımlarla k kez çalışır (büyük adımda forkliftler hedefi kaçırmasın)
+s=open(d+'oyun/tesis.html',encoding='utf-8').read()
+R(" sim(dt);yukleyici();buyume(dt);uiT+=dt;",
+  " {const k=P?Math.max(1,Math.min(30,Math.round(P.carpan||1))):1;for(let i=0;i<k;i++)sim(dt);yukleyici();buyume(dt*k)}uiT+=dt;")
+open(d+'oyun/tesis.html','w',encoding='utf-8').write(s)
+print('tesis hız tamam')
