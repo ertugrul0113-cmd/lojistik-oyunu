@@ -1766,7 +1766,11 @@ CITIES.forEach(c=>{const n=[0,14,26,46][c.sz],R=[0,1,1.45,2.1][c.sz];const g=new
 function truck(cab,trailer,band){const g=new THREE.Group();const s=.36;
  bx(.32*s*2.2,.3*s*2.2,.26*s*2.2,cab,0,.2,.38,g);bx(.3*s*2.2,.12*s*2.2,.02,GLASS,0,.27,.52,g);
  bx(.34*s*2.2,.34*s*2.2,.8*s*2.2,trailer,0,.24,-.22,g);if(band)bx(.345*s*2.2,.06,.8*s*2.2,band,0,.17,-.22,g);
- bx(.3*s*2.2,.06,1.1*s*2.2,DARK,0,.04,-.05,g);g.traverse(o=>{if(o.isMesh)o.castShadow=true});SC.add(g);return g}
+ bx(.3*s*2.2,.06,1.1*s*2.2,DARK,0,.04,-.05,g);
+ for(const z of[.38,-.12,-.36])for(const x of[-.12,.12]){const w=new THREE.Mesh(TEKER,TEKM);w.position.set(x,.065,z);g.add(w)}
+ bx(.07,.04,.01,TSTOP,-.09,.13,-.5,g);bx(.07,.04,.01,TSTOP,.09,.13,-.5,g);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});SC.add(g);return g}
+const TEKER=(()=>{const w=new THREE.CylinderGeometry(.065,.065,.05,12);w.rotateZ(Math.PI/2);return w})(),TEKM=M(0x23282e,{roughness:.7}),TSTOP=new THREE.MeshBasicMaterial({color:0xd8262c});
 const FIRcab=M(0xf28a17,{roughness:.55}),OURcab=REDM,OURtr=M(0xef2a30,{roughness:.55}),RAcab=M(0x8f979e),RAtr=M(0xe8eaec),RBcab=M(0x274472),RBtr=M(0xe8eaec);
 
 /* ---------- HQ (Tekirdağ) ---------- */
