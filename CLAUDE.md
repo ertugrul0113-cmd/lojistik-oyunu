@@ -95,24 +95,24 @@ v0.7–v1.2 main'de ve GitHub Pages'te yayında (2026-12-14; v1.2: boş dönen a
 - Yatırım kredisi (AYAR.yatKredi, YATIRIM, yatKredi/yatButon): sunta, mobilya, bant seviyesi kartlarında "Krediyle kur": %30 peşin, %70 kredi 36 ay, faiz politika+not farkı−2. Limit son 30 gün satış ×1,2 × not çarpanı. Banka kredi listesine k.yat ile girer. Kasa 10 gün üst üste eksi → muaccel, kredi notu −20.
 - Rakipler kartı yeniden yazıldı (rakipHTML), eski teklif listesi "Rakip teklifleri" (rakipHTML0).
 
-### v2.1 Denge, rakip özeti, bütün ürünlerin ihracatı (game_patch24, tesis_patch14; dalda: claude/v2-1-denge-ihracat)
+### v2.1 Denge, rakip özeti, bütün ürünlerin ihracatı (game_patch24, tesis_patch14; main'de, yayında)
 - Denge: rakibin kendi şehri (AYAR.rakipBuyu.ev) şube bonusunu ancak rakip Bölge firması olunca verir (subeEtkin). Bursa'da erken rakip teklifi ~%45 → ~%32. Gar palet-km .75 → .9.
 - Rakip özeti: üst çubukta "Rakipler" (#rakipBtn, CORE.rakipKisa/rakipPop), tesiste üst satırda #rkC kutusu ve #rkP kartı; kartta dönem, büyüme, şubeler, açılacak şube, fiyat savaşı, siparişlerimize teklifler (sefere başlama süresi). "Yönetim'de aç" tesisten oyunEkran('yonetim') ile gider.
 - Liman ürün seçer: AYAR.terminal.liman.urun {kereste 20, sunta 20 ×0,8, mobilya 12 ×2,6} ve talep[ülke][ürün] çarpanı. termGonder('liman',ülke,ürün), S.limanUrun seçimi, S.term kaydında urun. Yeni ürün (gıda, tekstil...) eklenince urun ve talep listesine satır eklemek yeter; stok(o)/stokDus o ürünü tanımalı. Kota ülke başına, ürünler paylaşır.
 
-### v2.2 Kapalıyken nakliye, kapasiteler, kampüs renkleri (game_patch25, tesis_patch15; aynı dalda)
+### v2.2 Kapalıyken nakliye, kapasiteler, kampüs renkleri (game_patch25, tesis_patch15; main'de, yayında)
 - Kapalıyken (6. parça kararı): takvim, üretim, maaş, sipariş süreleri durur; sadece yola çıkmış araçlar (S.yolda t>=t0), tomruk tırları ve kalkmış tren/uçak/gemi (S.term t>=kalk) gerçek süre kadar ilerler (kapaliYakala: zaman alanları −dk kaydırılır; HIZ ile 1 sa = 1 gün, en çok 60 gün). S.kapanis kaydet'te (sayfa görünürken) ve visibilitychange'de yazılır; yüklemede KAPALI0, ilk tick'te uygulanır. Arka plandan dönüşte de çalışır (iPhone ana ekran uygulaması).
 - Tren: vagon 40, trende en çok 3 vagon (AYAR.terminal.gar.vagonMax); ücret vagon başına (vagonUcret: en az 20 palet + aktarma her vagonda). Dolu tren/uçuşta yük sonraki kalkışa yazılır (termYer).
 - Uçak: uçuş başına 12 palet (A321 kargoda kiralanan alan), palet ₺9.000 + ₺15.000.
 - Gemi: sefer başına 5 konteyner yeri (gemiKont, gemiBos); aynı ülkeye haftada gönderilen her konteyner fiyatı %8 kırar (doyma, en çok %40); kotalar IT 3, DE 3, GB 2, RU 4, AE 2, US 2.
 - Bütün sektörler Tekirdağ kampüsünde kurulacak (oyuncu kararı); her üretim binası kendi renginde: SEKTOR_RENK (tesis): kereste kırmızı (ana bina), sunta yeşil, mobilya kahverengi, gıda sarı, tekstil mor, kimya mavi, yapı turuncu, metal koyu gri.
 
-### v2.3 Konteyner ölçüleri ve kampüs yolları (game_patch26, tesis_patch16; aynı dalda)
+### v2.3 Konteyner ölçüleri ve kampüs yolları (game_patch26, tesis_patch16; main'de, yayında)
 - 40'lık konteyner: kereste 24 palet (hacim), sunta 20 (ağırlık, ~26 t), mobilya 12 (hacimli); gemide 5 konteyner = 120 / 100 / 60 palet. Navlunlar 40'lık fiyatlara çekildi: IT $1.200, DE $1.800, GB $2.000, RU $1.400, AE $1.600, US $3.400.
 - Kampüs yolları: iç halkanın kuzey yolu (z=-26,5) çit geçitlerinden doğuda sunta salonuna, batıda satış ofisine; batı kolu (x=-46,5) kuzey geçitten mobilya binasına; çevre yolu x=±74 ve z=-50, güneyde ana yola (z=48) bağlanır; lojistik deposu ve genel merkeze kısa bağlantılar. Ağaçlar bu yollara konmaz. Yeni üretim binaları bu yolların yanına kurulmalı.
 
 ## Sıradaki işler
-Son oturum (2026-12-14): v1.8, v1.9 ve v2.0 main'de ve yayında. Oyuncu v2.0'ı oynayıp not getirecek; yeni sohbet o notlarla başlar.
+Son oturum (2026-12-15): v2.1, v2.2 ve v2.3 main'de ve GitHub Pages'te yayında. Oyuncu oynayıp kaydı, kapalıyken nakliyeyi ve kampüs yollarını deneyecek; yeni sohbet o notlarla başlar.
 Oyuncuya sorulan, notlarda beklenen denge konuları:
 - Bursa'da rakip teklifi baştan ~%50-60 (Akın Bursa'yı şube sayıyor, AYAR.rakipBuyu.sube .15). Erken oyun fazla zorsa sube bonusu yalnız sonradan açılan şubelere verilebilir.
 - Rakip büyüme hızı (gunluk .012, kapti .08), fiyat savaşı sıklığı (sans .005) ve etkisi, temsilci ₺45k/ay değer mi.
