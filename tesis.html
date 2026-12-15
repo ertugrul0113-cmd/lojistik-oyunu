@@ -109,6 +109,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--a);outline-offset:2
 @media (max-width:640px) and (orientation:portrait){#yan{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:34%}#yan #bar{grid-template-columns:repeat(4,1fr)}#card{right:10px!important;bottom:calc(34% + 20px)!important;max-height:32%!important}}
 body.oyun #flow{display:none!important}
 #yan #bar button{color:#16191d!important;background:#eceef1!important}#yan #bar button.main{color:#fff!important;background:#e3141b!important}
+@media (max-height:430px){#top{top:max(10px,env(safe-area-inset-top))!important;gap:5px!important}#top>div,#top>button{min-height:40px;padding:5px 10px!important;border-radius:9px}#top span{font-size:9px}#top b{font-size:12px!important}#card,#flow{top:58px!important;max-height:calc(100% - 58px - 44px)!important}}
 </style></head><body>
 <div id="stage"></div>
 <div id="labels"></div>
@@ -132,13 +133,13 @@ body.oyun #flow{display:none!important}
  <p id="note">Deneme sahnesi · isimler ve sayılar örnektir</p>
 </nav>
 <aside id="card" class="pn" hidden></aside>
-<aside id="yan" class="pn"><h2>Görünüm</h2><nav id="bar"></nav><div id="arK" hidden><h2>Araçlarım</h2><div id="arL"></div></div></aside>
+<aside id="yan" class="pn"><nav id="bar"></nav><div id="arK" hidden><h2>Araçlarım</h2><div id="arL"></div></div></aside>
 <div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const P=(()=>{try{return parent!==window&&parent.CORE&&parent.CORE.hazir?parent.CORE:null}catch(e){return null}})();
-let logQ=0,LOADERG=null,LAMPS=[],GOR=(()=>{try{return localStorage.getItem('tesis_gorus')||'oto'}catch(e){return'oto'}})();const GORAD={oto:'Görüş: saate göre',gunduz:'Görüş: gündüz',gece:'Görüş: gece'};
+let logQ=0,LOADERG=null,LAMPS=[],GOR='oto';const GORAD={oto:'Görüş: saate göre',gunduz:'Görüş: gündüz',gece:'Görüş: gece'};
 {
 const $=s=>document.querySelector(s);
 if(!window.THREE||!THREE.OrbitControls){$('#load').textContent='3D kütüphanesi yüklenemedi. Sayfayı yenileyin.';throw new Error('three')}
@@ -558,7 +559,7 @@ bx(.25,.35,2.9,std({color:0x3a4a66}),-8,3.2,-1.5,wW);
 const lr=new THREE.Group();lr.position.set(-10.2,0,-1.5);INS.add(lr);bx(2,.25,2.5,std({color:0x3b4658}),0,.9,0,lr);
 const lgI=new THREE.CylinderGeometry(.27,.27,2.4,12);lgI.rotateZ(Math.PI/2);const barkM=std({map:barkT,roughness:.9}),endM=std({map:endT,roughness:.8});
 const logMats=[barkM,endM,endM];
-[[-.55,1.3],[0,1.3],[.55,1.3],[-.28,1.75],[.28,1.75]].forEach(([z,y])=>mesh(lgI,logMats,0,y,z,lr));
+const LRL=[];[[-.55,1.3],[0,1.3],[.55,1.3],[-.28,1.75],[.28,1.75]].forEach(([z,y])=>LRL.push(mesh(lgI,logMats,0,y,z,lr)));
 // rampa yellow edge
 bx(.3,.06,2.9,std({map:hatch}),-7.7,.03,-1.5);
 // hammadde alanı (log pile) north-west
@@ -808,8 +809,8 @@ function coldCard(){cardK='';card.classList.remove('wide');sel=-1;markFlow(4);
  card.innerHTML=`<div class="hd"><div><small>Boş alan · depo</small><b>Soğuk oda</b></div><button class="x" aria-label="Kapat">×</button></div><dl><dt>Açılır</dt><dd>Gıda sektörüyle</dd><dt>Kapasite</dt><dd>20 palet · 40 ve 80'e büyür</dd><dt>Sıcaklık</dt><dd>+2 / +6°C</dd><dt>Elektrik</dt><dd>Normal rafın yaklaşık 3 katı</dd></dl><p>Peynir, yoğurt ve aşı sadece burada durur ve sadece frigorifik tırla taşınır.</p><button class="go" id="coldPv">${coldG.visible?'Önizlemeyi kapat':'Kurulmuş halini göster (önizleme)'}</button>`;
  card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1);markFlow(-1)};$('#coldPv').onclick=()=>{setCold(!coldG.visible);coldCard()}}
 const CARDS=[
- ()=>['Mal girişi','Kabul rampası',`<dt>Durum</dt><dd>${st.logState}</dd><dt>Gelen</dt><dd>Tomruk · 12 ton / tır</dd><dt>Rampa</dt><dd>1 açık · gri kapı boş yer</dd><dt>Bugün</dt><dd>${st.inDay} tır</dd>`,P?'Tomruk tırı yükünü hammadde sahasına boşaltır. Sarı yükleyici tomruğu sahadan bu kapıdan içerideki besleme alanına taşır.':'Hammadde tırı binanın bu ucundan girer.'],
- ()=>['Hammadde','Dış saha + iç besleme alanı',`<dt>Stok</dt><dd>${Math.round(st.logs)} / ${Math.round(YCAP)} ton tomruk</dd><dt>Gelen</dt><dd>12 ton / tır</dd><dt>Bant çeker</dt><dd>0,7 ton / kütük</dd>`,'Tomruk tırı kantardan sonra yükünü buraya boşaltır. Bant içerideki besleme alanından çeker; oraya sarı yükleyici taşır. Yığınlar stok kadar büyür ya da küçülür.'],
+ ()=>['Mal girişi','Kabul rampası',`<dt>Durum</dt><dd>${st.logState}</dd><dt>Gelen</dt><dd>Tomruk · ${P?P.AYAR.tomrukTir:12} ton / tır</dd><dt>Rampa</dt><dd>1 açık · gri kapı boş yer</dd><dt>Bugün</dt><dd>${st.inDay} tır</dd>`,P?'Tomruk tırı yükünü hammadde sahasına boşaltır. Sarı yükleyici tomruğu sahadan bu kapıdan içerideki besleme alanına taşır.':'Hammadde tırı binanın bu ucundan girer.'],
+ ()=>['Hammadde','Dış saha + iç besleme alanı',`<dt>Stok</dt><dd>${Math.round(st.logs)} / ${Math.round(YCAP)} ton tomruk</dd><dt>Gelen</dt><dd>${P?P.AYAR.tomrukTir:12} ton / tır</dd><dt>Bant çeker</dt><dd>0,7 ton / kütük</dd>`,'Tomruk tırı kantardan sonra yükünü buraya boşaltır. Bant içerideki besleme alanından çeker; oraya sarı yükleyici taşır. Yığınlar stok kadar büyür ya da küçülür.'],
  ()=>P?bantKart():['Üretim bandı','Bant 1',`<dt>Ürün</dt><dd>Kereste</dd><dt>Hız</dt><dd>20 adet / saat</dd><dt>İşçi</dt><dd>3 · moral %81</dd><dt>Bant 2-3</dt><dd>Yer ayrılmış</dd>`,'Dışarıdan çatı açılınca da, içeriden de görünür.'],
  ()=>['Paletleme','Bant sonu',`<dt>Palet</dt><dd>${layers}/5 kat</dd><dt>Dolunca</dt><dd>Forklift depoya taşır</dd>`,''],
  ()=>P?depoKart():['Depo','Aynı çatı altında',`<dt>Doluluk</dt><dd>${st.depot}/${DCAP} palet</dd><dt>Koridor</dt><dd>5 · A–E</dd><dt>Raf</dt><dd>5 kat</dd><dt>Bulunan</dt><dd>D-02-03</dd><dt>Forklift</dt><dd>${flState}</dd>`,'Koridor harfi, bölme ve kat numarasıyla her palet yerini bulur. Aranan ürün parlayan çerçeveyle gösterilir, forklift yolu ışıklı çizilir.'],
@@ -818,8 +819,8 @@ function bantKart(){const A=P.AYAR,sv=P.bantSeviye(),V=P.vardiyaBilgi();
  return['Üretim bandı',`Bant 1 · seviye ${sv}`,`<dt>Durum</dt><dd>${P.durum().bant}</dd><dt>Seviye</dt><dd>${sv} / ${A.bantSv.length}</dd><dt>Vardiyada</dt><dd>${A.bantPaletVardiya} palet</dd><dt>Çalışma</dt><dd>${V.ad} · ${V.saat}</dd><dt>Günde</dt><dd>~${V.gunluk} palet</dd>`,P.bantSonraki()]}
 let sel=-1;
 function besHTML(){if(!P)return'';const S=P.S(),D=P.durum();return`<dl><dt>Besleme alanı</dt><dd>${(Math.floor(S.besleme*10)/10).toLocaleString('tr-TR')} / ${P.AYAR.beslemeKap} ton</dd><dt>Yükleyici</dt><dd>${D.aktarim!==null?'Taşıyor · '+P.sure(D.aktarim):S.otoBesle?'Otomatik · yer açılınca taşır':'Sahada bekliyor'}</dd><dt>Üretim bandı</dt><dd>seviye ${P.bantSeviye()} · vardiyada ${P.AYAR.bantPaletVardiya} palet</dd></dl>${S.otoBesle?'':'<button class="go" id="tAkt">Banda tomruk aktar</button>'}<button class="go sec" id="tOto">Otomatik besleme: ${S.otoBesle?'açık':'kapalı'}</button>`}
-function tomrukBtn(){return P?`<button class="go" id="tSip">Tomruk sipariş et · ${P.AYAR.tomrukTir} ton · ₺${(P.AYAR.tomrukTir*P.AYAR.tomrukTon).toLocaleString('tr-TR')}</button>`:''}
-function showCard(i){cardK='';card.classList.remove('wide');sel=i;if(i<0){card.hidden=true;return}const[t,s,dl,p,a]=CARDS[i]();const ug=P&&P.urunSvg?P.urunSvg(i<=1?'tomruk':'kereste',38):'';card.innerHTML=`<div class="hd">${ug?`<span class="ug">${ug}</span>`:''}<div style="flex:1;min-width:0"><small>${s}</small><b>${t}</b></div><button class="x" aria-label="Kapat">×</button></div><dl>${dl}</dl>${p?`<p>${p}</p>`:''}${a&&!P?`<a href="${a}" target="_blank" rel="noopener">Depo içi deneme sahnesini aç</a>`:''}${i<=1?besHTML()+tomrukBtn():''}${i===2&&P?P.bantDugme():''}`;const ta=card.querySelector('#tAkt');if(ta)ta.onclick=()=>{P.aktar();showCard(i)};const to=card.querySelector('#tOto');if(to)to.onclick=()=>{P.otoBesle(!P.S().otoBesle);showCard(i)};const tb=card.querySelector('#tSip');if(tb)tb.onclick=()=>{if(P.tomrukSiparis())showCard(i)};const bu=card.querySelector('#tBant');if(bu)bu.onclick=()=>{if(P.bantYukselt())showCard(i)};card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1);markFlow(-1)}}
+function tomrukBtn(){return P?`<button class="go" id="tSip">Tomruk sipariş et · ${P.AYAR.tomrukTir} ton · ₺${(P.AYAR.tomrukTir*P.AYAR.tomrukTon).toLocaleString('tr-TR')}</button><button class="go sec" id="tOtoT">Otomatik tedarik: ${P.S().otoTomruk?'açık':'kapalı'}</button>`:''}
+function showCard(i){cardK='';card.classList.remove('wide');sel=i;if(i<0){card.hidden=true;return}const[t,s,dl,p,a]=CARDS[i]();const ug=P&&P.urunSvg?P.urunSvg(i<=1?'tomruk':'kereste',38):'';card.innerHTML=`<div class="hd">${ug?`<span class="ug">${ug}</span>`:''}<div style="flex:1;min-width:0"><small>${s}</small><b>${t}</b></div><button class="x" aria-label="Kapat">×</button></div><dl>${dl}</dl>${p?`<p>${p}</p>`:''}${a&&!P?`<a href="${a}" target="_blank" rel="noopener">Depo içi deneme sahnesini aç</a>`:''}${i<=1?besHTML()+tomrukBtn():''}${i===2&&P?P.bantDugme():''}`;const ta=card.querySelector('#tAkt');if(ta)ta.onclick=()=>{P.aktar();showCard(i)};const to=card.querySelector('#tOto');if(to)to.onclick=()=>{P.otoBesle(!P.S().otoBesle);showCard(i)};const tb=card.querySelector('#tSip');if(tb)tb.onclick=()=>{if(P.tomrukSiparis())showCard(i)};const tt=card.querySelector('#tOtoT');if(tt)tt.onclick=()=>{P.otoTomrukAyar(!P.S().otoTomruk);showCard(i)};const bu=card.querySelector('#tBant');if(bu)bu.onclick=()=>{if(P.bantYukselt())showCard(i)};card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1);markFlow(-1)}}
 function markFlow(i){document.querySelectorAll('#flow button').forEach(b=>b.classList.toggle('on',+b.dataset.s===i))}
 function goStep(i){if(P&&i===4&&mode==='ins')depoBakis();markFlow(i);showCard(i);
  if(mode==='out'){const v=VIEWS.out.steps[i];if(v[2]&&!roofOpen)setRoof(true);fly(v[0],v[1],1.4)}
@@ -838,7 +839,7 @@ function makineyeGit(){iceGir(()=>{const p=saw.getWorldPosition(new THREE.Vector
 // depo içinde arka duvardaki yükleme rampaları
 function rampaBak(){depoBak=false;buildBar();markFlow(6);showCard(-1);fly([DX1-9.5,3,-.9],[DX1,2.6,-.9],1.4)}
 function buildBar(){const bar=$('#bar');
- const btns=mode==='out'?[['Genel',()=>{markFlow(-1);showCard(-1);if(roofOpen)setRoof(false);fly(...VIEWS.out.genel,1.4)}],...(P?[['Hammadde',()=>goStep(1)],['Mal çıkışı',()=>goStep(5)],['Kontrol paneli',()=>parent.panelAc&&parent.panelAc('akis')]]:[['Enerji',()=>goRes('en')],['Su',()=>goRes('su')],['Şarj',goSJ]]),['Üretim makinesi',makineyeGit],['Depo içine gir',()=>iceGir(()=>{depoBak=true;goStep(4);buildBar()})],[GORAD[GOR],gorDegis],['Fabrikaya gir',()=>iceGir(),'main']]
+ const btns=mode==='out'&&P?[['Fabrikaya gir',()=>iceGir(),'main']]:mode==='out'?[['Genel',()=>{markFlow(-1);showCard(-1);if(roofOpen)setRoof(false);fly(...VIEWS.out.genel,1.4)}],...(P?[['Hammadde',()=>goStep(1)],['Mal çıkışı',()=>goStep(5)],['Kontrol paneli',()=>parent.panelAc&&parent.panelAc('akis')]]:[['Enerji',()=>goRes('en')],['Su',()=>goRes('su')],['Şarj',goSJ]]),['Üretim makinesi',makineyeGit],['Depo içine gir',()=>iceGir(()=>{depoBak=true;goStep(4);buildBar()})],[GORAD[GOR],gorDegis],['Fabrikaya gir',()=>iceGir(),'main']]
  :[depoBak?['Yükleme rampaları',rampaBak]:['Depo içine gir',()=>{depoBak=true;goStep(4);buildBar()}],['Dışarı çık',()=>{showCard(-1);markFlow(-1);switchTo('out')},'main']];
  bar.innerHTML='';btns.forEach(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;bar.appendChild(b)})}
 // tap to select
@@ -958,7 +959,7 @@ function goRes(k){if(mode!=='out'){switchTo('out',()=>goRes(k));return}if(k==="e
 
 /* ---------- görsel güncellemeler ---------- */
 function stockVis(){const f=Math.max(0,Math.min(1,st.logs/YCAP));yardM.count=Math.round(f*yardL.length);
- const n1=Math.round(f*toyLogs.length);toyLogs.forEach((m,i)=>m.visible=i<n1);const n2=Math.round((P?Math.min(1,P.S().besleme/P.AYAR.beslemeKap):Math.min(1,f*1.6))*insLogs.length);insLogs.forEach((m,i)=>m.visible=i<n2);
+ const n1=Math.round(f*toyLogs.length);toyLogs.forEach((m,i)=>m.visible=i<n1);const n2=Math.round((P?Math.min(1,P.S().besleme/P.AYAR.beslemeKap):Math.min(1,f*1.6))*insLogs.length);insLogs.forEach((m,i)=>m.visible=i<n2);if(P){const bs=P.S().besleme,k=bs<P.AYAR.tomrukPalet?0:Math.max(1,Math.ceil(Math.min(1,bs/P.AYAR.beslemeKap)*LRL.length));LRL.forEach((m,i)=>m.visible=i<k)}
  toyPal.count=Math.round(pal.length*Math.min(1,st.depot/DCAP*1.15));
  const g=x=>document.getElementById(x);const r=atNow();
  const a=g('lhy');if(a)a.textContent=`${Math.round(st.logs)} / ${Math.round(YCAP)} ton tomruk`;const a2=g('ghy');if(a2)a2.style.width=f*100+'%';
@@ -1083,7 +1084,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);if(P&&!gorunur()){reque
  if(tw){tw.k=Math.min(1,tw.k+dt/tw.d);const e=ease(tw.k);camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1){tw=null;controls.enabled=true}camera.lookAt(controls.target)}
  else if(follow){const s=Math.sin(FL.h),c=Math.cos(FL.h);fp.set(FL.x-s*4+2.5,4.2,FL.z-c*4+3.5);ft.set(FL.x+s*1.5,.8,FL.z+c*1.5);const k=1-Math.exp(-dt*2.5);camera.position.lerp(fp,k);controls.target.lerp(ft,k);camera.lookAt(controls.target)}
  else{controls.update();clampT()}
- updWalls(dt);const S=mode==='out'?OUT:INS;renderer.render(S,camera);
+ updWalls(dt);{const nn=mode==='out'?Math.max(.3,Math.min(14,camera.position.distanceTo(controls.target)*.08)):.3;if(Math.abs(camera.near-nn)>.02){camera.near=nn;camera.updateProjectionMatrix()}}const S=mode==='out'?OUT:INS;renderer.render(S,camera);
  {const vis=[];for(const L of labels){if(L.sc!==S||L.hide){L.el.style.display='none';continue}L.pos(v3);v3.project(camera);const ok=v3.z>-1&&v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;if(!ok){L.el.style.display='none';continue}L.sx=(v3.x+1)/2*W();L.sy=(1-v3.y)/2*H();vis.push(L)}window.__dclList=vis;declutter(vis,performance.now())}
  requestAnimationFrame(frame)}
 const SKUYRUK=[];
@@ -1097,18 +1098,23 @@ function kuyrukBekliyor(){const S=P.S();return SKUYRUK.some(id=>{const y=S.yolda
 function seferHazir(S){const y=tripOf(S);return !!y&&P.T()>=y.t0}
 let arH='';
 function aracListe(){if(!P)return;const k=$('#arK');k.hidden=mode!=='out';if(k.hidden)return;const S=P.S(),t=P.T();let h='';
- for(const a of S.araclar){const d=P.aracDurum(a),y=S.yolda.find(x=>x.arac===a.id);h+=`<button class="ar" data-y="${y?y.id:''}"><b><i class="${d.c||'r'}"></i>${a.ad}${a.kiralik?' · kiralık':''}</b><span>${d.t.replace(/^\d\/3 /,'')}</span></button>`}
+ for(const a of S.araclar){const d=P.aracDurum(a),y=S.yolda.find(x=>x.arac===a.id);h+=`<button class="ar" data-a="${a.id}" data-y="${y?y.id:''}"><b><i class="${d.c||'r'}"></i>${a.ad}${a.kiralik?' · kiralık':''}</b><span>${d.t.replace(/^\d\/3 /,'')}</span></button>`}
  for(const y of S.yolda.filter(x=>x.firma)){const as=P.asama(y);h+=`<button class="ar" data-y="${y.id}"><b><i class="y"></i>${P.firma(y.firma).ad} · ${y.n}</b><span>${as.a==='sira'?'Rampa sırasında · '+P.sure(as.bekle):as.a==='yukleme'?'Rampada yükleniyor':as.a==='gidis'?'Yolda · varış '+P.sure(as.kalan):'Teslim etti, dönüyor'}</span></button>`}
  for(const o of S.tomrukYolda)h+=`<button class="ar" data-t="1"><b><i class="y"></i>Tomruk tırı · ${o.ton} ton</b><span>${o.geldi?'Tesiste · sahaya boşaltılıyor':'Yolda · varış '+P.sure(Math.max(0,o.t0+o.dur-t))}</span></button>`;
  if(h!==arH){arH=h;$('#arL').innerHTML=h}}
-$('#arL').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b)return;if(b.dataset.t){goStep(1);return}const id=b.dataset.y;if(!id){goStep(5);return}const y=P.S().yolda.find(x=>String(x.id)===id);if(y&&P.T()<y.t0){goStep(5);return}parent.oyunEkran('kamyon:'+id)});
+function aracKart(id){const A=P.aracBilgi(id);if(!A)return;cardK='';sel=-1;markFlow(-1);card.classList.remove('wide');const u=P.urunSvg||(()=>''),cip=L=>L.map(m=>`<span style="display:inline-flex;align-items:center;gap:3px;margin:0 8px 4px 0;font-size:12px">${u(m,20)}${m}</span>`).join('');const y=A.yuk,b=A.bekle;
+ card.innerHTML=`<div class="hd">${y||b?`<span class="ug">${u(y?y.urun:b.urun,38)}</span>`:''}<div style="flex:1;min-width:0"><small>${A.tanim}${A.a.kiralik?' · kiralık':''}</small><b>${A.a.ad}</b></div><button class="x" aria-label="Kapat">×</button></div>
+ <dl><dt>Şu an taşıdığı</dt><dd>${y?`${y.adet} palet ${y.urun} → ${y.n}${y.navlun?' (navlun)':''}`:b?`rampada: ${Math.min(b.stok,b.ih)}/${b.ih} palet ${b.urun} → ${b.n}`:'boş, tesiste'}</dd>${y&&y.donus?`<dt>Dönüşte</dt><dd>${y.donus.adet} palet · ${y.donus.fab}</dd>`:''}<dt>Durum</dt><dd>${A.durum.t.replace(/^\d\/3 /,'')}</dd><dt>Kapasite</dt><dd>${A.a.kap} palet</dd></dl>
+ <p style="margin:8px 0 4px;font-weight:600">Taşıyabildiği mallar</p><div>${cip(A.mal)}</div>${y?'<button class="go" id="aTak">Haritada izle</button>':''}`;
+ card.hidden=false;card.querySelector('.x').onclick=()=>showCard(-1);const tk=card.querySelector('#aTak');if(tk)tk.onclick=()=>parent.oyunEkran('kamyon:'+y.yid)}
+$('#arL').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b)return;if(b.dataset.t){goStep(1);return}if(b.dataset.a&&P.aracBilgi){aracKart(+b.dataset.a);return}const id=b.dataset.y;if(!id){goStep(5);return}const y=P.S().yolda.find(x=>String(x.id)===id);if(y&&P.T()<y.t0){goStep(5);return}parent.oyunEkran('kamyon:'+id)});
 const GDAY=new THREE.Color(0xb9e0f7),GNGT=new THREE.Color(0x0b1830),GDUSK=new THREE.Color(0xffad6a),GWH=new THREE.Color(0xffffff);
 function gunIsik(h){return h<5.5||h>=20.5?0:h<7.5?(h-5.5)/2:h<18.5?1:(20.5-h)/2}
 let HAVUZ=null;
 function gorDegis(){GOR=GOR==='oto'?'gunduz':GOR==='gunduz'?'gece':'oto';try{localStorage.setItem('tesis_gorus',GOR)}catch(e){}gunGece();buildBar()}
 function gunGece(){const h=P?((P.T()%1440)+1440)%1440/60:12,f=GOR==='gunduz'?1:GOR==='gece'?0:P?gunIsik(h):1,n=1-f;OUT.background.lerpColors(GNGT,GDAY,f);OUT.fog.color.copy(OUT.background);
  WIN.color.lerpColors(WIN_D,WIN_N,Math.min(1,n*1.4));LEDM.color.lerpColors(LED_D,LED_N,n);LHEAD.color.lerpColors(LH_D,LH_N,n);
- if(!HAVUZ&&LAMPS.length){HAVUZ=new THREE.InstancedMesh(new THREE.CircleGeometry(5,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),LAMPS.length);const o=new THREE.Object3D();LAMPS.forEach(([x,z],i)=>{o.position.set(x,.06,z);o.updateMatrix();HAVUZ.setMatrixAt(i,o.matrix)});HAVUZ.renderOrder=2;OUT.add(HAVUZ)}
+ if(!HAVUZ&&LAMPS.length){HAVUZ=new THREE.InstancedMesh(new THREE.CircleGeometry(5,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),LAMPS.length);const o=new THREE.Object3D();LAMPS.forEach(([x,z],i)=>{o.position.set(x,.06,z);o.updateMatrix();HAVUZ.setMatrixAt(i,o.matrix)});HAVUZ.renderOrder=2;OUT.add(HAVUZ)}
  if(HAVUZ){HAVUZ.material.opacity=n*.42;HAVUZ.visible=n>.05}
  HEMO.intensity=.16+.7*f;sun.intensity=.1+.82*f;sun.color.lerpColors(GDUSK,GWH,f<1&&f>0?f*f:1)}
 function donusHazir(S){const y=S.donus&&P.S().yolda.find(x=>x.id===S.donus);if(!y||kuyrukBekliyor())return true;const as=P.asama(y);return as.a==='donus'&&as.kalan<=4}
