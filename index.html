@@ -465,6 +465,10 @@ const CORE=(()=>{
    talep:{IT:{mobilya:.85,sunta:.95},DE:{mobilya:1.1,sunta:1.05},GB:{mobilya:1.1},RU:{kereste:.85,sunta:1.1,mobilya:1.05},AE:{kereste:1.1,mobilya:1.2},US:{sunta:.95,mobilya:1.15}}}},
   navlun:{hedef:{teslim:10},aralik:2,sans:.6,carpan:2.1,Lkm:.28,adetler:[8,10,12,16,20],turler:['ambalaj','kâğıt','tekstil','gıda','seramik'],
    fab:{ambalaj:'Ergene Ambalaj',kâğıt:'Trakya Kâğıt',tekstil:'Çorlu Tekstil',gıda:'Marmara Gıda',seramik:'Kumbağ Seramik'}},
+  depoSv:[{ad:'Kiralık küçük depo',kap:60,raf:{kap:30,fiyat:60000,aylik:6000}},
+   {ad:'Orta depo',kap:400,fiyat:1800000,aylik:45000,hedef:{donem:1,ciro:6000000}},
+   {ad:'Büyük depo',kap:1000,fiyat:4500000,aylik:110000,hedef:{donem:2,ciro:20000000}},
+   {ad:'Dağıtım merkezi',kap:2000,fiyat:9000000,aylik:220000,hedef:{donem:3,ciro:50000000}}],
   mobilya:{fiyat:6000000,maas:160000,kw:30,palet:6,suntaPalet:2,aksesuar:2500,oran:.25,fiyatOran:2.6,adetler:[4,5,6,6,8],hedef:{donem:2,ciro:15000000}},
   sunta:{fiyat:3500000,maas:85000,kw:45,palet:8,talasPalet:1.2,tutkal:900,talasUret:.6,silo:60,talasAl:{ton:20,fiyat:30000},oran:.35,fiyatOran:.8,hedef:{donem:1,ciro:6000000}},
   vardiyaDuzen:[{ad:'1 vardiya',bas:8,bit:16,maas:0},{ad:'2 vardiya',bas:8,bit:24,maas:150000},{ad:'3 vardiya (7/24)',bas:0,bit:24,maas:340000}],
@@ -552,6 +556,8 @@ const CORE=(()=>{
  function gunesKW(h,m){const Y=AYAR.yatirim.gunes;return h>6&&h<20?Y.kw*.85*mevsim(m||takvimAy())*Math.sin(Math.PI*(h-6)/14):0}
  // yatırımın açılma hedefi: [{ad,v,hedef}] ve hepsi tamam mı
  function hedefDurum(k){const H=AYAR.yatirim[k].hedef||{};const d=hedefListe(H);return{r:d.r,tamam:!!(S.acilan||{})[k]||d.tamam}}
+ const DSV=()=>AYAR.depoSv,depoTaban=()=>{const sv=S&&S.depoSv||0;return DSV()[sv].kap+(sv===0&&S&&S.depoRaf?DSV()[0].raf.kap:0)};
+ const depoAylik=()=>{const sv=S.depoSv||0;return(sv?DSV()[sv].aylik:0)+(S.depoRaf?DSV()[0].raf.aylik:0)};
  function hedefListe(H){H=H||{};const r=[],ayBitti=Math.floor((ZG().d-1)/AYAR.ayGun);
   if(H.tir)r.push({ad:`${H.tir} mazotlu tır satın al`,v:S.alinan||0,h:H.tir});
   if(H.yat)r.push({ad:`${AYAR.yatirim[H.yat].ad} kur`,v:S.yat[H.yat]?1:0,h:1});
@@ -705,7 +711,7 @@ const CORE=(()=>{
   AYAR.tomrukTon=Math.round(OB.tomruk*(aktif('orman')?1.2:1)*(S.tomrukC||1));
   {let y=OB.yukleme;if(aktif('sayim'))y*=2;if(S.forkliftBit>t)y*=.7;AYAR.yuklemePalet=y}
   AYAR.siparisAralik=Math.round(OB.aralik*(aktif('konut')?.75:1));
-  AYAR.depoKap=OB.depo+(S.komsuBit>t?40:0);
+  AYAR.depoKap=depoTaban()+(S.komsuBit>t?40:0);
   AYAR.rakipOlasilik=OB.rakip*(aktif('rakipZor')?.5:1)}
  // olay tanımları: ad, tür, açıklama; seçenekli olanlarda secenek ve sec()
  const OLAYLAR={
@@ -828,7 +834,7 @@ const CORE=(()=>{
   const kal=[...(S.sozlesme||[]).filter(z=>z.bit>t).map(z=>`<div class="olK"><b>Sözleşme · ${sN(z.k)}<i>${gunYaz(z.bit-t)} kaldı</i></b><p>Her 10 günde 10 palet, %8 indirimli.</p></div>`),
    ...(S.bantBonus>1?[`<div class="olK"><b>Usta ayarı<i>kalıcı</i></b><p>Bant %${Math.round((S.bantBonus-1)*100)} hızlı.</p></div>`]:[]),
    ...(S.forkliftBit>t?[`<div class="olK"><b>Ek forklift<i>${gunYaz(S.forkliftBit-t)} kaldı</i></b><p>Tıra yükleme %30 hızlı.</p></div>`]:[]),
-   ...(S.komsuBit>t?[`<div class="olK"><b>Komşu depo<i>${gunYaz(S.komsuBit-t)} kaldı</i></b><p>Depo ${AYAR.depoKap} palet. Bitince 60'a iner, fazlası bandı durdurur.</p></div>`]:[]),
+   ...(S.komsuBit>t?[`<div class="olK"><b>Komşu depo<i>${gunYaz(S.komsuBit-t)} kaldı</i></b><p>Depo ${AYAR.depoKap} palet. Bitince ${depoTaban()}'a iner, fazlası bandı durdurur.</p></div>`]:[]),
    ...(S.sigortaEk?[`<div class="olK"><b>Yangın sigortası ek primi<i>ayda ₺${f(S.sigortaEk)}</i></b><p>Söndürme sistemi kurulursa kalkar.</p><div class="olB"><button class="btn" data-y="olayAl:yangin">Sistemi kur · ₺85.000</button></div></div>`]:[])];
   return`<div class="tile" style="grid-column:1/-1"><h3>Olaylar ve duyurular</h3>${L.length||kal.length?`<div class="olG">${L.map(kart).join('')}${kal.join('')}</div>`:'<p>Şu an duyurulmuş olay yok. Olaylar önceden haber bandında ve burada duyurulur.</p>'}
    <p class="olN">Mazot ${S.mazotC>1?`+%${Math.round((S.mazotC-1)*100)}`:'zamsız'} · maaşlar ${S.maasC>1?`+%${Math.round((S.maasC-1)*100)}`:'zamsız'} · kereste fiyatları ${S.fiyatC>1?`+%${Math.round((S.fiyatC-1)*100)}`:'başlangıçta'}</p></div>`}
@@ -936,7 +942,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
    ${vIdx()>1?'<p>Birden çok vardiyada fazla mesai yok.</p>':`<div class="sw">Her gün fazla mesai<button data-y="mesai" aria-pressed="${!!S.mesai}" aria-label="Fazla mesai"></button></div>`}
    ${vIdx()>1?'':`<p>Vardiya ${M.saat} saat uzar, bant tomruk ve depo yeri varsa ~${ek.toFixed(1).replace('.',',')} palet fazla üretir. Günlük −₺${f(M.gunluk)} vardiya başında ödenir, elektrik ayrıca. Yasal sınır ayda ${M.ayLimit} gün${kal<=0?' (doldu)':''}. Satamayacağın palet için mesai zarar.</p>`}</div>`;
   const sat=`<div class="tile"><h3>Satış ve pazarlama</h3>${S.siparisler.length?`<dl>${S.siparisler.map(o=>{const y=S.yolda.some(x=>x.sip===o.id);return`<dt><span class="urunC">${urunSvg(o.urun||'kereste',18)}${o.navlun?'Navlun · ':''}${o.n}${o.buyuk?' · büyük':''}</span></dt><dd>${o.teslim?o.teslim+'/'+(o.teslim+o.adet):o.adet} palet · toplam ₺${f((o.adet+(o.teslim||0))*o.fiyat)} · ${y?'<span class="up">yolda</span>':`<span class="${o.son-T()<360?'dn':''}">${sure(o.son-T())}</span>`}</dd>`}).join('')}</dl>`:'<p>Açık sipariş yok.</p>'}<p>Siparişler haritada şehir kartından gönderilir. Son tarihi geçen sipariş iptal olur.</p>${(S.donusIlan||[]).filter(x=>x.son>T()).length?`<h3 style="margin-top:10px">Dönüş yükü ilanları</h3><dl>${S.donusIlan.filter(x=>x.son>T()).map(o=>`<dt><span class="urunC">${urunSvg(o.tur,18)}${o.fab}</span></dt><dd>${o.adet} palet · ${sure(o.son-T())}</dd>`).join('')}</dl><p>O şehre giden aracın dönüşte bu yükü getirebilir.</p>`:''}</div>`;
-  return olayHTML()+gm+mu+ik+sat+api.suntaHTML()+api.mobilyaHTML()}
+  return olayHTML()+gm+mu+ik+sat+api.depoHTML()+api.suntaHTML()+api.mobilyaHTML()}
  // --- Banka (v0.7) ---
  const BN=()=>S.banka,BSEC={t:0,v:6};
  const notHarf=n=>n>=80?'A':n>=60?'B':n>=40?'C':'D';
@@ -974,7 +980,8 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
  function yatLimit(){const B=AYAR.banka,Y=AYAR.yatKredi,h=notHarf(BN().not);if(h==='D'||ZG().d<=AYAR.ayGun)return 0;return Math.max(0,Math.floor(son30Satis()*Y.limitOran*B.carpan[h]/10000)*10000-acikYat())}
  const YATIRIM={sunta:{ad:'Sunta hattı (Bant 2)',fiyat:()=>AYAR.sunta.fiyat,kur:()=>api.suntaKur(),acik:()=>!S.suntaHat},
   mobilya:{ad:'Mobilya hattı (Bant 3)',fiyat:()=>AYAR.mobilya.fiyat,kur:()=>api.mobilyaKur(),acik:()=>!S.mobHat&&!!S.suntaHat},
-  bant:{ad:'Üretim bandı seviyesi',fiyat:()=>(AYAR.bantSv[S.bantSv||1]||{}).fiyat||0,kur:()=>api.bantYukselt(),acik:()=>!!AYAR.bantSv[S.bantSv||1]}};
+  bant:{ad:'Üretim bandı seviyesi',fiyat:()=>(AYAR.bantSv[S.bantSv||1]||{}).fiyat||0,kur:()=>api.bantYukselt(),acik:()=>!!AYAR.bantSv[S.bantSv||1]},
+  depo:{ad:'Depo büyütme',fiyat:()=>(DSV()[(S.depoSv||0)+1]||{}).fiyat||0,kur:()=>api.depoBuyut(),acik:()=>!!DSV()[(S.depoSv||0)+1]&&hedefListe(DSV()[(S.depoSv||0)+1].hedef).tamam}};
  function yatTeklif(k){const Y=AYAR.yatKredi,X=YATIRIM[k],F=X.fiyat(),P=Math.round(F*(1-Y.pesin)/10000)*10000,fz=yatFaiz(),lim=yatLimit();
   return{ad:X.ad,F,P,pesin:F-P,fz,lim,vade:Y.vade,taksit:fz===null?0:taksitHesap(P,fz,Y.vade),ok:fz!==null&&P<=lim&&ZG().d>AYAR.ayGun}}
  function yatKredi(k){const X=YATIRIM[k];if(!X||!X.acik())return false;const t=yatTeklif(k),B=AYAR.banka;
@@ -1129,6 +1136,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
     for(const x of AYAR.ayGiderleri)pl(x[2],-x[1]*dm/(AYAR.ayGun*1440));{const n=S.araclar.filter(a=>!a.kiralik).length*AYAR.soforMaas+((S.rampa||1)>=2?AYAR.rampaMaas:0);if(n)pl('maas',-n*dm/(AYAR.ayGun*1440));{const dg=donemGider().reduce((a,x)=>a+x[1],0);if(dg)pl('ofis',-dg*dm/(AYAR.ayGun*1440))}{const bm=bantMaas()+vardMaas();if(bm)pl('maas',-bm*dm/(AYAR.ayGun*1440))}const bk=S.araclar.filter(a=>!a.kiralik).reduce((s_,a)=>s_+aracBakim(a),0);if(bk)pl('bakim',-bk*dm/(AYAR.ayGun*1440))}
     if(vard)g.vardDk+=dm;if(b==='calisiyor'){g.bantDk+=dm;e.bant+=dm}}
    if(b==='calisiyor'){S.prog+=dm*AYAR.bantPaletVardiya/(8*60)*uretimC(h,t);while(S.prog>=1&&S.besleme>=AYAR.tomrukPalet&&depoTop()<AYAR.depoKap){S.prog-=1;S.depo++;S.talas=Math.min(AYAR.sunta.silo,+((S.talas||0)+AYAR.sunta.talasUret).toFixed(2));S.besleme=+(S.besleme-AYAR.tomrukPalet).toFixed(2);S.bugun.uretilen++;{const g=gs(),E=AYAR.enerji;g.ur++;g.tKul+=AYAR.tomrukPalet;sh().ur++;suKullan(E.suPalet)}emit('palet')}}
+   {const a=depoAylik();if(a)pl('kira',-a*dm/(AYAR.ayGun*1440))}
    {const n=Object.keys(S.temsilci||{}).length;if(n)pl('ofis',-n*AYAR.rakipBuyu.temsilci.aylik*dm/(AYAR.ayGun*1440))}
    // mobilya bandı (Bant 3): suntadan, kalifiye ekiple
    if(S.mobHat){const U=AYAR.mobilya;let mb=!vard?'vardiya':(S.sunta||0)<U.suntaPalet?'sunta':'calisiyor';
@@ -1170,7 +1178,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
    if(dayN%AYAR.ayGun===1&&dayN>1){let top=0;for(const[n,m,kat,k,an]of api.ayKalemler(dayN-AYAR.ayGun)){hareket('Ay sonu: '+n,-m,kat||'odeme');top+=m;if(k){k.kalan-=an;k.kalanAy--}}S.fatura={kwh:0,su:0,sat:0,tas:{}};bankaAySonu();S.mesaiAy=0;msg(`Ay sonu ödemesi: −₺${f(top)}`)}
    {const k=AYAR.ayGun-((S.gun-1)%AYAR.ayGun),top=api.ayToplam();if(k===3)msg(S.kasa<top?`Dikkat: 3 gün sonra ₺${f(top)} ödeme var, kasa yetmiyor!`:`3 gün sonra ay sonu ödemesi: ₺${f(top)}`)}
    olayGun(dayN);navlunGun();rakipGun();yatKrediGun();mesaiBaslat();kaydet();ciz()},
-  ayKalemler(ab){const E=AYAR.enerji,ns=S.araclar.filter(a=>!a.kiralik).length,bk=S.araclar.filter(a=>!a.kiralik).reduce((s_,a)=>s_+aracBakim(a),0);return[...AYAR.ayGiderleri.map(x=>[x[0],x[1]]),...(ns?[[`Şoför maaşı ve SGK (${ns} kişi)`,ns*AYAR.soforMaas]]:[]),...(bk?[[`Araç bakım, sigorta, muayene (${ns} araç)`,bk]]:[]),...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),...(bantMaas()?[[`Bant ekibi ek maaş (seviye ${S.bantSv})`,bantMaas()]]:[]),...(Object.keys(S.temsilci||{}).length?[[`Satış temsilcileri (${Object.keys(S.temsilci).map(k=>(SEHIR.find(c=>c.k===k)||{n:k}).n).join(', ')})`,Object.keys(S.temsilci).length*AYAR.rakipBuyu.temsilci.aylik]]:[]),...(S.mobHat?[['Mobilya ekibi (Bant 3, kalifiye)',Math.round(AYAR.mobilya.maas*(S.maasC||1))]]:[]),...(S.suntaHat?[['Sunta hattı ekibi (Bant 2)',Math.round(AYAR.sunta.maas*(S.maasC||1))]]:[]),...(vardMaas()?[[`Ek vardiya ekipleri (${AYAR.vardiyaDuzen[vIdx()-1].ad})`,vardMaas()]]:[]),...donemGider().map(x=>[x[0],x[1]]),[`Elektrik faturası (${f(S.fatura.kwh)} kWh)`,Math.round(S.fatura.kwh*E.kwhFiyat)],[`Su faturası (${f(S.fatura.su)} m³)`,Math.round(S.fatura.su*E.suFiyat)],...(S.fatura.sat>=1?[[`Şebekeye satılan elektrik (${f(S.fatura.sat)} kWh)`,-Math.round(S.fatura.sat*AYAR.yatirim.gunes.satis)]]:[]),...bankaKalem(ab||ayBasi(ZG().d))]},
+  ayKalemler(ab){const E=AYAR.enerji,ns=S.araclar.filter(a=>!a.kiralik).length,bk=S.araclar.filter(a=>!a.kiralik).reduce((s_,a)=>s_+aracBakim(a),0);return[...AYAR.ayGiderleri.map(x=>[x[0],x[1]]),...(ns?[[`Şoför maaşı ve SGK (${ns} kişi)`,ns*AYAR.soforMaas]]:[]),...(bk?[[`Araç bakım, sigorta, muayene (${ns} araç)`,bk]]:[]),...((S.rampa||1)>=2?[['Rampa 2 forklift operatörü',AYAR.rampaMaas]]:[]),...(bantMaas()?[[`Bant ekibi ek maaş (seviye ${S.bantSv})`,bantMaas()]]:[]),...(depoAylik()?[[`Depo (${DSV()[S.depoSv||0].ad}${S.depoRaf?' + ek raf':''}): kira, operatör, elektrik`,depoAylik()]]:[]),...(Object.keys(S.temsilci||{}).length?[[`Satış temsilcileri (${Object.keys(S.temsilci).map(k=>(SEHIR.find(c=>c.k===k)||{n:k}).n).join(', ')})`,Object.keys(S.temsilci).length*AYAR.rakipBuyu.temsilci.aylik]]:[]),...(S.mobHat?[['Mobilya ekibi (Bant 3, kalifiye)',Math.round(AYAR.mobilya.maas*(S.maasC||1))]]:[]),...(S.suntaHat?[['Sunta hattı ekibi (Bant 2)',Math.round(AYAR.sunta.maas*(S.maasC||1))]]:[]),...(vardMaas()?[[`Ek vardiya ekipleri (${AYAR.vardiyaDuzen[vIdx()-1].ad})`,vardMaas()]]:[]),...donemGider().map(x=>[x[0],x[1]]),[`Elektrik faturası (${f(S.fatura.kwh)} kWh)`,Math.round(S.fatura.kwh*E.kwhFiyat)],[`Su faturası (${f(S.fatura.su)} m³)`,Math.round(S.fatura.su*E.suFiyat)],...(S.fatura.sat>=1?[[`Şebekeye satılan elektrik (${f(S.fatura.sat)} kWh)`,-Math.round(S.fatura.sat*AYAR.yatirim.gunes.satis)]]:[]),...bankaKalem(ab||ayBasi(ZG().d))]},
   ayToplam:()=>api.ayKalemler().reduce((a,x)=>a+x[1],0),
   // kontrol paneli verisi
   KAT:{satis:'Kereste ve sunta satışı',navlun:'Navlun (taşıma işi)',tutkal:'Sunta: talaş ve tutkal',mobilya:'Mobilya: aksesuar ve boya',ofis:'Satış ofisi ve ekipler',cek:'Çek tahsilatı',doviz:'Döviz bozdurma (ihracat)',nakliye:'Nakliye firması',enerji:'Elektrik satışı (güneş)',tomruk:'Tomruk (hammadde)',mazot:'Mazot',maas:'Maaş ve SGK',kira:'Tesis kirası',elektrik:'Elektrik',su:'Su',arac:'Araç kirası',bakim:'Araç bakım ve sigorta',donus:'Dönüş yükü',sarj:'Yolda şarj (elektrikli tır)',faiz:'Faiz',diger:'Diğer'},
@@ -1271,6 +1279,17 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   stokFor:k=>S?stok(api.siparis(k)):0,
   siparisUret:()=>yeniSiparis(),termHTML,termGonder,termAcik,kapaliYakala:()=>{KAPALI0=S.kapanis||0;return kapaliYakala()},termYer,gemiBos,limanTeklif:(k,ur)=>limanTeklif(TA().liman.ulke.find(x=>x.k===k),ur),limanUrunler,limanUrunSec(k){S.limanUrun=k},termTeklif:(m,id)=>termTeklif(m,S.siparisler.find(o=>o.id===id)),navlunUret:()=>{S.navlunGun=-99;const x=AYAR.navlun.sans;AYAR.navlun.sans=1;navlunGun();AYAR.navlun.sans=x;return S.siparisler.find(o=>o.navlun)},
   suntaKur(){const U=AYAR.sunta;if(S.suntaHat)return false;if(!hedefListe(U.hedef).tamam){msg('Sunta hattı kilitli: önce hedefi tamamla');return false}if(!api.harca(U.fiyat,'Sunta hattı (Bant 2) kurulumu'))return false;S.suntaHat=1;S.sunta=S.sunta||0;S.talas=S.talas||0;msg(`Sunta hattı kuruldu: vardiyada ${U.palet} palet, palet başına ${String(U.talasPalet).replace('.',',')} ton talaş ve ₺${f(U.tutkal)} tutkal. Ekip ayda ₺${f(U.maas)}.`);kaydet();emit('bant',S.bant);return true},
+  depoRafKur(){const F=DSV()[0].raf;if(S.depoSv||S.depoRaf)return false;if(!api.harca(F.fiyat,'Depo: ek raf sırası (C)','yatirim'))return false;S.depoRaf=1;olayUygula();msg(`Ek raf sırası kuruldu: depo ${depoTaban()} palet. Ayda ₺${f(F.aylik)} elektrik ve bakım.`);kaydet();emit('bant',S.bant);return true},
+  depoBuyut(){const n=(S.depoSv||0)+1,D=DSV()[n];if(!D)return false;if(!hedefListe(D.hedef).tamam){msg(`${D.ad} kilitli: önce hedefi tamamla`);return false}
+   if(!api.harca(D.fiyat,`${D.ad} genişletmesi`,'yatirim'))return false;S.depoSv=n;S.depoRaf=0;olayUygula();msg(`${D.ad} hazır: ${D.kap} palet. Ayda ₺${f(D.aylik)} kira, forklift operatörleri ve elektrik.`);kaydet();emit('bant',S.bant);return true},
+  depoHTML(){const sv=S.depoSv||0,C=DSV()[sv],N=DSV()[sv+1],dol=depoTop(),yuz=Math.round(dol/AYAR.depoKap*100);
+   const ust=`<dl><dt>Şu an</dt><dd>${C.ad}</dd><dt>Doluluk</dt><dd class="${yuz>=90?'dn':''}">${dol} / ${AYAR.depoKap} palet · %${yuz}</dd>${depoAylik()?`<dt>Aylık gider</dt><dd>₺${f(depoAylik())}</dd>`:''}</dl>`;
+   const raf=sv===0&&!S.depoRaf?`<p>Kiralık binaya bir raf sırası daha sığar: +${C.raf.kap} palet, ₺${f(C.raf.fiyat)} kurulum, ayda ₺${f(C.raf.aylik)}.</p><button class="btn sec" data-y="depoRaf" ${S.kasa>=C.raf.fiyat?'':'disabled'}>Ek raf kur · ₺${f(C.raf.fiyat)}</button>`:'';
+   if(!N)return`<div class="tile"><h3>Depo</h3>${ust}<p>En büyük depo aşamasındasın.</p></div>`;
+   const h=hedefListe(N.hedef);
+   return`<div class="tile"><h3>Depo</h3>${ust}${raf}<p style="margin-top:10px"><b>Sonraki: ${N.ad}</b> · ${N.kap} palet. Kurulum ₺${f(N.fiyat)}, ayda ₺${f(N.aylik)} (kira, operatör, elektrik). Tren 120 palet, gemi 5 konteyner için büyük depo gerekir; boş depo da her ay para yakar.</p>
+    <ul class="goal">${h.r.map(x=>`<li class="${x.v>=x.h?'ok':''}">${x.ad}${x.h>=1e5?` (%${Math.floor(Math.min(1,x.v/x.h)*100)})`:` (${Math.min(x.v,x.h)}/${x.h})`}</li>`).join('')}</ul>
+    <button class="btn" data-y="depoBuyut" ${h.tamam&&S.kasa>=N.fiyat?'':'disabled'}>${h.tamam?`Büyüt · ₺${f(N.fiyat)}`:'Hedef tamamlanınca açılır'}</button>${h.tamam?yatButon('depo'):''}</div>`},
   mobilyaKur(){const U=AYAR.mobilya;if(S.mobHat)return false;if(!S.suntaHat){msg('Mobilya hattı için önce sunta hattı kurulmalı');return false}if(!hedefListe(U.hedef).tamam){msg('Mobilya hattı kilitli: önce hedefi tamamla');return false}if(!api.harca(U.fiyat,'Mobilya hattı (Bant 3) kurulumu'))return false;S.mobHat=1;S.mob=S.mob||0;msg(`Mobilya hattı kuruldu: vardiyada ${U.palet} palet, palet başına ${U.suntaPalet} palet sunta ve ₺${f(U.aksesuar)} aksesuar. Kalifiye ekip ayda ₺${f(U.maas)}.`);kaydet();emit('bant',S.bant);return true},
   mobilyaHTML(){const U=AYAR.mobilya,h=hedefListe(U.hedef);
    if(!S.mobHat)return`<div class="tile"><h3>Mobilya hattı (Bant 3)</h3><p>Suntadan dolap ve masa üretir. Vardiyada ${U.palet} palet; palet başına ${U.suntaPalet} palet sunta ve ₺${f(U.aksesuar)} aksesuar ve boya. Fiyatı keresteden ${String(U.fiyatOran).replace('.',',')} kat. Mobilya siparişleri ayrı gelir (4–8 palet), yalnız kapalı kasa dorse ya da kamyonla taşınır, pazara satılmaz.</p>
@@ -1979,7 +1998,7 @@ $('#back').addEventListener('click',()=>goScr('harita'));
 $('#scrB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.m){const p=b.dataset.m.split(':');if(p[0]==='c')MKS.ck=p[1];else if(p[0]==='d')MKS.dk=p[1];else if(p[0]==='al')CORE.aracAl(p[1],p[2]);mkCiz();return}
  if(b.dataset.go){goScr(b.dataset.go);return}
- if(b.dataset.y){if(b.dataset.y.startsWith('olay:')){const[,id,k]=b.dataset.y.split(':');CORE.olaySec(id,k)}if(b.dataset.y.startsWith('olayAl:'))CORE.olayAl(b.dataset.y.slice(7));if(b.dataset.y==='sunta')CORE.suntaKur();if(b.dataset.y==='talas')CORE.talasAl();if(b.dataset.y==='mobilya')CORE.mobilyaKur();if(b.dataset.y.startsWith('yk:'))CORE.yatKredi(b.dataset.y.slice(3));if(b.dataset.y.startsWith('tem:'))CORE.rakipTemsilci(b.dataset.y.slice(4));if(b.dataset.y==='bant')CORE.bantYukselt();if(b.dataset.y.startsWith('vard'))CORE.vardiyaAyar(+b.dataset.y.slice(4));if(b.dataset.y==='mesai')CORE.mesaiAyar(b.getAttribute('aria-pressed')!=='true');$('#scrB').innerHTML=SCR.yonetim[2]();return}
+ if(b.dataset.y){if(b.dataset.y.startsWith('olay:')){const[,id,k]=b.dataset.y.split(':');CORE.olaySec(id,k)}if(b.dataset.y.startsWith('olayAl:'))CORE.olayAl(b.dataset.y.slice(7));if(b.dataset.y==='sunta')CORE.suntaKur();if(b.dataset.y==='talas')CORE.talasAl();if(b.dataset.y==='mobilya')CORE.mobilyaKur();if(b.dataset.y==='depoRaf')CORE.depoRafKur();if(b.dataset.y==='depoBuyut')CORE.depoBuyut();if(b.dataset.y.startsWith('yk:'))CORE.yatKredi(b.dataset.y.slice(3));if(b.dataset.y.startsWith('tem:'))CORE.rakipTemsilci(b.dataset.y.slice(4));if(b.dataset.y==='bant')CORE.bantYukselt();if(b.dataset.y.startsWith('vard'))CORE.vardiyaAyar(+b.dataset.y.slice(4));if(b.dataset.y==='mesai')CORE.mesaiAyar(b.getAttribute('aria-pressed')!=='true');$('#scrB').innerHTML=SCR.yonetim[2]();return}
  if(b.dataset.d){const a=b.dataset.d.split(':');if(a[0]==='boz'){const E=(CORE.S().doviz||{}).eur||0;CORE.dovizBoz(a[1]==='half'?Math.floor(E/2):E)}else if(a[0]==='kir')CORE.cekKirdir(+a[1]);const B=$('#scrB'),y=B.scrollTop;B.innerHTML=SCR.banka[2]();B.scrollTop=y;return}
  if(b.dataset.b){const a=b.dataset.b.split(':');if(a[0]==='sec')CORE.bankaSec(a[1],a[2]);else if(a[0]==='kul'){const sec=[...$('#scrB').querySelectorAll('.seg button.on')].map(x=>x.dataset.b.split(':'));const t=sec.find(x=>x[1]==='t'),v=sec.find(x=>x[1]==='v');if(t&&v)CORE.krediKullan(+t[2],+v[2])}
   else if(a[0]==='kapat')CORE.krediKapat(+a[1]);else if(a[0]==='yat')CORE.mevduat(+a[1]);else if(a[0]==='cek')CORE.mevduat(a[1]==='all'?-1e12:-a[1]);$('#scrB').innerHTML=SCR.banka[2]();return}

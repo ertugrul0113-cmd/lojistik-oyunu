@@ -1,0 +1,21 @@
+// v2.4 depo büyütme
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});window.adv=dk=>{for(let i=0;i<dk;i+=10){Z.m+=10;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
+log('başta',await p.evaluate(()=>({kap:CORE.AYAR.depoKap,kilitli:CORE.depoBuyut()})));
+log('ek raf',await p.evaluate(()=>{const S=CORE.S(),k0=S.kasa;const ok=CORE.depoRafKur();return{ok,kap:CORE.AYAR.depoKap,odenen:k0-S.kasa}}));
+log('orta',await p.evaluate(()=>{const S=CORE.S();S.donem=1;S.ciro=7e6;S.kasa=3e6;const ok=CORE.depoBuyut();return{ok,kap:CORE.AYAR.depoKap,sv:S.depoSv}}));
+log('ay sonu kalemi',await p.evaluate(()=>{const h=document.createElement('div');h.innerHTML=CORE.kasaPop?CORE.kasaPop():'';return h.innerText.split('\n').filter(x=>/Depo/.test(x)).slice(0,2)}));
+log('bir gün gider',await p.evaluate(()=>{const S=CORE.S(),k0=S.kasa;adv(1440);return{kap:CORE.AYAR.depoKap}}));
+log('büyük kilitli',await p.evaluate(()=>CORE.depoBuyut()));
+await p.evaluate(()=>goScr('yonetim'));await p.waitForTimeout(800);
+log('kart',await p.evaluate(()=>{const t=[...document.querySelectorAll('#scrB .tile')].find(x=>x.querySelector('h3')&&x.querySelector('h3').textContent==='Depo');t&&t.scrollIntoView();return t?t.innerText.slice(0,300):null}));
+await p.waitForTimeout(300);await p.screenshot({path:'/tmp/claude-0/s/352157143435/scratchpad/depo.png'});
+log('kayıt',await p.evaluate(()=>{CORE.kaydet&&CORE.kaydet();const r=JSON.parse(localStorage.getItem('lojistik_kayit'));return{sv:r.depoSv}}));
+log('ERRS',errs);await b.close()})();
