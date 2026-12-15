@@ -189,7 +189,7 @@ const V=a=>new THREE.Vector3(...a);const V2=(x,z)=>new THREE.Vector3(x,0,z);
 
 /* ================= DIŞ (beyaz-mavi) ================= */
 const OUT=new THREE.Scene();SC=OUT;const BG=0xb9e0f7;OUT.background=new THREE.Color(BG);OUT.fog=new THREE.Fog(BG,240,620);
-const WHITE=M(0xf8f8f7),WALL=M(0xf1f1ef),BLUE=M(0xe3141b,{roughness:.5}),BLUE2=M(0xcfd3d7,{roughness:.7}),GLASS=M(0x2d343c,{roughness:.25,metalness:.2}),GREY=M(0xcfd3d6),DARK=M(0x2f343a),ROOF=M(0x6b737b,{roughness:.9}),ROAD=M(0xcdd1d5,{roughness:.9}),PAVE=M(0xe4e6e8,{roughness:.9}),WOOD=M(0xc49a6c),WOODE=M(0xe3c79f);
+const WHITE=M(0xf8f8f7),WALL=M(0xf1f1ef),BLUE=M(0xe3141b,{roughness:.5}),BLUE2=M(0xcfd3d7,{roughness:.7}),GLASS=M(0x2d343c,{roughness:.25,metalness:.2}),GREY=M(0xcfd3d6),DARK=M(0x2f343a),ROOF=M(0x6b737b,{roughness:.9}),ROAD=M(0x6c737b,{roughness:.95}),PAVE=M(0xe4e6e8,{roughness:.9}),WOOD=M(0xc49a6c),WOODE=M(0xe3c79f);
 // gece ışıkları: pencere, LED şerit ve direk ışığı malzemeleri (gece-gündüz geçişinde rengi değişir)
 const WIN=new THREE.MeshBasicMaterial({color:0x2d3a48}),LEDM=new THREE.MeshBasicMaterial({color:0x2a6fb8}),LHEAD=new THREE.MeshBasicMaterial({color:0xdfe3e6});
 const WIN_D=new THREE.Color(0x2d3a48),WIN_N=new THREE.Color(0xffd27a),LED_D=new THREE.Color(0x2a6fb8),LED_N=new THREE.Color(0x5fd0ff),LH_D=new THREE.Color(0xdfe3e6),LH_N=new THREE.Color(0xfff1c4);
@@ -229,6 +229,24 @@ flat(27.4,11,APR,-30.3,-1,.009);flat(36.4,11,APR,34.8,-1,.009);flat(36,18,APR,0,
 {const yl=new THREE.MeshBasicMaterial({color:0xe5b800});const L=[];for(const z of[-29,-24,17,22])for(let x=-44;x<53;x+=4)L.push([x+1,.013,z,2,1,.12]);for(const x of[-49,-44,53,58])for(let z=-24;z<17;z+=4)L.push([x,.013,z+1,.12,1,2]);inst(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff}),L)}
 const dashM=new THREE.MeshBasicMaterial({color:0xffffff});const dl=[];for(let x=-170;x<170;x+=3)dl.push([x,.016,48,1.4,1,.14]);inst(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),dashM,dl);
 const lineM=new THREE.MeshBasicMaterial({color:0xbfc4c9});
+// v3.8 yol çizgileri: kenar çizgileri, zebra, dur çizgisi, oklar
+{const W=new THREE.MeshBasicMaterial({color:0xf4f5f6}),PG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),L=[];
+ const kenar=(x0,x1,z,bosluk)=>{let a=x0;for(const[b0,b1]of(bosluk||[]).sort((p,q)=>p[0]-q[0])){if(b0>a)L.push([(a+b0)/2,.016,z,b0-a,1,.14]);a=Math.max(a,b1)}if(x1>a)L.push([(a+x1)/2,.016,z,x1-a,1,.14])};
+ const cik=[-100,-74,-46.5,55.5,74,100];const bos=cik.map(x=>[x-3.2,x+3.2]);
+ kenar(-170,170,50.25,bos);kenar(-170,170,45.75,[[-102.8,-97.2],[97.2,102.8]]);
+ for(const x of[-100,100]){for(const sx of[-2.75,2.75])L.push([x+sx,.016,-40,.14,1,176]);}
+ L.push([0,.016,-114.75,200,1,.14],[0,.016,-109.25,188,1,.14]);
+ // zebra: kampüs çıkışlarının önünde ana yolu kesen yaya geçidi
+ for(const x of[-46.5,55.5])for(let i=0;i<6;i++)L.push([x-2.6+i*1.04,.017,48,.55,1,4.2]);
+ // dur çizgisi: çıkış yolları ana yola girmeden önce
+ for(const x of[-74,74,-46.5,55.5])L.push([x,.017,44.9,4.6,1,.3]);
+ inst(PG,W,L,false);
+ // oklar: üçgen uçlu düz ok, zemine yatık
+ const okG=(()=>{const sh=new THREE.Shape();sh.moveTo(-.18,-1.1);sh.lineTo(.18,-1.1);sh.lineTo(.18,.2);sh.lineTo(.5,.2);sh.lineTo(0,1.1);sh.lineTo(-.5,.2);sh.lineTo(-.18,.2);sh.closePath();const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);return g})();
+ const ok=(x,z,yon)=>{const m=new THREE.Mesh(okG,W);m.position.set(x,.018,z);m.rotation.y=yon;m.renderOrder=1;OUT.add(m)};
+ ok(-47.6,40,Math.PI);ok(-45.4,40,0);ok(54.4,40,Math.PI);ok(56.6,40,0);
+ for(const x of[-30,0,30])ok(x,-27.6,Math.PI/2),ok(x,-25.4,-Math.PI/2),ok(x,18.4,Math.PI/2),ok(x,20.6,-Math.PI/2);
+ for(const z of[-12,6])ok(-47.6,z,Math.PI),ok(-45.4,z,0),ok(54.4,z,Math.PI),ok(56.6,z,0)}
 for(const s of[-1,1])for(const z of[-3.3,1.5])for(const dz of[-1.25,1.25])flat(7,.08,lineM,s*19.5,z+dz,.015);
 
 // building: one roof, x -16..16, z -7..7
