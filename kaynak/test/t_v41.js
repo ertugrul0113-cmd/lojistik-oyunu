@@ -9,7 +9,7 @@ const log=(k,v)=>console.log(k,JSON.stringify(v));
 await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(3000);
 await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});
  window.adv=dk=>{for(let i=0;i<dk;i+=5){Z.m+=5;if(Z.m>=1440){Z.m-=1440;Z.d++;CORE.yeniGun()}CORE.tick()}};CORE.tick()});
-log('kilitli (sunta yok)',await p.evaluate(()=>{const S=CORE.S();S.kasa=3e7;S.donem=2;S.ciro=21e6;return{r:CORE.kimyaKur(),h:!!S.kimHat}}));
+log('kilitli (sunta yok)',await p.evaluate(()=>{const S=CORE.S();S.kasa=3e7;S.donem=2;S.ciro=71e6;return{r:CORE.kimyaKur(),h:!!S.kimHat}}));
 log('kur',await p.evaluate(()=>{const S=CORE.S();S.suntaHat=1;const k0=S.kasa;const r=CORE.kimyaKur();return{r,harca:k0-S.kasa,maliyet:CORE.kimMaliyet(),usd:S.kur.usd}}));
 log('üretim ve maliyet',await p.evaluate(()=>{const S=CORE.S();S.depo=0;const k0=S.kasa;window.adv(24*60);return{kim:S.kimya,b:S.kimB}}));
 log('dolar +%20',await p.evaluate(()=>{const S=CORE.S();const m0=CORE.kimMaliyet();S.kur.usd=+(S.kur.usd*1.2).toFixed(2);return{once:m0,sonra:CORE.kimMaliyet()}}));
