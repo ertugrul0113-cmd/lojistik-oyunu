@@ -1,0 +1,23 @@
+// v3.5 depo dolma uyarısı: %80/%90/%100 eşikleri, yineleme, sıfırlama, depo kartı, sac uyarısı başlığı
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());await c.route('**/tesis.html',r=>r.fulfill({body:'<html></html>',contentType:'text/html'}));
+const log=(k,v)=>console.log(k,JSON.stringify(v));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2000);await p.tap('#yeni button');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});CORE.tick();window.UY=[];CORE.S().suntaHat=1;const k=CORE.on.kilit;CORE.on.kilit=m=>{UY.push(typeof m==='string'?m:m.t);k(m)}});
+const kap=await p.evaluate(()=>CORE.AYAR.depoKap);
+log('hat yokken uyarmaz',await p.evaluate(k=>{const S=CORE.S();S.suntaHat=0;S.depo=k;CORE.depoUyari(0);S.depo=0;S.suntaHat=1;return UY.slice()},kap));
+log('%70',await p.evaluate(k=>{const S=CORE.S();S.depo=Math.floor(k*.7);CORE.depoUyari(0);return UY.slice()},kap));
+log('%82 (yapı çok)',await p.evaluate(k=>{const S=CORE.S();S.depo=Math.floor(k*.3);S.yapi=Math.ceil(k*.52);CORE.depoUyari(0);CORE.depoUyari(0);return UY.slice()},kap));
+log('%92',await p.evaluate(k=>{const S=CORE.S();S.yapi=Math.ceil(k*.62);CORE.depoUyari(0);return UY.slice()},kap));
+log('dolu',await p.evaluate(k=>{const S=CORE.S();S.yapi=k-S.depo;CORE.depoUyari(0);return UY.slice()},kap));
+log('ertesi gün yinelemez, 3 gün sonra yineler',await p.evaluate(()=>{const n0=UY.length;Z.d+=1;CORE.depoUyari(1);const n1=UY.length;Z.d+=2;CORE.depoUyari(1);return[n1-n0,UY.length-n1]}));
+log('%70 sonra %85 yine uyarır',await p.evaluate(k=>{const S=CORE.S();S.yapi=0;S.depo=Math.floor(k*.7);CORE.depoUyari(0);const n=UY.length;S.depo=Math.ceil(k*.85);CORE.depoUyari(0);return UY.length-n},kap));
+log('bildirim metni',await p.evaluate(()=>[...document.querySelectorAll('.nt')].map(x=>x.innerText).slice(0,1)));
+await p.evaluate(()=>{CORE.S().yapi=20;goScr('yonetim')});await p.waitForTimeout(600);
+log('depo kartı',await p.evaluate(()=>{const t=[...document.querySelectorAll('.tile h3')].find(h=>h.textContent==='Depo');return t?t.parentElement.innerText.slice(0,160):'yok'}));
+log('sac uyarısı başlığı',await p.evaluate(()=>{const S=CORE.S();S.metHat=1;S.sac=0;S.sacYol=[];UY.length=0;Z.d++;CORE.yeniGun();return UY.filter(x=>/sac|Metal/.test(x))}));
+log('hatalar',errs);await b.close()})();
