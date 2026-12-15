@@ -193,6 +193,10 @@ Oyuncu oynayıp diğer seviyelerdeki hataları not edecek; bant 4 kat ve 24 tonl
 - on.kilit artık nesne de alır (string gelirse eski "tomruk parası yok" başlığı, Banka). Metal sac uyarısı kendi başlığıyla Yönetim'e gider.
 - Yönetim > Depo kartında "İçinde: kereste 51 · yapı 20" satırı. Oyunu kolaylaştırmaz, yalnız görünür yapar.
 
+### v3.6 Ürün görselleri (kaynak/gorsel_uret)
+- 12 ürün görseli Higgsfield yerine kodla üretildi: kaynak/gorsel_uret/urunler.js her ürünü euro paletin üstünde three.js ile kurar (izometrik, yumuşak ışık, saydam arka plan); `cd kaynak/gorsel_uret && node uret.js` → kaynak/oyun/gorsel/urun-*.webp (256×256, içeriğe kırpılmış, 5–15 KB) ve liste.json. Sonra gh_build.py. Ürün eklenince URUN'a bir işlev ve game_patch41 GORSEL_AD'a ad eklenir.
+- Görsel değişiklik, oyunu kolaylaştırmaz.
+
 ## Sıradaki işler
 Son oturum (2026-12-15): v2.8–v3.3 main'de ve GitHub Pages'te yayında. Oyuncu oynayıp kaydı, kapalıyken nakliyeyi ve kampüs yollarını deneyecek; yeni sohbet o notlarla başlar.
 Oyuncuya sorulan, notlarda beklenen denge konuları:

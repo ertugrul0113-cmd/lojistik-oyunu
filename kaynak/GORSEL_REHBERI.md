@@ -1,5 +1,7 @@
 # Oyun görselleri: Higgsfield ile resim üretme rehberi
 
+> v3.6: ürün görselleri şimdilik kodla üretiliyor (kaynak/gorsel_uret, `node uret.js`). Higgsfield resmi gelirse aynı dosya adıyla üzerine yazılır.
+
 ## Higgsfield işe yarar mı?
 Evet, ama her yerde değil.
 
