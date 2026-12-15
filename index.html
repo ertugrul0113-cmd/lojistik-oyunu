@@ -431,7 +431,7 @@ const CORE=(()=>{
   yuklemePalet:3, bosaltmaDk:15,           // tesiste palet başına yükleme ve tomruk tırı boşaltma (oyun dakikası)            // iç besleme alanı (ton) ve yükleyicinin bir taşıması (oyun dakikası)
   tomrukPalet:1.6,                          // 1 palet kereste için ton tomruk
   bantPaletVardiya:28, vardiya:[8,16],      // bant 1: 08:00-16:00 arası 28 palet (v2.9: v2.7'nin %30 altı)
-  tomrukTir:24, tomrukTon:1250, tomrukSure:240,   // v2.7: 24 ton, tır yine ₺30.000; ₺/ton, varış (oyun dakikası)
+  tomrukTir:24, tomrukTon:2000, tomrukSure:240,   // v2.7: 24 ton, tır yine ₺30.000; ₺/ton, varış (oyun dakikası)
   mazotLkm:0.22, mazotFiyat:45.7,           // kamyon L/km (gidiş + dönüş ödenir)
   dizelFiyat:120000, evFiyat:210000,
   siparisAralik:300, siparisEnFazla:4, siparisSure:1440, // sipariş son teslim: 1440 oyun dk = 1 gerçek saat
@@ -515,7 +515,7 @@ const CORE=(()=>{
    {ad:'Ulusal firma',hedef:{teslim:120,ciro:15000000,itibar:65,tir:3},fiyat:900000,gider:['Ulusal satış ve planlama ekibi',220000]},
    {ad:'İhracatçı',hedef:{teslim:250,ciro:40000000,itibar:75},fiyat:2000000,gider:['Dış ticaret ve gümrük ekibi',350000]}],
   // tomruk ithali (v1.6, Bölge firması döneminde): dolarla, gümrük sabit, 3 günde gelir; yerli tedarikçi aynı anda en fazla 2 tır
-  ithal:{ton:48,usdTon:27.5,gumruk:8000,sure:4320,donem:1,ulke:'Gürcistan'},yerliMax:2,
+  ithal:{ton:48,usdTon:46,gumruk:8000,sure:4320,donem:1,ulke:'Gürcistan'},yerliMax:2,
   // nakliye firmaları: şoförlü araç kiralama (en az minGun peşin) ve anahtar teslim taşıma (km başı ücret, güvenilirlik kadar zamanında)
   firmalar:[
    {id:'trakya',ad:'Trakya Nakliyat',sehir:'Tekirdağ',guven:.92,minGun:7,kmUcret:22,yukKap:10,arac:{tur:'kamyon',kap:10,gunluk:2000,adet:2},
