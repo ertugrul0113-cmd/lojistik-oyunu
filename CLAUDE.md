@@ -207,7 +207,7 @@ Oyuncu oynayıp diğer seviyelerdeki hataları not edecek; bant 4 kat ve 24 tonl
 ### v3.9 Bina detayları (tesis_patch25; main'de, yayında 2026-12-15)
 - buyumeKur içindeki bina() sonunda binaDetay(g,x,z,w,dd,h): koyu kaide, köşe pilastırları, ön/arka cephede saydam panel çizgileri, çatıda havalandırma kutusu ve fan (w/9 adet), cephede LHEAD duvar lambaları (gece yanar), dipte çiçeklik. Komşu binalara kaide ve panel çizgisi. Sonraki görsel aday: haritadaki şehir binaları.
 
-### v4.0 Sürükleyicilik (game_patch45 + kaynak/v40_surukle.js; dalda, main'e sorulacak)
+### v4.0 Sürükleyicilik (game_patch45 + kaynak/v40_surukle.js; main'de, yayında 2026-12-16)
 Oyuncu: "oyun güzel ama sürükleyici değil, tır gönderdikten sonra beklerken sıkılıyorum". Hepsi istendi.
 - Hız: sağ altta 1× / 3× / ⏩ Atla (#hizK). Atla 30× sarar; teslim, dönüş, yeni sipariş, tomruk, kilit, duyuru, rakip, yol kararı, yeni gün ya da 1 gün dolunca durur. Seçilen hız SET.hiz'de. 10×/20×/30× test düğmeleri gizli: Ayarlar > "Test hızı düğmeleri" (SET.test, body.testHiz).
 - Ses: WebAudio ile kodla (dosya yok): para, korna+motor (sefer), teslim, sipariş, fren (tomruk), uyarı, rakip, telsiz (yol kararı), kutlama, görev. Ayarlar > Ses efektleri (SET.ses). window.oyunSes(k).
@@ -218,12 +218,12 @@ Oyuncu: "oyun güzel ama sürükleyici değil, tır gönderdikten sonra beklerke
 - Rakip patronları: Kenan Akın (Akın Kereste) ve Selim Boğazlı (Boğaz) mesaj balonu (#rkM): sipariş kapınca, biz kapınca, şube, dönem atlayınca, ay sonu kasa ₺60k altındaysa tesisi satın alma teklifi. Aynı patron 90 oyun dk'da bir.
 - Miras borcu (yalnız yeni oyun, AYAR.miras {borc:480000, ay:12}): faizsiz banka kredisi k.miras, ilk ay ödeme yok, sonra ₺40k taksit (bankaKalem'de ayrı satır). Görev panelinde ilerleme çubuğu. Bot (150 gün): dikkatli oyuncuyu zorlamıyor (30. gün kasa ₺1,3M; Bölge 44., Ulusal 95.); insan oyuncuda ilk 2 ay baskı. Gerekirse borç büyütülür.
 
-### v4.1 Oyuncu notları (game_patch46; dalda)
+### v4.1 Oyuncu notları (game_patch46; main'de, yayında 2026-12-16)
 - Genel müdürün 10 adımlık tanıtımı kalktı (gmBasla → gmStart(GM.length)); görevlerdeki öğretici adımlar yerine geçti. Tek seferlik açıklamalar (ilk rakip teklifi, dönem ipucu) kalır. Ayarlar'daki "İpuçlarını baştan başlat" kalktı.
 - Çekler görünür: oyuncu "teslimattan sonra çek verildi mi belli olmuyor" dedi (teslim mesajı "ödendi" diyordu, kasa değişmiyordu). Artık teslim yazısı ve bildirimi "₺X çek alındı, N gün vadeli" der; kalıcı acil bildirim (Banka'ya gider, kırdırma tutarıyla), uçan "📄 ₺X çek"; vadede "Çek tahsil edildi", karşılıksızda acil bildirim. Çekirdek: duy('cek',c), duy('cekSon',{c,ok}), y.sipCek.
 - Vade: oyuncu "bozdurma süreleri çok uzun" dedi (30 gün = 1× hızda 30 gerçek saat). AYAR.cek vadeGun 30 → 10, prim 1,08 → 1,04; yapı cekVade 60 → 20, cekPrim 1,1 → 1,06. Para erken gelir (kolaylaştırır), çekli siparişin primi yarıya indi (dengeler). Kırdırma zaten anında.
 
-### v4.2 Terminal takibi (game_patch47 + kaynak/v42_terminal.js; dalda)
+### v4.2 Terminal takibi (game_patch47 + kaynak/v42_terminal.js; main'de, yayında 2026-12-16)
 Oyuncu: "tren, uçak, gemi teslimatı belli değil, sadece bir tuş ve süre çıkıyor; daha ayrıntılı, güzel, sıkıcı olmayan".
 - Kalkış panosu (.tkPano, Terminal ekranının başında): sıradaki 2 tren, 2 uçuş, 1 gemi; saat (+1g), doluluk çubuğu, kalan, durum (ZAMANINDA / YÜKLENİYOR <2 sa / KAPI KAPANIYOR <30 dk / DOLU). 500 ms'de yenilenir.
 - Gönderirken sevkiyat planı (#plK): document'ta capture ile [data-t] tıklaması yakalanır; rota durakları, kalkış/varış, sipariş süresi ve "Yetişir / Geç kalır −%X", ücret dökümü, gelir, kâr, gecikme riski, tırla karşılaştırma; liman için navlun, THC+beyan, € gelir ve kâr, kota, doyma, vergi. "Gönder" CORE.termGonder.
@@ -233,14 +233,14 @@ Oyuncu: "tren, uçak, gemi teslimatı belli değil, sadece bir tuş ve süre ç�
 - Haritada sağda 🚆 1 · 🚢 2 göstergesi (#tkChip) Terminal'i açar; kalkışta toast+ses, varışta bildirim (+ uçan € döviz), Atla durur.
 - ZOR OYUN: plan yalnız var olan sayıları gösterir; kararlar süre ya da para ister (zorlaştırır).
 
-### v4.3 Döviz ve Merkez Bankası (game_patch48 + kaynak/v43_doviz.js; dalda)
+### v4.3 Döviz ve Merkez Bankası (game_patch48 + kaynak/v43_doviz.js; main'de, yayında 2026-12-16)
 Oyuncu: "hesabımdaki dolar euroyu, Merkez Bankası'nı, dolar euro kurunu göremiyorum".
 - Banka ekranının başında .pyW (CORE.bankaHTML sarılır): Döviz hesabım (€ ve $, ₺ karşılığı, bozdur düğmeleri data-d boz:all/half), Kurlar (€ ve $, bugünkü değişim ▲▼, 30 günde %, S.kurGec/S.usdGec çizgisi), Merkez Bankası (politika faizi, açıklanan karar rozeti, sonraki karar, bugünkü kredi ve mevduat faizi), Döviz nereden gelir nereye gider (€: ihracat siparişi, liman; $: ithal tomruk, kimya, sac, navlun; kilitliler soluk). Eski Merkez Bankası ve Döviz hesabı kartları kalktı (Çekler kaldı).
 - Üst çubuk döviz kutusu (#dovizB): €bakiye · $ (varsa) · N çek, küçük yazıyla €₺ ve $₺ kuru; eski 1,5 sn'lik yazıcı kaldırıldı. Dokununca CORE.dovizPop: euro, dolar, iki kur ve değişim, Merkez Bankası, çekler, "Banka'da aç". Pencere açıkken görev şeridi gizli.
 - Miras borcu bankada "Miras borcu · faizsiz"; çek kırdırma oranı "%3,5". api: mevFaiz, ihracatAcik. $ hesabı hiçbir yerden dolmuyor (dolar yalnız gider); ileride döviz alma eklenebilir.
 - Yalnız görünürlük, oyunu kolaylaştırmaz.
 
-### v4.4 Dolar alma, ithal tomruk kalktı (game_patch49; dalda)
+### v4.4 Dolar alma, ithal tomruk kalktı (game_patch49; main'de, yayında 2026-12-16)
 Oyuncu: "ithal tomruk saçma, bir bedelle tomruğu istediğin kadar alabiliyorsun" ve döviz alma yeri istedi.
 - İthal tomruk kalktı: tesis kartındaki düğme, dönem metni; CORE.ithalSiparis false döner (eski kayıtta yoldaki ithal tır yine gelir). Yerli tomruk sınırı (aynı anda 2 tır) tek yol.
 - Dolar alma (CORE.dolarAl(m), dolarSat(m), %1 makas, kategori 'dovizAl', PLDIS'te): Banka'da $1.000/$5.000/$20.000 al ve hepsini sat (data-dv). dolarPlan(usd,makasli) → {usd,kul,tl}, dolarKullan(dp,kat,t). Dolar giderleri önce dolar hesabından: kimya hammaddesi (palet $110), sac bobini, gemi navlunu; yetmeyen kısmı o günkü kurla ₺.
