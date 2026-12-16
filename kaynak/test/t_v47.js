@@ -1,0 +1,23 @@
+// v4.3 döviz ve Merkez Bankası: Banka'da piyasa bölümü, üst çubuk kuru, döviz penceresi, miras borcu adı
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());await c.route('**/tesis.html',r=>r.fulfill({body:'<html></html>',contentType:'text/html'}));
+const log=(k,v)=>console.log(k,JSON.stringify(v));const SH=process.env.SHOT;
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);await p.tap('#yeni button');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const S=CORE.S();S.doviz={eur:5200,usd:0};S.kurGec=[46,46.5,47,46.8,47.5,48.1];S.usdGec=[40,40.4,41,41.2,41.1,41.6];S.kur={eur:48.1,usd:41.6};S.banka.karar={gun:8,d:2};goScr('harita')});
+await p.waitForTimeout(1600);
+log('üst çubuk',await p.evaluate(()=>document.getElementById('dovizB').innerText));
+await p.evaluate(()=>document.querySelector('#top [data-p=doviz]').click());await p.waitForTimeout(400);
+log('döviz penceresi',await p.evaluate(()=>document.getElementById('pop').innerText.replace(/\s+/g,' ')));
+if(SH)await p.screenshot({path:SH+'/v47_pop.png'});
+await p.evaluate(()=>{closePop();goScr('banka')});await p.waitForTimeout(600);
+log('banka başı',await p.evaluate(()=>document.querySelector('.pyW').innerText.replace(/\s+/g,' ').slice(0,700)));
+log('eski kartlar yok',await p.evaluate(()=>[...document.querySelectorAll('#scrB .tile h3')].map(h=>h.textContent.trim())));
+log('miras adı ve oran',await p.evaluate(()=>[/Miras borcu · faizsiz/.test(document.getElementById('scrB').innerText),/%3,5 kesinti/.test(document.getElementById('scrB').innerText)]));
+if(SH)await p.screenshot({path:SH+'/v47_banka.png'});
+await p.evaluate(()=>document.querySelector('.pyW [data-d="boz:half"]').click());await p.waitForTimeout(400);
+log('yarısı bozduruldu',await p.evaluate(()=>[CORE.S().doviz.eur,!!document.querySelector('.pyW')]));
+log('hatalar',errs);await b.close()})();

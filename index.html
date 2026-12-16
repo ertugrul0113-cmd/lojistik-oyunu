@@ -1116,7 +1116,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
    ${neden?`<p>${neden}</p>`:`<div class="seg">${ops.map(v=>sec('t',v,'₺'+f(v))).join('')}</div><div class="seg">${B.vadeler.map(v=>sec('v',v,v+' ay')).join('')}</div>
    <dl><dt>Aylık taksit</dt><dd class="dn">₺${f(tk)} × ${n}</dd><dt>Toplam faiz</dt><dd class="dn">₺${f(tk*n-P)}</dd><dt>Dosya masrafı</dt><dd class="dn">₺${f(Math.round(P*B.masraf))} (peşin)</dd></dl>
    <button class="btn" data-b="kul">Krediyi kullan · +₺${f(P)}</button>`}<p>Faiz imzada sabitlenir. İlk ay sadece geçen günlerin faizi ödenir, taksitler sonraki ay sonundan başlar. Erken kapamada kalan anaparanın %${Math.round(B.erkenCeza*100)}'si ceza.</p></div>`;
-  const acik=b.kredi.length?b.kredi.map(k=>{const m=k.kalan+Math.round(k.kalan*B.erkenCeza);return`<div class="tile"><h3>Kredi ${k.id} · ${k.vade} ay · %${k.faiz}</h3><dl><dt>Çekilen</dt><dd>₺${f(k.ana)} · gün ${k.gun}</dd><dt>Kalan anapara</dt><dd>₺${f(k.kalan)}</dd><dt>Taksit</dt><dd class="dn">₺${f(k.taksit)} / ay · ${k.kalanAy} taksit kaldı</dd></dl><button class="btn sec" data-b="kapat:${k.id}" ${S.kasa<m?'disabled':''}>Erken kapat · −₺${f(m)}</button></div>`}).join(''):'';
+  const acik=b.kredi.length?b.kredi.map(k=>{const m=k.kalan+Math.round(k.kalan*B.erkenCeza);return`<div class="tile"><h3>${k.miras?'Miras borcu · faizsiz':`Kredi ${k.id} · ${k.vade} ay · %${k.faiz}`}</h3><dl><dt>Çekilen</dt><dd>₺${f(k.ana)} · gün ${k.gun}</dd><dt>Kalan anapara</dt><dd>₺${f(k.kalan)}</dd><dt>Taksit</dt><dd class="dn">₺${f(k.taksit)} / ay · ${k.kalanAy} taksit kaldı</dd></dl><button class="btn sec" data-b="kapat:${k.id}" ${S.kasa<m?'disabled':''}>Erken kapat · −₺${f(m)}</button></div>`}).join(''):'';
   const net=mevFaiz()*(1-B.stopaj),bu=Math.round(b.mevMin*mevFaiz()/1200*(1-B.stopaj)),yb=x=>`<button data-b="yat:${x}">+₺${f(x)}</button>`;
   const mev=`<div class="tile"><h3>Mevduat</h3><dl><dt>Bakiye</dt><dd>₺${f(b.mevduat)}</dd><dt>Faiz</dt><dd>%${mevFaiz()} · net %${net.toFixed(1).replace('.',',')}</dd><dt>Bu ay sonu</dt><dd class="up">+₺${f(bu)}</dd></dl>
    <div class="seg">${[25000,100000].map(yb).join('')}</div><div class="seg"><button data-b="cek:25000" ${b.mevduat?'':'disabled'}>−₺25.000</button><button data-b="cek:all" ${b.mevduat?'':'disabled'}>Hepsini çek</button></div>
@@ -1124,7 +1124,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   const mb=`<div class="tile"><h3>Merkez Bankası</h3><dl><dt>Politika faizi</dt><dd>%${b.politika}</dd><dt>Sonraki karar</dt><dd>${b.karar?`${b.karar.gun-d} gün sonra · ${b.karar.d?`%${b.politika} → %${b.politika+b.karar.d}`:'sabit'} (açıklandı)`:`ayın 15'inde · 8'inde duyurulur`}</dd>${b.sonKarar?`<dt>Son karar</dt><dd>gün ${b.sonKarar.gun} · ${b.sonKarar.d?(b.sonKarar.d>0?'+':'')+b.sonKarar.d+' puan':'sabit'}</dd>`:''}</dl><p>Politika faizi yeni kredilerin, eksi bakiyenin ve mevduatın faizini belirler. Açık kredilerin faizi değişmez.</p></div>`;
   return hesap+kredi+acik+mev+mb}
  function mbHaber(){if(!S)return'';const b=BN(),d=ZG().d;return b.karar?`Faiz kararı ${b.karar.gun-d} gün sonra: ${b.karar.d?`%${b.politika} → %${b.politika+b.karar.d}`:'faiz sabit kalacak'}.`:`Politika faizi %${b.politika}. Sonraki karar ayın 15'inde, 8'inde duyurulur.`}
- const api={HIZ,AYAR,carpan:1,on,T,saat,sure,f,gercek,garKalk,havaKalk,limanKalk,dinle:g=>DINLE.push(g),yolOde:(m,t)=>hareket(t,-m,'yol'),odul:(m,t)=>hareket(t,m,'diger'),itibarDeg:(n,ne)=>itibarDeg(n,ne),ilr:(y,t)=>ilr(y,t),
+ const api={HIZ,AYAR,carpan:1,on,T,saat,sure,f,gercek,mevFaiz:()=>mevFaiz(),ihracatAcik:()=>ihracatAcik(),garKalk,havaKalk,limanKalk,dinle:g=>DINLE.push(g),yolOde:(m,t)=>hareket(t,-m,'yol'),odul:(m,t)=>hareket(t,m,'diger'),itibarDeg:(n,ne)=>itibarDeg(n,ne),ilr:(y,t)=>ilr(y,t),
   yonetimHTML,aksakliklar,mesaiAyar,donusTeklif,donusIlan,
   krediKullan,krediKapat,mevduat,bankaHTML,mbHaber,krediLimit,krediFaiz,notHarf,
   bankaSec(k,v){if(k==='t')BSEC.t=+v;else if(k==='v')BSEC.v=+v},
@@ -1409,7 +1409,7 @@ function donusTeklif(k,km,a){const o=donusIlan(k),D=AYAR.donus;if(!o)return null
   dovizHTML(){const E=(S.doviz||{}).eur||0,k=kur('eur'),g=S.kurGec||[],ilk=g[0]||k,deg=(k/ilk-1)*100,C=(S.cekler||[]).filter(c=>!c.son);
    const ck=C.length?`<dl>${C.map(c=>`<dt>${c.kim} · ₺${f(c.tutar)}</dt><dd>${c.durum?'<span class="dn">karşılıksız · takipte '+sure(Math.max(0,c.takip-T()))+'</span>':`vade ${sure(Math.max(0,c.vade-T()))} · risk %${Math.round(c.risk*100)}${c.kirdi?' · kırdırıldı':''}`}</dd>`).join('')}</dl>${C.filter(c=>!c.kirdi&&!c.durum).map(c=>`<button class="btn sec" data-d="kir:${c.id}">${c.kim} çekini kırdır · +₺${f(Math.round(c.tutar*(1-AYAR.cek.kirdirAy*Math.max(0,(c.vade-T())/(30*1440)))))}</button>`).join(' ')}`:'<p>Elde çek yok.</p>';
    return`<div class="tile"><h3>Döviz hesabı</h3><dl><dt>Euro</dt><dd>€${f(E)} ≈ ₺${f(Math.round(E*k))}</dd><dt>Kur</dt><dd>€1 = ₺${k.toFixed(2).replace('.',',')} · 30 günde ${deg>=0?'+':''}${deg.toFixed(1).replace('.',',')}%</dd><dt>Bozdurma makası</dt><dd>%${AYAR.doviz.makas*100}</dd></dl><p>İhracat siparişleri € öder. Kur her gün değişir: beklemek kazandırabilir de kaybettirebilir de. Ay sonu ödemesi ₺ ister.</p>${E>0?`<button class="btn" data-d="boz:all">Hepsini bozdur · ₺${f(Math.round(E*k*(1-AYAR.doviz.makas)))}</button>${E>=2000?` <button class="btn sec" data-d="boz:half">Yarısını bozdur</button>`:''}`:`<p>${ihracatAcik()?'İhracat siparişleri İstanbul limanından gelir.':`İhracat İhracatçı döneminde açılır (itibar ${AYAR.itibar.ihracatMin}, 15 teslimat).`}</p>`}</div>
-    <div class="tile"><h3>Çekler</h3>${ck}<p>Kırdırınca parayı hemen alırsın (vadeye kalan her ay %${AYAR.cek.kirdirAy*100} kesinti); çek karşılıksız çıkarsa banka tutarı geri ister. Karşılıksız çek avukata gider: %${AYAR.cek.takipOran*100} ihtimalle ${AYAR.cek.takipGun} günde, avukat payı %${AYAR.cek.takipMasraf*100} düşülerek tahsil edilir.</p></div>`},
+    <div class="tile"><h3>Çekler</h3>${ck}<p>Kırdırınca parayı hemen alırsın (vadeye kalan her ay %${String(+(AYAR.cek.kirdirAy*100).toFixed(1)).replace('.',',')} kesinti); çek karşılıksız çıkarsa banka tutarı geri ister. Karşılıksız çek avukata gider: %${AYAR.cek.takipOran*100} ihtimalle ${AYAR.cek.takipGun} günde, avukat payı %${AYAR.cek.takipMasraf*100} düşülerek tahsil edilir.</p></div>`},
   dovizPop(){const E=(S.doviz||{}).eur||0;return`<b class="t">Döviz hesabı</b><dl><dt>Euro</dt><dd>€${f(E)}</dd><dt>Kur</dt><dd>€1 = ₺${kur('eur').toFixed(2).replace('.',',')}</dd><dt></dt><dd>$1 = ₺${kur('usd').toFixed(2).replace('.',',')}</dd><dt>Elde çek</dt><dd>${(S.cekler||[]).filter(c=>!c.son).length} · ₺${f((S.cekler||[]).filter(c=>!c.son&&!c.kirdi).reduce((a,c)=>a+c.tutar,0))}</dd></dl><p>Bozdurmak ve çek kırdırmak için Banka'ya git.</p>`},
   itibarPop(){const I=AYAR.itibar,v=itb(),L=S.itLog||[];return`<b class="t">İtibar ${v} / 100 · kredi notu ${notHarf(S.banka.not)} · karbon ${karbon()}</b><dl><dt>Sipariş fiyatı</dt><dd>${v>=50?'+':'−'}%${Math.abs((v-50)/5).toFixed(0)}</dd><dt>Sipariş sıklığı</dt><dd>${v>=50?'daha sık':'daha seyrek'}</dd><dt>Büyük sipariş</dt><dd>${v>=I.buyukMin?'açık':'itibar '+I.buyukMin+' gerekir'}</dd><dt>İhracat</dt><dd>${ihracatAcik()?'açık':'İhracatçı dönemi, itibar '+I.ihracatMin+', 15 teslimat'}</dd>${L.slice(0,4).map(x=>`<dt>Gün ${x[0]} · ${x[2]}</dt><dd class="${x[1]<0?'dn':'up'}">${x[1]>0?'+':''}${x[1]}</dd>`).join('')}</dl><p>Zamanında teslim ve biten sipariş itibarı artırır; geç teslim, yarım kalan ve iptal olan sipariş düşürür. Karbon: elektrikli tır ve güneş paneli iyileştirir.</p>`},
   rakipTemsilci(k){S.temsilci=S.temsilci||{};if(S.temsilci[k]){delete S.temsilci[k];msg(`${(SEHIR.find(c=>c.k===k)||{n:k}).n} temsilcisi bırakıldı`)}else{S.temsilci[k]=ZG().d;msg(`${(SEHIR.find(c=>c.k===k)||{n:k}).n}'da satış temsilcisi işe başladı: ayda ₺${f(AYAR.rakipBuyu.temsilci.aylik)}. Rakip teklifleri orada %${AYAR.rakipBuyu.temsilci.azalt*100} azalır.`)}kaydet();emit('banka');return true},
@@ -2650,7 +2650,7 @@ $p('#pnlB').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if
 }
 </script>
 
-<script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const S=CORE.S(),d=document.getElementById('dovizB'),i=document.getElementById('itibarB');if(d)d.textContent='€'+Math.round((S.doviz||{}).eur||0).toLocaleString('tr-TR')+((S.cekler||[]).some(c=>!c.son)?' · '+(S.cekler||[]).filter(c=>!c.son).length+' çek':'');if(i)i.textContent=CORE.itb()+' · '+CORE.notHarf(S.banka.not)+' · '+CORE.karbon();const rb=document.getElementById('rakipB');if(rb&&CORE.rakipKisa){const k=CORE.rakipKisa();rb.textContent=k.t;rb.parentNode.classList.toggle('uy',k.uy)}},1500)</script>
+<script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const S=CORE.S(),d=document.getElementById('dovizB'),i=document.getElementById('itibarB');if(i)i.textContent=CORE.itb()+' · '+CORE.notHarf(S.banka.not)+' · '+CORE.karbon();const rb=document.getElementById('rakipB');if(rb&&CORE.rakipKisa){const k=CORE.rakipKisa();rb.textContent=k.t;rb.parentNode.classList.toggle('uy',k.uy)}},1500)</script>
 <script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const t=CORE.mbHaber();document.querySelectorAll('.mbH').forEach(e=>{if(e.textContent!==t)e.textContent=t})},3000)</script><script>setInterval(()=>{if(!window.CORE||!CORE.hazir)return;const n=CORE.aksakliklar().length,e=document.getElementById('bYon');if(e){e.textContent=n;e.hidden=!n}},3000)</script><script>
 /* ===== v4.0 Sürükleyicilik: hız, ses, ödül, görevler, yol kararları, rakip patronu, miras borcu ===== */
 (()=>{
@@ -3076,6 +3076,75 @@ setInterval(()=>{if(!CORE.hazir)return;const t=T();for(const x of (S_().term||[]
 CORE.dinle((e,x)=>{if(e!=='termVaris'||!x)return;window.oyunAtlaBitir&&oyunAtlaBitir(`${AD[x.mod].toLowerCase()} vardı`);window.oyunSes&&oyunSes('teslim');
  if(x.mod==='liman'){window.oyunUcur&&oyunUcur(x.eur,`€${f(x.eur)} döviz`);notify({t:`🚢 Konteyner vardı: ${sehirAd(x)}`,s:`${x.adet} palet ${urunAd(x)} · €${f(x.eur)} döviz hesabına geçti${x.gec?' · gemi gecikmişti':''}`,go:()=>goScr('banka')})}
  else notify({t:`${IK[x.mod]} ${AD[x.mod]} vardı: ${x.n}`,s:`${x.adet} palet ${urunAd(x)} teslim edildi${x.gec?' · tren gecikmişti':''}`,go:()=>goScr('terminal')})});
+})();
+
+</script>
+<script>
+/* ===== v4.3 Döviz ve Merkez Bankası: Banka'nın başında piyasa bölümü, üst çubukta kur, döviz penceresi ===== */
+(()=>{
+const S_=()=>CORE.S(),f=n=>Math.round(n).toLocaleString('tr-TR'),k2=x=>(+x).toFixed(2).replace('.',','),y1=x=>String(+(+x).toFixed(1)).replace('.',',');
+const css=document.createElement('style');css.textContent=`
+.pyW{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.pyW .tile h3{display:flex;justify-content:space-between;align-items:center}
+.py-b{font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}.py-b small{font-size:12px;font-weight:600;color:var(--mut)}
+.py-d{font-size:12px;font-weight:700}.py-d.up{color:#12804f}.py-d.dn{color:#c4121a}.py-d.es{color:#69717b}
+.py-r{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:6px 0}.py-r+.py-r{border-top:1px solid var(--ln)}
+.py-r svg{flex:none;width:92px;height:30px}.py-s{font-size:11.5px;color:var(--mut);line-height:1.4;margin:6px 0 0}
+.py-l{list-style:none;margin:4px 0 0;padding:0;font-size:12px}.py-l li{display:flex;gap:6px;padding:3px 0;align-items:baseline}.py-l li i{font-style:normal;flex:none;width:18px;text-align:center}
+.py-l li em{font-style:normal;margin-left:auto;font-size:10.5px;color:var(--mut);white-space:nowrap}.py-l li.k{color:#9aa4ad}
+.py-mb{display:flex;gap:10px;align-items:center}.py-mb .py-b{font-size:28px}
+.py-k{display:inline-block;margin-top:6px;padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:#fff4d6;color:#8a6100}.py-k.up{background:#ffe3e4;color:#a50e15}.py-k.dn{background:#e3f6ec;color:#0d6b41}
+body:has(#pop:not([hidden])) #gorK{display:none}
+#dovizB small{font-weight:600;opacity:.75;margin-left:4px;font-size:.8em}`;
+document.head.appendChild(css);
+
+function cizgi(v,renk){if(!v||v.length<2)return'<svg viewBox="0 0 92 30"></svg>';const lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;
+ const p=v.map((x,i)=>`${(i/(v.length-1)*90+1).toFixed(1)},${(28-(x-lo)/r*26).toFixed(1)}`).join(' ');return`<svg viewBox="0 0 92 30" aria-hidden="true"><polyline points="${p}" fill="none" stroke="${renk}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function degis(g){if(!g||g.length<2)return{d:0,y:0};const a=g[g.length-2],b=g[g.length-1],c=g[0];return{d:(b/a-1)*100,y:(b/c-1)*100}}
+const dY=x=>`<span class="py-d ${x>0.005?'up':x<-0.005?'dn':'es'}">${x>0.005?'▲':x<-0.005?'▼':'■'} %${y1(Math.abs(x))}</span>`;
+function kurlar(){const S=S_(),D=CORE.AYAR.doviz;return{eur:(S.kur||{}).eur||D.eur,usd:(S.kur||{}).usd||D.usd}}
+
+function piyasaHTML(){const S=S_(),K=kurlar(),E=(S.doviz||{}).eur||0,U=(S.doviz||{}).usd||0,b=S.banka,d=Math.floor(CORE.T()/1440)+1,A=CORE.AYAR,mk=A.doviz.makas;
+ const ge=degis(S.kurGec),gu=degis(S.usdGec);
+ const hesap=`<div class="tile"><h3>Döviz hesabım</h3>
+  <div class="py-r"><div><div class="py-b">€${f(E)}</div><small style="color:var(--mut)">≈ ₺${f(E*K.eur)}</small></div></div>
+  <div class="py-r"><div><div class="py-b">$${f(U)}</div><small style="color:var(--mut)">≈ ₺${f(U*K.usd)}</small></div></div>
+  ${E>0?`<button class="btn" data-d="boz:all">€${f(E)} bozdur · +₺${f(E*K.eur*(1-mk))}</button>${E>=2000?` <button class="btn sec" data-d="boz:half">Yarısını bozdur</button>`:''}`:''}
+  <p class="py-s">Bozdururken banka %${y1(mk*100)} makas keser. Ay sonu ödemesi ₺ ister; € hesapta bekler, kur değişir.</p></div>`;
+ const kur=`<div class="tile"><h3>Kurlar <small style="font-weight:600;color:var(--mut)">bugün · 30 gün</small></h3>
+  <div class="py-r"><div><div class="py-b">₺${k2(K.eur)} <small>€1</small></div>${dY(ge.d)} <span class="py-s">30 günde ${ge.y>=0?'+':'−'}%${y1(Math.abs(ge.y))}</span></div>${cizgi(S.kurGec,'#2a6df4')}</div>
+  <div class="py-r"><div><div class="py-b">₺${k2(K.usd)} <small>$1</small></div>${dY(gu.d)} <span class="py-s">30 günde ${gu.y>=0?'+':'−'}%${y1(Math.abs(gu.y))}</span></div>${cizgi(S.usdGec,'#12804f')}</div>
+  <p class="py-s">Kur her gün değişir. € yükselirse hesaptaki euro değerlenir; $ yükselirse ithal tomruk, sac, kimya hammaddesi ve gemi navlunu pahalanır.</p></div>`;
+ const kf=CORE.krediFaiz?CORE.krediFaiz():null,mf=CORE.mevFaiz?CORE.mevFaiz():null;
+ const kr=b.karar?`<span class="py-k ${b.karar.d>0?'up':b.karar.d<0?'dn':''}">Açıklandı: ${b.karar.gun-d} gün sonra ${b.karar.d?`%${b.politika} → %${b.politika+b.karar.d}`:'faiz sabit kalacak'}</span>`:'';
+ const mb=`<div class="tile"><h3>Merkez Bankası</h3>
+  <div class="py-mb"><div><div class="py-b">%${b.politika}</div><small style="color:var(--mut)">politika faizi</small></div>${b.sonKarar?`<div class="py-s">Son karar gün ${b.sonKarar.gun}:<br><b>${b.sonKarar.d?(b.sonKarar.d>0?'+':'')+b.sonKarar.d+' puan':'sabit'}</b></div>`:''}</div>${kr}
+  <ul class="py-l"><li><i>📅</i>Sonraki karar<em>${b.karar?`${b.karar.gun-d} gün sonra`:`ayın 15'i · 8'inde duyurulur`}</em></li>${kf!=null?`<li><i>🏦</i>Bugün kredi faizi<em>%${kf} yıllık</em></li>`:''}${mf!=null?`<li><i>💰</i>Mevduat faizi<em>%${mf} yıllık</em></li>`:''}</ul>
+  <p class="py-s">Faiz yeni kredileri, eksi bakiyeyi ve mevduatı etkiler; imzalanmış kredinin faizi değişmez.</p></div>`;
+ const ihr=CORE.ihracatAcik?CORE.ihracatAcik():(S.donem||0)>=3,lim=(S.donem||0)>=A.terminal.liman.donem,ac=(x)=>x?'':' class="k"';
+ const nere=`<div class="tile"><h3>Döviz nereden gelir, nereye gider</h3>
+  <ul class="py-l"><li${ac(ihr)}><i>€</i>İhracat siparişi (İstanbul, %${Math.round((A.doviz.ihrPrim-1)*100)} primli)<em>${ihr?'açık':'İhracatçı + itibar '+A.itibar.ihracatMin}</em></li>
+  <li${ac(lim)}><i>€</i>Liman konteyneri (Terminal)<em>${lim?'açık':A.donemler[A.terminal.liman.donem].ad}</em></li>
+  <li><i>$</i>İthal tomruk ($${A.ithal.usdTon}/ton)<em>gider</em></li>
+  <li><i>$</i>Kimya hammaddesi ($${A.kimya.usd}/palet)<em>gider</em></li>
+  <li><i>$</i>Sac bobini ($${A.metal.sacUsd}/ton) ve gemi navlunu<em>gider</em></li></ul>
+  ${lim?'<button class="btn sec" onclick="goScr(\'terminal\')">Terminal\'e git</button>':''}
+  <p class="py-s">€ kazanırsın, $ harcarsın. Dolar giderleri o günkü kurla ₺'den ödenir.</p></div>`;
+ return`<div class="pyW">${hesap}${kur}${mb}${nere}</div>`}
+
+/* Banka ekranı: piyasa bölümü başa, eski Merkez Bankası ve Döviz hesabı kartları kalkar */
+const eskiB=CORE.bankaHTML,eskiD=CORE.dovizHTML;
+CORE.bankaHTML=function(){let h=eskiB.apply(this,arguments);h=h.replace(/<div class="tile"><h3>Merkez Bankası<\/h3>[\s\S]*?<\/p><\/div>/,'');return piyasaHTML()+h};
+CORE.dovizHTML=function(){const h=eskiD.apply(this,arguments),i=h.indexOf('<div class="tile"><h3>Çekler</h3>');return i>=0?h.slice(i):h};
+window.piyasaHTML=piyasaHTML;
+/* üst çubukta döviz kutusuna dokununca açılan pencere */
+CORE.dovizPop=function(){const S=S_(),K=kurlar(),E=(S.doviz||{}).eur||0,U=(S.doviz||{}).usd||0,b=S.banka,ge=degis(S.kurGec),gu=degis(S.usdGec),C=(S.cekler||[]).filter(c=>!c.son);
+ return`<b class="t">Döviz ve piyasa</b><dl><dt>Euro hesabı</dt><dd>€${f(E)} ≈ ₺${f(E*K.eur)}</dd><dt>Dolar hesabı</dt><dd>$${f(U)}</dd><dt>€1</dt><dd>₺${k2(K.eur)} ${dY(ge.d)}</dd><dt>$1</dt><dd>₺${k2(K.usd)} ${dY(gu.d)}</dd><dt>Merkez Bankası</dt><dd>%${b.politika}${b.karar?` → %${b.politika+b.karar.d} (${b.karar.gun-(Math.floor(CORE.T()/1440)+1)} gün)`:''}</dd><dt>Elde çek</dt><dd>${C.length} · ₺${f(C.filter(c=>!c.kirdi).reduce((a,c)=>a+c.tutar,0))}</dd></dl><button onclick="closePop();goScr('banka')" style="width:100%;margin-top:8px;border:0;border-radius:10px;background:#16191d;color:#fff;font:600 13px Rubik,sans-serif;padding:10px;cursor:pointer">Banka'da aç: kurlar, bozdurma, faiz →</button>`};
+
+
+/* üst çubuktaki döviz kutusu: bakiye ve kur */
+setInterval(()=>{if(!CORE.hazir)return;const S=S_(),d=document.getElementById('dovizB');if(!d)return;const E=(S.doviz||{}).eur||0,U=(S.doviz||{}).usd||0,K=kurlar();
+ const nc=(S.cekler||[]).filter(c=>!c.son).length,h=`€${f(E)}${U?` · $${f(U)}`:''}${nc?` · ${nc} çek`:''}<small>€₺${k2(K.eur)} · $₺${k2(K.usd)}</small>`;if(d._h!==h){d.innerHTML=h;d._h=h}},700);
 })();
 
 </script>
