@@ -1,0 +1,23 @@
+// v4.1: genel müdür tanıtımı yok, çekli teslimat görünür, çek vadesi 10 gün
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());await c.route('**/tesis.html',r=>r.fulfill({body:'<html></html>',contentType:'text/html'}));
+const log=(k,v)=>console.log(k,JSON.stringify(v));const SH=process.env.SHOT;
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);await p.tap('#yeni button');await p.waitForTimeout(3000);
+log('genel müdür balonu gizli',await p.evaluate(()=>document.getElementById('gm').hidden));
+log('ayarlarda ipucu baştan yok',await p.evaluate(()=>{goScr('ayarlar');const r=!/İpuçlarını baştan/.test(document.getElementById('scrB').innerText);goScr('harita');return r}));
+log('vadeler',await p.evaluate(()=>[CORE.AYAR.cek.vadeGun,CORE.AYAR.cek.prim,CORE.AYAR.yapi.cekVade,CORE.AYAR.yapi.cekPrim]));
+await p.evaluate(()=>{const Z={m:7*60+30,d:1};window.Z=Z;CORE.zamanBagla(()=>({m:Z.m,d:Z.d}),(m,d)=>{Z.m=m;Z.d=d});CORE.tick();window.TO=[];const t0=window.toast;window.toast=x=>{TO.push(x);t0(x)}});
+const r=await p.evaluate(()=>{const S=CORE.S(),o=S.siparisler[0];o.cek={vade:10,risk:0};o.adet=o.top=8;S.depo=20;const c=CORE.sehirListe().find(x=>x.k===o.k);window.K0=S.kasa;return !!CORE.gonder(o.k,o.n,c.km,false,null,true)});
+await p.evaluate(()=>{Z.m+=700;CORE.tick()});await p.waitForTimeout(1500);
+log('teslim mesajı',await p.evaluate(()=>TO.filter(x=>/teslim edildi/.test(x))));
+log('kasaya girmedi',await p.evaluate(()=>{const S=CORE.S();return{cek:(S.cekler||[]).map(c=>[c.tutar,Math.round((c.vade-CORE.T())/1440)])}}));
+log('bildirim',await p.evaluate(()=>[...document.querySelectorAll('.nt')].map(x=>x.innerText.replace(/\s+/g,' ')).filter(x=>/Çek/.test(x))));
+log('uçan çek',await p.evaluate(()=>[...document.querySelectorAll('.pUc.cek')].map(x=>x.textContent)));
+if(SH)await p.screenshot({path:SH+'/v45_cek.png'});
+await p.evaluate(()=>{Z.d+=11;CORE.tick();CORE.yeniGun&&0});await p.waitForTimeout(800);
+log('vadede tahsil',await p.evaluate(()=>[...document.querySelectorAll('.nt')].map(x=>x.innerText.replace(/\s+/g,' ')).filter(x=>/tahsil/.test(x)).concat(CORE.S().gecmis.filter(g=>/çeki tahsil/.test(g.t)).map(g=>g.m))));
+log('hatalar',errs);await b.close()})();

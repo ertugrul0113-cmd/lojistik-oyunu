@@ -9,7 +9,7 @@ body:not(.testHiz) #notBtn.hiz,body:not(.testHiz) #hiz20,body:not(.testHiz) #hiz
 body.testHiz #hizK{bottom:calc(max(32px,calc(env(safe-area-inset-bottom) + 26px)) + 112px)}
 @media (max-height:430px){#hizK{bottom:calc(max(18px,calc(env(safe-area-inset-bottom) + 14px)) + 34px)}#hizK button{padding:8px 0;min-width:40px;font-size:12px}#hizK .atla{min-width:70px}body.testHiz #hizK{bottom:calc(max(18px,calc(env(safe-area-inset-bottom) + 14px)) + 72px)}}
 .pUc{position:fixed;z-index:95;pointer-events:none;font:700 18px/1 inherit;color:#13a36b;text-shadow:0 1px 0 #fff,0 0 8px #fff;white-space:nowrap;transform:translate(-50%,0);animation:pUc 1.6s ease-out forwards}
-.pUc.eksi{color:#e3141b}.pUc.buyuk{font-size:24px}
+.pUc.eksi{color:#e3141b}.pUc.cek{color:#2a6df4}.pUc.buyuk{font-size:24px}
 @keyframes pUc{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
 #kasa.nab{animation:nab .5s ease-out}@keyframes nab{40%{transform:scale(1.18);color:#13a36b}}
 #kutla{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:#0006;animation:kGir .25s ease-out}
@@ -78,8 +78,8 @@ window.kasaAnim=(k,v)=>{const s=k._v;k.style.color=v<0?'#ff6b70':'';if(s===undef
  const ad=n=>{const e=Math.min(1,(n-t0)/d),x=from+(v-from)*(1-Math.pow(1-e,3));k._a=x;k.textContent='₺'+f(x);if(e<1)k._r=requestAnimationFrame(ad);else k._a=undefined};k._r=requestAnimationFrame(ad);return true};
 const GELIR_DIS={kredi:1,mevduat:1,doviz:1};
 let birik={a:0,e:0},birT=0;
-function ucur(m){const k=document.getElementById('kasa');let x=innerWidth/2,y=70;if(k){const r=k.getBoundingClientRect();if(r.width&&!document.body.classList.contains('tesis')){x=r.left+r.width/2;y=r.bottom+4}}
- const d=document.createElement('div');d.className='pUc'+(m<0?' eksi':'')+(Math.abs(m)>=50000?' buyuk':'');d.textContent=(m<0?'−₺':'+₺')+f(Math.abs(m));d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1700);
+function ucur(m,yazi){const k=document.getElementById('kasa');let x=innerWidth/2,y=70;if(k){const r=k.getBoundingClientRect();if(r.width&&!document.body.classList.contains('tesis')){x=r.left+r.width/2;y=r.bottom+4}}
+ const d=document.createElement('div');d.className='pUc'+(m<0?' eksi':'')+(Math.abs(m)>=50000?' buyuk':'');d.textContent=yazi||((m<0?'−₺':'+₺')+f(Math.abs(m)));if(yazi)d.classList.add('cek');d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1700);
  if(m>0&&k){k.classList.remove('nab');void k.offsetWidth;k.classList.add('nab')}}
 function paraOlay(a){if(!a||!a.m||GELIR_DIS[a.kat])return;if(a.m>0)birik.a+=a.m;else birik.e+=a.m;clearTimeout(birT);birT=setTimeout(()=>{const{a:ar,e:ek}=birik;birik={a:0,e:0};
   if(ar>=300){ucur(ar);cal(ar>=50000?'paraBuyuk':'para');tit(ar>=50000?[20,40,20]:15)}
@@ -239,6 +239,11 @@ CORE.dinle((e,a)=>{if(!CORE.hazir)return;const S=S_(),G=GV(),c=G.c;
   if(a.sip&&!a.navlun){if(a.gec)c.seri=0;else c.seri=(c.seri||0)+1}cal('teslim');atlaBitir(`${a.n} teslim edildi`);
   if((S.teslimSayisi||0)===1)setTimeout(()=>kutla('📦','İlk teslimat!',`${a.n} müşterisi ilk yükünü aldı. Her zamanında teslimat itibar getirir; itibar fiyatı ve sipariş sıklığını artırır.`),500)}
  if(e==='donus'&&a){if(a.donus&&a.donus.geldi)c.donusY=(c.donusY||0)+1;if(!a.firma){cal('korna');atlaBitir('araç tesise döndü')}}
+ if(e==='cek'&&a){const C=CORE.AYAR.cek,gn=Math.round((a.vade-CORE.T())/1440),kir=Math.round(a.tutar*(1-C.kirdirAy*Math.max(0,gn/30)));
+  setTimeout(()=>{ucur(a.tutar,`📄 ₺${f(a.tutar)} çek`);cal('siparis');
+   notify({t:`Çek alındı: ${a.kim} · ₺${f(a.tutar)}`,s:`Para kasaya henüz girmedi. ${gn} gün vadeli, vadede (${CORE.sure(Math.max(0,a.vade-CORE.T()))} sonra) kasaya girer · karşılıksız riski %${Math.round(a.risk*100)} · beklemek istemezsen Banka'da hemen kırdır: +₺${f(kir)}`,u:1,go:()=>goScr('banka')})},700)}
+ if(e==='cekSon'&&a){const c=a.c;if(a.ok){if(!c.kirdi){notify({t:`Çek tahsil edildi: ${c.kim}`,s:`+₺${f(c.tutar)} kasaya girdi`,go:()=>goScr('banka')})}}
+  else{cal('uyari');notify({t:`Çek KARŞILIKSIZ: ${c.kim} · ₺${f(c.tutar)}`,s:`${c.kirdi?'Çek kırdırılmıştı: banka tutarı kasadan geri aldı. ':''}Avukata verildi, ${CORE.AYAR.cek.takipGun} gün sonra sonuç; %${Math.round(CORE.AYAR.cek.takipOran*100)} ihtimalle tahsil.`,u:1,go:()=>goScr('banka')})}}
  if(e==='tomrukSiparis')c.tomruk=(c.tomruk||0)+1;
  if(e==='tomruk'){cal('fren');atlaBitir('tomruk tırı geldi')}
  if(e==='siparis'&&a){cal('siparis');atlaBitir('yeni '+(a.navlun?'navlun ilanı':'sipariş')+': '+a.n)}
