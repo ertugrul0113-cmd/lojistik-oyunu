@@ -1,0 +1,23 @@
+// v4.3 döviz ve Merkez Bankası: Banka'da piyasa bölümü, üst çubuk kuru, döviz penceresi, miras borcu adı
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());await c.route('**/tesis.html',r=>r.fulfill({body:'<html></html>',contentType:'text/html'}));
+const log=(k,v)=>console.log(k,JSON.stringify(v));const SH=process.env.SHOT;
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);await p.tap('#yeni button');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const S=CORE.S();S.doviz={eur:5200,usd:0};S.kurGec=[46,46.5,47,46.8,47.5,48.1];S.usdGec=[40,40.4,41,41.2,41.1,41.6];S.kur={eur:48.1,usd:41.6};S.banka.karar={gun:8,d:2};goScr('harita')});
+await p.waitForTimeout(1600);
+await p.evaluate(()=>{const S=CORE.S();S.kur={eur:48,usd:40};S.kasa=5e6});
+log('ithal kapalı',await p.evaluate(()=>[CORE.ithalSiparis?CORE.ithalSiparis():'yok',/İthal tomruk/.test(document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g,''))]));
+log('dolar al',await p.evaluate(()=>{const S=CORE.S(),k0=S.kasa;const ok=CORE.dolarAl(1000);return [ok,S.doviz.usd,k0-S.kasa]}));
+log('kimya dolardan',await p.evaluate(()=>{const S=CORE.S();S.kimHat=1;S.donem=2;const d0=S.doviz.usd,k0=S.kasa,pl=CORE.dolarPlan(110,0);return [pl,d0]}));
+log('sac',await p.evaluate(()=>{const S=CORE.S();S.metHat=1;S.donem=3;S.doviz.usd=20000;const k0=S.kasa;const ok=CORE.sacAl();return [ok,S.doviz.usd,k0-S.kasa]}));
+log('dolar sat',await p.evaluate(()=>{const S=CORE.S(),k0=S.kasa;const ok=CORE.dolarSat(1000);return [ok,S.doviz.usd,S.kasa-k0]}));
+await p.evaluate(()=>goScr('banka'));await p.waitForTimeout(600);
+log('banka',await p.evaluate(()=>[...document.querySelectorAll('.pyW [data-dv]')].map(b=>b.textContent.trim())));
+await p.evaluate(()=>document.querySelector('.pyW [data-dv="al:1000"]').click());await p.waitForTimeout(500);
+log('düğmeyle al',await p.evaluate(()=>[CORE.S().doviz.usd,!!document.querySelector('.pyW')]));
+if(SH)await p.screenshot({path:SH+'/v48_banka.png'});
+log('hatalar',errs);await b.close()})();
