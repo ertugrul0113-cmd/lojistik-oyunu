@@ -92,7 +92,7 @@ function kutlaGoster(){const x=kutlaQ.shift();if(!x)return;const[r,b,p,buyuk]=x;
  d.innerHTML=`<div class="k"><div class="r">${r}</div><h2>${b}</h2><p>${p}</p><small>Kapatmak için dokun</small></div>`;
  if(!RMo){const R=['#e3141b','#f29d12','#13a36b','#2a6df4','#ffd23f'];for(let i=0;i<(buyuk?70:34);i++){const c=document.createElement('i');c.style.left=Math.random()*100+'vw';c.style.background=R[i%R.length];c.style.setProperty('--x',(Math.random()*120-60)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDelay=Math.random()*.6+'s';d.appendChild(c)}}
  document.body.appendChild(d);cal('kutla');tit([30,60,30,60,60]);const kapa=()=>{if(!d.isConnected)return;d.remove();setTimeout(kutlaGoster,250)};d.onclick=kapa;setTimeout(kapa,buyuk?6500:4200)}
-window.oyunKutla=kutla;
+window.oyunKutla=kutla;window.oyunUcur=ucur;
 
 /* ---------- hız: 1×, 3× ve "sonraki olaya atla" ---------- */
 const HZ={atla:null};
@@ -108,7 +108,7 @@ function beklenen(){const S=S_();return S.yolda.length+(S.tomrukYolda||[]).lengt
 function atlaBasla(){const S=S_();if(!S)return;HZ.atla={onceki:CORE.carpan>=30?1:CORE.carpan,t0:CORE.T(),gun:Math.floor(CORE.T()/1440)};CORE.carpan=30;hizYaz();
  toast(beklenen()?'İleri sarılıyor: bir araç varınca, yeni sipariş gelince ya da bir karar gerekince durur':'Yolda araç yok: gün bitene ya da bir olay olana kadar ileri sarılıyor')}
 function atlaBitir(neden){if(!HZ.atla)return;const o=HZ.atla.onceki;HZ.atla=null;CORE.carpan=o;hizYaz();if(neden&&neden!=='durduruldu')toast('Durdu: '+neden)}
-window.testHizGoster=()=>document.body.classList.toggle('testHiz',!!SET.test);
+window.oyunAtlaBitir=atlaBitir;window.testHizGoster=()=>document.body.classList.toggle('testHiz',!!SET.test);
 setInterval(()=>{if(!HZ.atla||!CORE.hazir)return;const t=CORE.T();if(Math.floor(t/1440)!==HZ.atla.gun)atlaBitir('yeni gün başladı');else if(t-HZ.atla.t0>1440)atlaBitir('bir gün geçti');
  else if(CORE.carpan!==30){HZ.atla=null;hizYaz()}},250);
 setInterval(()=>{const w=document.getElementById('hizK');if(w&&!HZ.atla){const a=w.querySelector('[aria-pressed=true]');if(!a||+a.dataset.h!==CORE.carpan)hizYaz()}},1000);
