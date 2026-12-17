@@ -1,3 +1,5 @@
+# v4.9.1 DENEME AYARI (oyuncu: "şimdilik koy deneme yapacağım"): kilit yok, kurulum ₺400.000, ekip ₺120.000/ay. Oyunu kolaylaştırır; denemeden sonra
+# fiyat ve kilit yeniden ayarlanacak. İlk ayar: Ulusal + Bant 1 seviye 3 + ₺45M satış, ₺14M, ₺190k/ay.
 # v4.9 İkinci kereste bandı (Bant 1B): oyuncu "bir bant daha koy" dedi, ikinci kereste bandını seçti.
 # Ana binanın kuzeyinde ek salon. Aynı besleme alanından, aynı tomruktan, aynı depoya kereste üretir; seviyesi yok (vardiyada 28 palet).
 # Açılış: Ulusal firma + Bant 1 en üst seviyede (3) + ₺45M kereste satışı. Kurulum ₺14M (krediyle de), ekip ayda ₺190.000, +38 kW. Palet ~₺7.350, tomruk ₺3.200: hepsi satılırsa ~7 ayda, talep sınırıyla daha geç öder.
@@ -10,7 +12,7 @@ def R(a,b,n=1):
     global s
     c=s.count(a);assert c==n,(a[:90],c);s=s.replace(a,b)
 
-R("  gida:{fiyat:8000000,", "  bant2:{fiyat:14000000,maas:190000,kw:38,palet:28,yerliEk:1,hedef:{donem:2,bantSv:3,ciro:45000000}},\n  gida:{fiyat:8000000,")
+R("  gida:{fiyat:8000000,", "  bant2:{fiyat:400000,maas:120000,kw:38,palet:28,yerliEk:1,hedef:{}},\n  gida:{fiyat:8000000,")
 # tomruk tedarikçisi: ikinci bantla 3 tır
 R("AYAR.yerliMax", "yerliMaxN()", 3)
 R(" function hedefListe(H){", " function yerliMaxN(){return AYAR.yerliMax+(S&&S.bant2?AYAR.bant2.yerliEk:0)}\n function hedefListe(H){")
