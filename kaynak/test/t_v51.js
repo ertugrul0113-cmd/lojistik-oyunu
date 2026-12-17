@@ -1,0 +1,33 @@
+// v4.9: ikinci kereste bandı (Bant 1B): kilit, kurulum, üretim hızı, 3 tomruk tırı, Yönetim kartı, Büyüt paneli, tesis binası
+const {chromium}=require('playwright');const fs=require('fs');const O=require('os').tmpdir()+'/v51_';
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);await p.tap('#yeni button');await p.waitForTimeout(4000);
+console.log('kilitli kur',await p.evaluate(()=>[CORE.bant2Kur(),!!CORE.S().bant2]));
+await p.evaluate(()=>{const S=CORE.S();S.kasa=30e6;S.donem=2;S.bantSv=3;S.ciro=46e6;S.tomruk=300;S.besleme=16;S.depo=0;S.depoSv=2;CORE.olayUygula&&CORE.olayUygula()});
+console.log('hedef',await p.evaluate(()=>JSON.stringify(CORE.hedefListe(CORE.AYAR.bant2.hedef))));
+await p.evaluate(()=>goScr('yonetim'));await p.waitForTimeout(800);
+console.log('kart',await p.evaluate(()=>{const t=[...document.querySelectorAll('.tile')].find(t=>t.querySelector('h3')&&t.querySelector('h3').textContent.startsWith('İkinci kereste'));return t&&t.innerText.slice(0,400)}));
+await p.evaluate(()=>document.querySelector('[data-y=bant2]').click());await p.waitForTimeout(500);
+console.log('kuruldu',await p.evaluate(()=>[CORE.S().bant2,CORE.S().kasa]));
+// üretim: vardiya içinde 60 oyun dk
+const ur=await p.evaluate(()=>{const S=CORE.S();S.kasa=30e6;return [S.bugun.uretilen,S.bugun.uretilen2||0,S.bant,S.bant2B,CORE.T()]});
+await p.evaluate(()=>{CORE.carpan=30});await p.waitForTimeout(20000);await p.evaluate(()=>{CORE.carpan=1});
+const ur2=await p.evaluate(()=>{const S=CORE.S();return [S.bugun.uretilen,S.bugun.uretilen2||0,S.bant,S.bant2B,CORE.T()]});
+console.log('üretim önce',ur,'sonra',ur2,'1B oranı',((ur2[1]-ur[1])/(ur2[0]-ur[0])).toFixed(2));
+console.log('durum',await p.evaluate(()=>CORE.durum().bant));
+console.log('tomruk tırı',await p.evaluate(()=>{const S=CORE.S();S.tomruk=0;S.kasa=30e6;return [CORE.tomrukSiparis(),CORE.tomrukSiparis(),CORE.tomrukSiparis(),CORE.tomrukSiparis()]}));
+await p.evaluate(()=>goScr('yonetim'));await p.waitForTimeout(800);
+console.log('kart2',await p.evaluate(()=>{const t=[...document.querySelectorAll('.tile')].find(t=>t.querySelector('h3')&&t.querySelector('h3').textContent.startsWith('İkinci kereste'));return t&&t.innerText.slice(0,300)}));
+await p.evaluate(()=>document.querySelector('[data-y=bant2Dur]').click());await p.waitForTimeout(300);console.log('durdur',await p.evaluate(()=>[CORE.S().bant2Dur,CORE.S().bant2B]));
+await p.evaluate(()=>document.querySelector('[data-y=bant2Dur]').click());
+console.log('gider kalemi',await p.evaluate(()=>JSON.stringify(CORE.AYAR.ayGiderleri.filter?0:0)),await p.evaluate(()=>JSON.stringify((CORE.haftaKalemler?CORE.haftaKalemler():[]).filter(x=>/1B/.test(x[0])))));
+await p.evaluate(()=>window.buyutAc&&buyutAc());await p.waitForTimeout(600);
+console.log('büyüt',await p.evaluate(()=>{const r=[...document.querySelectorAll('#buyP .byR')].find(x=>/1B/.test(x.innerText));return r&&r.innerText.replace(/\n/g,' ').slice(0,200)}));
+await p.screenshot({path:O+'buyut.png'});await p.evaluate(()=>{const x=document.querySelector('#buyP [data-bk]');x&&x.click()});
+await p.evaluate(()=>goScr('tesis'));await p.waitForTimeout(3000);
+const fr=p.frame({url:/tesis/});await fr.evaluate(()=>window.tesisKamera&&window.tesisKamera([-6,18,-36],[-20,2,-62]));await p.waitForTimeout(1500);await p.screenshot({path:O+'tesis.png'});
+console.log('hatalar',errs);await b.close()})();

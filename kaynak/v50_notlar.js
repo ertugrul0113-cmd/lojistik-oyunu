@@ -97,7 +97,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 window.oyunSesAc=sesAc;
 
 /* ---------- Büyüt paneli ---------- */
-const HAT=[['kereste','Kereste','Bant 1',null,null,null,'Kereste hattı'],['sunta','Sunta','Bant 2','sunta','suntaHat','suntaKur','Sunta hattı'],['mobilya','Mobilya','Bant 3','mobilya','mobHat','mobilyaKur','Mobilya hattı'],
+const HAT=[['kereste','Kereste','Bant 1',null,null,null,'Kereste hattı'],['kereste','İkinci kereste bandı','Bant 1B','bant2','bant2','bant2Kur','İkinci kereste bandı'],['sunta','Sunta','Bant 2','sunta','suntaHat','suntaKur','Sunta hattı'],['mobilya','Mobilya','Bant 3','mobilya','mobHat','mobilyaKur','Mobilya hattı'],
  ['gıda','Gıda (süt ürünleri)','Bant 4','gida','gidaHat','gidaKur','Gıda hattı'],['tekstil','Tekstil','Bant 5','tekstil','tekHat','tekstilKur','Tekstil hattı'],['kimya','Kimya (boya, vernik)','Bant 6','kimya','kimHat','kimyaKur','Kimya hattı'],
  ['yapı','Yapı malzemesi','Bant 7','yapi','yapiHat','yapiKur','Yapı malzemesi hattı'],['metal','Metal (raf, profil)','Bant 8','metal','metHat','metalKur','Metal hattı']];
 const hedefYaz=h=>`<ul>${h.r.map(x=>{const p=Math.min(1,x.h?x.v/x.h:1),ok=x.v>=x.h;return`<li class="${ok?'ok':''}">${ok?'✓':'○'} ${x.ad} <span style="color:#64748b">${x.h>=1e5?'%'+Math.floor(p*100):`${f(Math.min(x.v,x.h))}/${f(x.h)}`}</span><i><u style="width:${p*100}%"></u></i></li>`}).join('')}</ul>`;
