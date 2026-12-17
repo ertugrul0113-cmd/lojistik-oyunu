@@ -264,7 +264,7 @@ Oyuncu: "ithal tomruk saçma, bir bedelle tomruğu istediğin kadar alabiliyorsu
 - Zararlı ay vergi yok, zarar S.vergiDevir'e eklenir, sonraki kârdan düşülür (vergiKapat). Ay içinde tahmin muhasebe ve kasa penceresinde.
 - ZOR OYUN: zorlaştırır. Bot 150 gün: Bölge 44., Ulusal 96. (vergisiz 89.), sunta 115. (87.), 150. gün kasa ₺4,6M (₺10M).
 
-### v4.7 Oyuncu notları (game_patch52, tesis_patch27, v50_notlar.js, v40_surukle.js)
+### v4.7 Oyuncu notları (game_patch52, tesis_patch27, v50_notlar.js, v40_surukle.js; main'de, yayında 2026-12-17)
 - "＋ N büyütme hazır" çipi sağdaki yazılara biniyordu: büyütme ve ihale çipleri artık hız düğmelerinin solunda (#hizK içinde, yerles()). v40 hız satırı tıklaması yalnız button[data-h] dinler (yoksa çipe dokunmak CORE.carpan'ı NaN yapıyordu).
 - İhale teklif verildikten sonra çip ("📋 Sonuç N dk") dokununca kart açar: teklif, palet ve toplam, şans, sonuca kalan, teminat uyarısı (ihGor).
 - Tesiste bant seviyesi: sağ panelde "⚙️ Bant N ＋" (hazırsa yeşil), ana binanın üstünde ve içeride dokunulur "3 Üretim bandı" etiketi (hazırsa ＋ yanıp söner); bant kartını açar (goStep(2)), yükselt düğmesi orada.
