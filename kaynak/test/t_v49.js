@@ -21,4 +21,7 @@ log('teminat süre dolar',await p.evaluate(()=>{const S=CORE.S(),o=S.siparisler.
 await p.evaluate(()=>goScr('yonetim'));await p.waitForTimeout(600);
 log('muhasebe',await p.evaluate(()=>{const t=document.querySelector('#scrB').innerText;return [/haftalık ödeme/.test(t),/SGK primleri/.test(t),/gelir vergisi/.test(t)]}));
 log('kasaPop',await p.evaluate(()=>/Haftalık ödeme/.test(CORE.kasaPop())));
+log('vergi',await p.evaluate(()=>{const S=CORE.S();S.kasa=5e6;const d=Z.d;S.ist[d]=S.ist[d]||{gel:{},gid:{}};S.ist[d].gel.satis=(S.ist[d].gel.satis||0)+400000;const k=CORE.bankaKalemleri().find(x=>x[2]==='vergi');
+ let gun=d;while(gun%30!==0){gun++}const k0=S.kasa;Z.d=gun+1;CORE.yeniGun();const g=S.gecmis.find(x=>/Kurumlar vergisi/.test(x.t));return [!!k,k&&k[1],!!g,g&&g.m,S.vergiDevir||0]}));
+log('zarar devri',await p.evaluate(()=>{const S=CORE.S();const d=Z.d;S.ist[d]=S.ist[d]||{gel:{},gid:{}};S.ist[d].gid.maas=(S.ist[d].gid.maas||0)+5e6;Z.d=d+30;CORE.yeniGun();return S.vergiDevir>0}));
 log('hatalar',errs);await b.close()})();
