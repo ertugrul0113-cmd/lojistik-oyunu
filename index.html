@@ -2284,7 +2284,7 @@ const SCR={
  terminal:['Terminal','Gar, havalimanı ve liman · Tekirdağ',()=>CORE.hazir?CORE.termHTML():''],
  banka:['Banka','Kredi, mevduat, döviz ve çekler',()=>CORE.hazir?CORE.bankaHTML()+CORE.dovizHTML():''],
  ayarlar:['Ayarlar','Bu cihazda saklanır',()=>T('Grafik kalitesi',`<div class="seg" data-k="q">${['Düşük','Orta','Yüksek'].map((t,i)=>`<button data-v="${i}" class="${SET.q===i?'on':''}">${t}</button>`).join('')}</div><p>Düşükte gölgeler kapanır, pil daha az biter, telefon daha az ısınır.</p>`)+
-  T('Ses, titreşim ve ipuçları',[['ses','Ses efektleri'],['tit','Titreşim'],['ipucu','Genel müdür ipuçları'],['test','Test hızı düğmeleri (10×, 20×, 30×)']].map(([k,t])=>`<div class="sw">${t}<button data-k="${k}" aria-pressed="${SET[k]}" aria-label="${t}"></button></div>`).join(''))+
+  T('Ses, titreşim ve ipuçları',[['ses','Ses efektleri'],['tit','Titreşim'],['ipucu','Genel müdür ipuçları'],['test','Test hızı düğmeleri (10×, 20×, 30×)']].map(([k,t])=>`<div class="sw">${t}<button data-k="${k}" aria-pressed="${SET[k]}" aria-label="${t}"></button></div>`).join('')+'<button class="btn sec" data-f="sesDene" type="button">🔊 Sesi dene</button><p id="sesDurum">Ses gelmiyorsa buna dokun: ses açılır ve durumu yazılır.</p>')+
   T('Yazı boyutu',`<div class="seg" data-k="big"><button data-v="0" class="${SET.big?'':'on'}">Normal</button><button data-v="1" class="${SET.big?'on':''}">Büyük</button></div>`)+
   T('Dokunmatik hareketler','<dl class="gest"><dt>Tek parmak sürükle</dt><dd>Haritayı kaydır</dd><dt>İki parmak</dt><dd>Döndür ve yakınlaştır</dd><dt>Dokun</dt><dd>Seç, sağda kart açılır</dd><dt>Çift dokun</dt><dd>Oraya yakınlaş</dd><dt>Boşluğa dokun</dt><dd>Kartı kapat</dd></dl>','wide')+T('Kayıt','<p>Oyun bu cihazda otomatik kaydedilir.</p><button class="btn sec" data-f="sifirla">Yeni oyun (kaydı sil)</button>')],
  bild:['Bildirimler','Son gelenler',()=>`<div class="tile wide"><div class="nl">${LOG.length?LOG.map(n=>`<div class="nt${n.u?' urg':''}"><i></i><b>${n.t}</b><span></span><small>${n.s}</small></div>`).join(''):'<p>Henüz bildirim yok.</p>'}</div></div>`]};
@@ -2813,7 +2813,7 @@ window.oyunKutla=kutla;window.oyunUcur=ucur;
 const HZ={atla:null};
 function hizKur(){if(document.getElementById('hizK'))return;const w=document.createElement('div');w.id='hizK';
  w.innerHTML=`<button data-h="1" aria-label="Normal hız">1×</button><button data-h="3" aria-label="Üç kat hız">3×</button><button class="atla" data-h="atla" aria-label="Sonraki olaya kadar hızlı ilerle">⏩ Atla</button>`;
- document.body.appendChild(w);w.onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
+ document.body.appendChild(w);w.onclick=e=>{const b=e.target.closest('button[data-h]');if(!b)return;const h=b.dataset.h;
   if(h==='atla'){if(HZ.atla)atlaBitir('durduruldu');else atlaBasla();return}
   atlaBitir();CORE.carpan=+h;SET.hiz=+h;saveSet();hizYaz();toast(h==='1'?'Normal hız':'Zaman 3 kat hızlı: giderler ve süreler de oyun saatine göre işler')};
  hizYaz();testHizGoster()}
@@ -3250,6 +3250,10 @@ body.tesis #gorK{left:calc(12px + env(safe-area-inset-left))}
 #buyC{position:fixed;z-index:59;right:max(10px,env(safe-area-inset-right));bottom:calc(max(32px,calc(env(safe-area-inset-bottom) + 26px)) + 112px);border:0;border-radius:999px;background:#059669;color:#fff;font:700 13px/1 Rubik,sans-serif;padding:9px 13px;box-shadow:0 6px 18px #05966955;cursor:pointer;animation:${RMo?'none':'bNab 2.4s ease-in-out infinite'}}
 @keyframes bNab{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @media (max-height:430px){#buyC{bottom:calc(max(18px,calc(env(safe-area-inset-bottom) + 14px)) + 116px);font-size:12px;padding:7px 11px}}
+#hizK #buyC,#hizK #ihC{position:static;min-width:0;padding:10px 12px;font:700 13px/1 Rubik,sans-serif;white-space:nowrap}#hizK #buyC{background:#059669}#hizK #ihC{background:#7c3aed}
+@media (max-height:430px){#hizK #buyC,#hizK #ihC{padding:8px 10px;font-size:12px}}
+#ihK .ihS{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}#ihK .ihS div{background:#f5f3ff;border-radius:10px;padding:6px 8px;font-size:12px;color:#475569}#ihK .ihS b{display:block;color:#1e1b4b;font-size:14px}
+#sesDurum{font-size:12px;color:#475569;margin:6px 0 0}
 #buyP{position:fixed;inset:0;z-index:92;background:#0006;display:flex;justify-content:flex-end}
 #buyP>div{width:min(560px,100vw);height:100%;background:#f6f7f9;overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 20px 14px;box-sizing:border-box;animation:${RMo?'none':'bpGir .25s ease-out'}}
 @keyframes bpGir{from{transform:translateX(40px);opacity:0}}
@@ -3283,15 +3287,29 @@ body.tesis #gorK{left:calc(12px + env(safe-area-inset-left))}
 @media (max-height:430px){#ihK{padding:9px 11px}#ihK p{font-size:12px;margin-bottom:6px}#ihC{top:calc(max(8px,env(safe-area-inset-top)) + 52px)}}
 `;document.head.appendChild(css);
 
-/* ---------- ses: iPhone'da açılması ---------- */
-let sesAcildi=false;
-function sesAc(){if(sesAcildi)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- // sessiz modda da çalsın: kısa sessiz bir <audio> çalmak iOS ses oturumunu 'playback' yapar
- try{const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');a.playsInline=true;a.volume=0.01;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
- try{const AC=window.__oyunAC&&window.__oyunAC();if(AC&&AC.state!=='running')AC.resume().then(()=>{sesAcildi=AC.state==='running'}).catch(()=>{});else if(AC)sesAcildi=true}catch(e){}}
-['touchend','click','keydown','pointerup'].forEach(e=>addEventListener(e,sesAc,{passive:true,capture:true}));
-// tesis iframe'indeki dokunuşlar da sesi açsın
-setInterval(()=>{const fr=document.getElementById('tesisF');try{const w=fr&&fr.contentWindow;if(w&&!w.__sesBag){w.__sesBag=1;['touchend','click','pointerup'].forEach(e=>w.addEventListener(e,sesAc,{passive:true,capture:true}))}}catch(e){}},1000);
+/* ---------- ses: iPhone'da açılması (v4.7: her dokunuşta yeniden dener) ---------- */
+// iOS 17+: ses oturumu 'playback' olursa sessiz düğmesi açıkken de çalar; AudioContext kurulmadan önce ayarlanmalı
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+// 0,3 sn gerçek sessizlik (eski kısa dosyada hiç örnek yoktu, iOS çalmıyordu)
+const SESSIZ=(()=>{try{const n=2400,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+ for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}catch(e){return null}})();
+let sesEl=null,sesElOk=false;
+function sesAc(){if(window.SET&&SET.ses===false)return;
+ if(SESSIZ&&!sesElOk){try{if(!sesEl){sesEl=document.createElement('audio');sesEl.src=SESSIZ;sesEl.setAttribute('playsinline','');sesEl.preload='auto'}const pr=sesEl.play();if(pr&&pr.then)pr.then(()=>{sesElOk=true}).catch(()=>{});else sesElOk=true}catch(e){}}
+ let AC=null;try{AC=window.__oyunAC&&window.__oyunAC()}catch(e){}if(!AC)return;
+ if(AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+  // eski iOS kilidi: dokunuşun içinde boş bir tampon çal
+  try{const b=AC.createBuffer(1,1,22050),sr=AC.createBufferSource();sr.buffer=b;sr.connect(AC.destination);sr.start(0)}catch(e){}}}
+['touchstart','touchend','click','keydown','pointerup'].forEach(e=>addEventListener(e,sesAc,{passive:true,capture:true}));
+// arka plandan dönünce ses yeniden açılmalı: sonraki dokunuş açar
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sesElOk=false});
+// tesis iframe'indeki dokunuşlar da sesi açsın (oyun tesiste başlıyor)
+setInterval(()=>{const fr=document.getElementById('tesisF');try{const w=fr&&fr.contentWindow;if(w&&!w.__sesBag){w.__sesBag=1;['touchstart','touchend','click','pointerup'].forEach(e=>w.addEventListener(e,sesAc,{passive:true,capture:true}))}}catch(e){}},1000);
+// Ayarlar > Sesi dene: sesi açar, çalar ve durumu yazar
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-f=sesDene]');if(!b)return;e.stopPropagation();sesAc();
+ setTimeout(()=>{let AC=null;try{AC=window.__oyunAC&&window.__oyunAC()}catch(x){}const st=AC?AC.state:'yok';try{window.oyunSes&&window.oyunSes('kutla')}catch(x){}
+  const d=document.getElementById('sesDurum');if(d)d.textContent=window.SET&&SET.ses===false?'Ses efektleri kapalı: yukarıdan aç.':st==='running'?'Ses motoru çalışıyor. Duymuyorsan telefonun ses seviyesini ve yandaki sessiz düğmesini kontrol et.':`Ses motoru açılamadı (${st}). Ekrana bir kez daha dokunup yeniden dene.`},250)},true);
 window.oyunSesAc=sesAc;
 
 /* ---------- Büyüt paneli ---------- */
@@ -3333,8 +3351,10 @@ window.buyutAc=panelAcB;
 // menüde düğme
 {const r=$('#rail'),ref=r&&r.querySelector('button[data-s=terminal]');if(r&&ref){const b=document.createElement('button');b.className='buyR';b.type='button';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>Büyüt<span class="bR" hidden></span>';b.onclick=panelAcB;r.insertBefore(b,ref)}}
 const chip=document.createElement('button');chip.id='buyC';chip.type='button';chip.hidden=true;chip.onclick=panelAcB;document.body.appendChild(chip);
+// v4.7: çipler sağdaki yazıların üstüne binmesin diye hız düğmelerinin soluna yerleşir
+function yerles(el){const h=$('#hizK');if(h&&el&&el.parentNode!==h)h.insertBefore(el,h.firstChild);else if(!h&&el&&!el.parentNode)document.body.appendChild(el)}
 let sonSay=-1;function rozet(){if(!C.hazir)return;const n=hazirSay(),r=$('#rail .bR');if(r){r.hidden=!n;r.textContent=n}
- chip.hidden=!n||!!$('#buyP')||!!$('#scr:not([hidden])');chip.textContent=`＋ ${n} büyütme hazır`;
+ chip.hidden=!n||!!$('#buyP')||!!$('#scr:not([hidden])');chip.textContent=`＋ ${n} Büyüt`;chip.title=`${n} büyütme hazır`;yerles(chip);
  if(sonSay>=0&&n>sonSay){try{window.toast&&toast('Yeni büyütme hazır: menüde ＋ Büyüt')}catch(e){}ses('gorev')}sonSay=n;if($('#buyP'))panelCiz()}
 setInterval(rozet,2000);
 
@@ -3350,17 +3370,25 @@ function rehber(){const S=C.S(),A=C.AYAR.terminal,SL=C.sehirListe(),ad=k=>(SL.fi
  ${hz.length?`<div class="hz">${hz.join('')}</div>`:ac('gar')||ac('hava')?`<small class="m">Şu an bu şehirlerde açık sipariş yok. Mavi olanlarda sipariş vardır.</small>`:''}
  ${kapali.length?`<small class="m">🔒 ${kapali.join(' · ')}</small>`:''}</details>`}
 
-/* ---------- ihale kartı ---------- */
-let ihKuc=false,ihId=0;
+/* ---------- ihale kartı (v4.7: teklif verdikten sonra da açılır) ---------- */
+let ihKuc=false,ihId=0,ihGor=false;
+function ihChip(t){let Ch=$('#ihC');if(!Ch){Ch=document.createElement('button');Ch.id='ihC';Ch.type='button';Ch.onclick=()=>{ihKuc=false;ihGor=true;ihCiz()}}Ch.textContent=t;yerles(Ch);return Ch}
+function ihKart(){let K=$('#ihK');if(K)return K;K=document.createElement('div');K.id='ihK';K.setAttribute('role','dialog');document.body.appendChild(K);
+ K.addEventListener('click',e=>{const b=e.target.closest('[data-ih]');if(!b)return;e.preventDefault();const a=b.dataset.ih;
+  if(a==='kuc'){ihKuc=true;ihGor=false;ihCiz();return}if(a==='gec'){C.ihaleGec();K.remove();return}if(C.ihaleTeklif(+a)){ses('para');ihGor=false;ihCiz()}});return K}
 function ihCiz(){const x=C.hazir&&C.ihale?C.ihale():null;let K=$('#ihK'),Ch=$('#ihC');
  if(!x){K&&K.remove();Ch&&Ch.remove();return}
- if(x.id!==ihId){ihId=x.id;ihKuc=false}
- const dk=Math.max(0,Math.ceil(x.kalan));
- if(x.durum==='teklif'){K&&K.remove();if(!Ch){Ch=document.createElement('button');Ch.id='ihC';document.body.appendChild(Ch);Ch.onclick=()=>{ihKuc=false;ihCiz()}}Ch.textContent=`📋 İhale sonucu ${dk} dk`;return}
- if(ihKuc||$('#yolK')||$('#buyP')){K&&K.remove();if(!Ch){Ch=document.createElement('button');Ch.id='ihC';document.body.appendChild(Ch);Ch.onclick=()=>{ihKuc=false;ihCiz()}}Ch.textContent=`📋 İhale · ${dk} dk`;return}
- Ch&&Ch.remove();
+ if(x.id!==ihId){ihId=x.id;ihKuc=false;ihGor=false}
+ const dk=Math.max(0,Math.ceil(x.kalan)),engel=$('#yolK')||$('#buyP');
+ if(x.durum==='teklif'){
+  if(!ihGor||engel){K&&K.remove();ihChip(`📋 Sonuç ${dk} dk`);return}
+  Ch&&Ch.remove();K=ihKart();const s_=x.sec_[x.sec]||x.sec_[1],top=s_.fiyat*x.adet;
+  K.innerHTML=`<h4><span>📋 İhale · ${x.kim}</span><button data-ih="kuc">Kapat</button></h4><p><b>${x.n}</b>: ${x.adet} palet kereste, teslim ${x.gun} gün içinde. Teklifin zarfta, sonuç <b>${dk} oyun dk</b> sonra açıklanır.</p>
+  <div class="ihS"><div>Teklifin<b>${s_.ad}</b></div><div>Palet · toplam<b>₺${f(s_.fiyat)}</b>₺${f(top)}</div><div>Kazanma şansı<b>%${Math.round((x.sans!=null?x.sans:s_.sans)*100)}</b></div></div>
+  <div class="z"><div style="width:${Math.min(100,dk/C.AYAR.ihale.sonuc*100)}%"></div></div><small>Kazanırsan %${Math.round(x.teminat*100)} kesin teminat (~₺${f(top*x.teminat)}) o an kasadan çekilir: kasada bulundur, yoksa ihale düşer ve itibar −2. Sipariş bitince teminat geri gelir. Dosya bedeli ₺${f(x.dosya)} ödendi.</small>`;return}
+ if(ihKuc||engel){K&&K.remove();ihChip(`📋 İhale ${dk} dk`);return}
+ Ch&&Ch.remove();K=ihKart();
  const tut=x.sec_[1].fiyat*x.adet;
- if(!K){K=document.createElement('div');K.id='ihK';K.setAttribute('role','dialog');document.body.appendChild(K);K.addEventListener('click',e=>{const b=e.target.closest('[data-ih]');if(!b)return;const a=b.dataset.ih;if(a==='kuc'){ihKuc=true;ihCiz();return}if(a==='gec'){C.ihaleGec();K.remove();return}if(C.ihaleTeklif(+a)){ses('para');K.remove();ihCiz()}})}
  K.innerHTML=`<h4><span>📋 İhale · ${x.kim}</span><button data-ih="kuc">Sonra bak</button></h4><p><b>${x.n}</b>: ${x.adet} palet kereste, teslim ${x.gun} gün içinde. Kazanırsan sipariş olur; %${Math.round(x.teminat*100)} kesin teminat (~₺${f(tut*x.teminat)}) yatırılır, bitirirsen geri gelir, bitiremezsen yanar. Dosya bedeli ₺${f(x.dosya)}.</p>
  <div class="s">${x.sec_.map((s,i)=>`<button data-ih="${i}"><b>${s.ad}</b>palet ₺${f(s.fiyat)}<br>toplam ₺${f(s.fiyat*x.adet)}<br>kazanma <em>%${Math.round(s.sans*100)}</em></button>`).join('')}</div>
  <div class="z"><div style="width:${Math.min(100,dk/C.AYAR.ihale.karar*100)}%"></div></div><small>Teklif için ${dk} oyun dk · şans itibarına ve rakiplerin gücüne bağlı · <a href="#" data-ih="gec" style="color:#64748b">bu ihaleye girme</a></small>`}

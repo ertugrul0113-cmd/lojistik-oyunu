@@ -98,7 +98,7 @@ window.oyunKutla=kutla;window.oyunUcur=ucur;
 const HZ={atla:null};
 function hizKur(){if(document.getElementById('hizK'))return;const w=document.createElement('div');w.id='hizK';
  w.innerHTML=`<button data-h="1" aria-label="Normal hız">1×</button><button data-h="3" aria-label="Üç kat hız">3×</button><button class="atla" data-h="atla" aria-label="Sonraki olaya kadar hızlı ilerle">⏩ Atla</button>`;
- document.body.appendChild(w);w.onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;
+ document.body.appendChild(w);w.onclick=e=>{const b=e.target.closest('button[data-h]');if(!b)return;const h=b.dataset.h;
   if(h==='atla'){if(HZ.atla)atlaBitir('durduruldu');else atlaBasla();return}
   atlaBitir();CORE.carpan=+h;SET.hiz=+h;saveSet();hizYaz();toast(h==='1'?'Normal hız':'Zaman 3 kat hızlı: giderler ve süreler de oyun saatine göre işler')};
  hizYaz();testHizGoster()}

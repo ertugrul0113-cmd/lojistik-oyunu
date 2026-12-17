@@ -111,6 +111,7 @@ body.oyun #flow{display:none!important}
 #yan #bar button{color:#16191d!important;background:#eceef1!important}#yan #bar button.main{color:#fff!important;background:#e3141b!important}
 @media (max-height:430px){#top{top:max(10px,env(safe-area-inset-top))!important;gap:5px!important}#top>div,#top>button{min-height:40px;padding:5px 10px!important;border-radius:9px}#top span{font-size:9px}#top b{font-size:12px!important}#card,#flow{top:58px!important;max-height:calc(100% - 58px - 44px)!important}}
 </style><style>#card .pbar{height:8px;border-radius:4px;background:#0001;overflow:hidden;margin:4px 0 6px}#card .pbar i{display:block;height:100%;border-radius:4px}#card p.kil{font-size:12px;color:#7a5b00;background:#fff6dc;border-radius:8px;padding:6px 8px}#card p.warn0{font-size:12px;color:#555;background:#f3f5f7;border-radius:8px;padding:6px 8px}</style>
+<style>.lbl.lbtL{pointer-events:auto;cursor:pointer}.lbl.lbtL .lbtP{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#94a3b8;color:#fff;font:800 14px/1 sans-serif;margin-inline-start:6px;vertical-align:middle}.lbl.lbtL.hz .lbtP{background:#059669;animation:lbtN 1.6s ease-in-out infinite}.lbl.lbtL.son .lbtP{display:none}@keyframes lbtN{50%{transform:scale(1.25)}}@media (prefers-reduced-motion:reduce){.lbl.lbtL.hz .lbtP{animation:none}}#bar button.bantB{background:#eef2ff!important;color:#3730a3!important}#bar button.bantB.hz{background:#059669!important;color:#fff!important}</style>
 </head><body>
 <div id="stage"></div>
 <div id="labels"></div>
@@ -817,7 +818,13 @@ addLabel(OUT,'<b>M</b>Mazot tankı<small id="lmz">—</small><span class="gb"><i
 const oIn=[addLabel(OUT,'<b>2</b>Hammadde',v=>v.set(-12,2.4,3.6)),addLabel(OUT,'<b>3</b>Bant 1',v=>v.set(-8.5,2.6,0)),addLabel(OUT,'<b>4</b>Paletleme',v=>v.set(-1.6,1.9,0)),addLabel(OUT,'<b>5</b>Depo rafları',v=>v.set(8,4.4,.6))];
 addLabel(INS,'<b>1</b>Kabul rampası<small>Tomruk boşaltılıyor</small>',v=>v.set(-8,3.9,-1.5));
 addLabel(INS,'<b>2</b>'+(P?'Besleme alanı':'Hammadde alanı')+'<small id="li2">48 ton tomruk</small>',v=>v.set(-5.5,2.8,-5.6));
-addLabel(INS,'<b>3</b>Bant 1 · testere<small>3 işçi · 20 kereste/sa</small>',v=>v.set(-1.5,3.7,BZ));
+addLabel(INS,P?'<b>3</b>Bant 1 · testere<small class="lbtY">—</small><i class="lbtP">＋</i>':'<b>3</b>Bant 1 · testere<small>3 işçi · 20 kereste/sa</small>',v=>v.set(-1.5,3.7,BZ)).el.classList.add('lbtL');
+if(P)addLabel(OUT,'<b>3</b>Üretim bandı<small class="lbtY">—</small><i class="lbtP">＋</i>',v=>v.set(-4,9.2,1.5)).el.classList.add('lbtL');
+function bantDurum(){const S=P.S(),A=P.AYAR,n=S.bantSv||1,L=A.bantSv[n],ok=!!L&&P.hedefListe(L.hedef).tamam;return{n,max:A.bantSv.length,palet:A.bantPaletVardiya,L,ok,para:ok&&S.kasa>=L.fiyat}}
+function bantBtnYaz(){if(!P)return'';const b=bantDurum();return b.L?`⚙️ Bant ${b.n} ＋`:`⚙️ Bant ${b.n}`}
+function bantAc(){goStep(2)}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.lbtL');if(el&&P){e.stopPropagation();bantAc()}},true);
+setInterval(()=>{if(!P||!P.S)return;const b=bantDurum(),t=`Seviye ${b.n}/${b.max} · ${b.palet} palet/vardiya${b.L?(b.ok?' · yükselt hazır':' · sonraki kilitli'):''}`;document.querySelectorAll('.lbtY').forEach(x=>x.textContent=t);document.querySelectorAll('.lbtL').forEach(x=>{x.classList.toggle('hz',b.ok);x.classList.toggle('son',!b.L)});document.querySelectorAll('#bar .bantB').forEach(x=>{x.textContent=bantBtnYaz();x.classList.toggle('hz',b.ok)})},1000);
 addLabel(INS,'<b>4</b>Paletleme<small id="li4">0/5 kat</small>',v=>v.set(PX,2.2,BZ-.3));
 addLabel(INS,'<b>5</b>Depo<small>5 koridor · A–E</small>',v=>v.set(12.4,3.4,-1.5));
 addLabel(INS,'<b>✓</b>Ürün bulundu<small>D-02-03 · kereste palet</small>',v=>v.set(FX,FY+1.1,FZ));
@@ -872,8 +879,8 @@ function makineyeGit(){iceGir(()=>{const p=saw.getWorldPosition(new THREE.Vector
 // depo içinde arka duvardaki yükleme rampaları
 function rampaBak(){depoBak=false;buildBar();markFlow(6);showCard(-1);fly([DX1-9.5,3,-.9],[DX1,2.6,-.9],1.4)}
 function buildBar(){const bar=$('#bar');
- const btns=mode==='out'&&P?[['Enerji ve mazot',()=>goRes('en')],['Fabrikaya gir',()=>iceGir(),'main']]:mode==='out'?[['Genel',()=>{markFlow(-1);showCard(-1);if(roofOpen)setRoof(false);fly(...VIEWS.out.genel,1.4)}],...(P?[['Hammadde',()=>goStep(1)],['Mal çıkışı',()=>goStep(5)],['Kontrol paneli',()=>parent.panelAc&&parent.panelAc('akis')]]:[['Enerji',()=>goRes('en')],['Su',()=>goRes('su')],['Şarj',goSJ]]),['Üretim makinesi',makineyeGit],['Depo içine gir',()=>iceGir(()=>{depoBak=true;goStep(4);buildBar()})],[GORAD[GOR],gorDegis],['Fabrikaya gir',()=>iceGir(),'main']]
- :[depoBak?['Yükleme rampaları',rampaBak]:['Depo içine gir',()=>{depoBak=true;goStep(4);buildBar()}],['Dışarı çık',()=>{showCard(-1);markFlow(-1);switchTo('out')},'main']];
+ const btns=mode==='out'&&P?[[bantBtnYaz(),()=>bantAc(),'bantB'],['Enerji ve mazot',()=>goRes('en')],['Fabrikaya gir',()=>iceGir(),'main']]:mode==='out'?[['Genel',()=>{markFlow(-1);showCard(-1);if(roofOpen)setRoof(false);fly(...VIEWS.out.genel,1.4)}],...(P?[['Hammadde',()=>goStep(1)],['Mal çıkışı',()=>goStep(5)],['Kontrol paneli',()=>parent.panelAc&&parent.panelAc('akis')]]:[['Enerji',()=>goRes('en')],['Su',()=>goRes('su')],['Şarj',goSJ]]),['Üretim makinesi',makineyeGit],['Depo içine gir',()=>iceGir(()=>{depoBak=true;goStep(4);buildBar()})],[GORAD[GOR],gorDegis],['Fabrikaya gir',()=>iceGir(),'main']]
+ :[...(P?[[bantBtnYaz(),()=>bantAc(),'bantB']]:[]),depoBak?['Yükleme rampaları',rampaBak]:['Depo içine gir',()=>{depoBak=true;goStep(4);buildBar()}],['Dışarı çık',()=>{showCard(-1);markFlow(-1);switchTo('out')},'main']];
  bar.innerHTML='';btns.forEach(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;bar.appendChild(b)})}
 // tap to select
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;

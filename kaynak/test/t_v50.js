@@ -1,0 +1,24 @@
+// v4.7: ihale çipi teklif sonrası kart açar, çipler hız satırında (dokununca hız bozulmaz), tesiste bant ＋ düğmesi, Ayarlar > Sesi dene
+const {chromium}=require('playwright');const fs=require('fs');const O=require('os').tmpdir()+'/v50_';
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack));
+await c.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/build/three.min.js'),contentType:'text/javascript'}));
+await c.route('**/OrbitControls.js',r=>r.fulfill({body:fs.readFileSync('t3/node_modules/three/examples/js/controls/OrbitControls.js'),contentType:'text/javascript'}));
+await c.route('https://fonts.**',r=>r.abort());
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);await p.tap('#yeni button');await p.waitForTimeout(4000);
+await p.evaluate(()=>{const S=CORE.S();S.kasa=5e6;S.teslimSayisi=80;S.paletTeslim=800;
+ S.ihale={id:9,k:'bursa',n:'Bursa',kim:'Belediye fen işleri',adet:25,birim:2600,t0:CORE.T(),son:CORE.T()+45,gun:6,durum:'acik',sec:-1};});
+await p.waitForTimeout(2500);
+await p.screenshot({path:O+'t1.png'});console.log('t1',await p.evaluate(()=>[CORE.T(),JSON.stringify(CORE.S().ihale)]));
+console.log(await p.evaluate(()=>JSON.stringify([CORE.ihale(),window.DBG])));await p.evaluate(()=>CORE.ihaleTeklif(1));await p.waitForTimeout(1200);
+await p.screenshot({path:O+'t2.png'});console.log('t2',await p.evaluate(()=>[CORE.T(),JSON.stringify(CORE.S().ihale)]));
+await p.tap('#ihC');await p.waitForTimeout(1000);
+await p.screenshot({path:O+'t3.png'});console.log('t3',await p.evaluate(()=>[CORE.T(),JSON.stringify(CORE.S().ihale)]));
+await p.evaluate(()=>document.querySelector('#ihK [data-ih=kuc]').click());await p.waitForTimeout(800);
+const fr=p.frame({url:/tesis/});console.log('bar',await fr.evaluate(()=>[...document.querySelectorAll('#bar button')].map(b=>b.textContent)));
+await fr.evaluate(()=>document.querySelector('#bar .bantB').click());await p.waitForTimeout(2500);
+await p.screenshot({path:O+'t4.png'});console.log('t4',await p.evaluate(()=>[CORE.T(),JSON.stringify(CORE.S().ihale)]));
+await p.evaluate(()=>goScr('harita'));await p.waitForTimeout(1500);await p.screenshot({path:O+'t5.png'});console.log('t5',await p.evaluate(()=>[CORE.T(),JSON.stringify(CORE.S().ihale)]));
+await p.evaluate(()=>goScr('ayarlar'));await p.waitForTimeout(800);await p.tap('[data-f=sesDene]');await p.waitForTimeout(600);
+console.log(await p.evaluate(()=>document.getElementById('sesDurum').textContent));
+console.log(errs);await b.close()})();
