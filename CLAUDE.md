@@ -271,7 +271,7 @@ Oyuncu: "ithal tomruk saçma, bir bedelle tomruğu istediğin kadar alabiliyorsu
 - Ses: navigator.audioSession 'playback' yüklemede, gerçek örnekli sessiz wav, her dokunuşta (touchstart dahil, iframe'de de) AC.resume + boş tampon; arka plandan dönünce yeniden. Ayarlar > "🔊 Sesi dene" motor durumunu yazar (running ise sorun telefonun sessiz düğmesi/ses seviyesi). Cihazda denenmedi.
 - Oyunu kolaylaştırmaz: yalnız görünürlük ve hata düzeltmesi.
 
-### v4.8 Hız düzeltmesi (game_patch53; dalda 2026-12-17)
+### v4.8 Hız düzeltmesi (game_patch53; main'de, yayında 2026-12-17)
 - Oyuncu: "hızlandırıyorum ama zaman azalmıyor". Haritadaki frame() oyun saatine kare başına en çok 0,05 sn ekliyordu; 20 fps altında (tesis + harita birlikte çizilirken telefonda) saat ayarlanan hızdan yavaştı (11 fps'te 1× 0,21–0,27 oyun dk/sn, olması gereken 0,40). Artık saat gdt (gerçek süre, kare başına en çok 1 sn) ile ilerler; animasyonlar dt (0,05) ile. Ölçüm sonrası 1× 0,40, 3× 1,20, Atla 12 oyun dk/sn.
 - Çek vadesi oyun günüyle işler (1× hızda 1 gün ≈ 1 gerçek saat), oyun kapalıyken durur; Atla her yeni günde durur.
 - Oyunu kolaylaştırmaz: hız ayarlanan hız olur.
