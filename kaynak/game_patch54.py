@@ -1,3 +1,4 @@
+# v4.9.2: deneme için oyun açılınca Bant 1B ücretsiz kurulur (S.bant2Ver, bir kez; oyuncu "hedef koyma, şimdi kullanmak istiyorum").
 # v4.9.1 DENEME AYARI (oyuncu: "şimdilik koy deneme yapacağım"): kilit yok, kurulum ₺400.000, ekip ₺120.000/ay. Oyunu kolaylaştırır; denemeden sonra
 # fiyat ve kilit yeniden ayarlanacak. İlk ayar: Ulusal + Bant 1 seviye 3 + ₺45M satış, ₺14M, ₺190k/ay.
 # v4.9 İkinci kereste bandı (Bant 1B): oyuncu "bir bant daha koy" dedi, ikinci kereste bandını seçti.
@@ -19,6 +20,7 @@ R(" function hedefListe(H){", " function yerliMaxN(){return AYAR.yerliMax+(S&&S.
 R("  if(H.sunta)r.push(", "  if(H.bantSv)r.push({ad:`Bant 1 seviye ${H.bantSv} olsun`,v:S.bantSv||1,h:H.bantSv});\n  if(H.sunta)r.push(")
 # üretim: Bant 1 ile aynı besleme alanı, talaş, depo
 R("   {const a=depoAylik();if(a)pl('kira'", r"""   // ikinci kereste bandı (Bant 1B): aynı besleme alanından, aynı depoya
+   if(!S.bant2Ver){S.bant2Ver=1;if(!S.bant2){S.bant2=1;S.prog2=0;msg('Deneme: ikinci kereste bandı (Bant 1B) kuruldu, ücretsiz. Fabrikanın içinde Bant 1’in yanında.');emit('bant',S.bant)}}
    if(S.bant2){const U=AYAR.bant2;let b2=S.bant2Dur?'durdu':!vard?'vardiya':depoTop()>=AYAR.depoKap?'dolu':S.besleme<AYAR.tomrukPalet?((S.tomruk<AYAR.tomrukPalet&&!S.aktarim)?'tomruk':'besleme'):'calisiyor';
     if(b2!==S.bant2B){const e=S.bant2B;S.bant2B=b2;if(e&&e!=='vardiya'&&b2==='tomruk')msg('Bant 1B durdu: tomruk bitti. İki bant tomruğu iki kat hızlı yer.');emit('bant',S.bant)}
     if(b2==='calisiyor'){S.prog2=(S.prog2||0)+dm*U.palet/(8*60)*uretimC(h,t);while(S.prog2>=1&&S.besleme>=AYAR.tomrukPalet&&depoTop()<AYAR.depoKap){S.prog2-=1;S.depo++;S.talas=Math.min(AYAR.sunta.silo,+((S.talas||0)+AYAR.sunta.talasUret).toFixed(2));S.besleme=+(S.besleme-AYAR.tomrukPalet).toFixed(2);S.bugun.uretilen++;S.bugun.uretilen2=(S.bugun.uretilen2||0)+1;{const g=gs(),E=AYAR.enerji;g.ur++;g.tKul+=AYAR.tomrukPalet;sh().ur++;suKullan(E.suPalet)}emit('palet')}}
