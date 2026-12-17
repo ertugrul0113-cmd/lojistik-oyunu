@@ -2181,10 +2181,10 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clie
 /* ---------- loop ---------- */
 let last=performance.now(),gmin=8*60,dayN=1;CORE.zamanBagla(()=>({m:gmin,d:dayN}),(m,d)=>{gmin=m;dayN=d});
 function moveAlong(v,tm){const L=v.cum[v.cum.length-1];v.d+=v.dir*v.sp*tm;if(v.d>=L){v.dir=-1;v.d=L}if(v.d<=0){v.dir=1;v.d=0}const[x,z,a]=at(v,v.d);v.g.position.set(x,v.y,z);v.g.rotation.y=v.dir>0?a:a+Math.PI}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const tm=RM?0:dt;
+function frame(now){const gdt=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.05,gdt);last=now;const tm=RM?0:dt;
  if(anim){const k=Math.min(1,(now-anim.t0)/1100),e=k<.5?4*k*k*k:1-((-2*k+2)**3)/2;controls.target.lerpVectors(anim.ft,anim.tt,e);camera.position.lerpVectors(anim.fp,anim.tp,e);if(k>=1)anim=null}
  controls.update();
- if(CORE.hazir){gmin+=dt*CORE.HIZ*CORE.carpan;if(gmin>=1440){gmin-=1440;dayN++;CORE.yeniGun()}CORE.tick();syncTrips()}$('#clock').textContent=`Gün ${dayN} · ${String(Math.floor(gmin/60)).padStart(2,'0')}:${String(Math.floor(gmin%60)).padStart(2,'0')}`;gunGece(gmin/60);if(tesisGizli()){requestAnimationFrame(frame);return}
+ if(CORE.hazir){gmin+=gdt*CORE.HIZ*CORE.carpan;if(gmin>=1440){gmin-=1440;dayN++;CORE.yeniGun()}CORE.tick();syncTrips()}$('#clock').textContent=`Gün ${dayN} · ${String(Math.floor(gmin/60)).padStart(2,'0')}:${String(Math.floor(gmin%60)).padStart(2,'0')}`;gunGece(gmin/60);if(tesisGizli()){requestAnimationFrame(frame);return}
  if(mode==='w'){controls.target.x=Math.max(-140,Math.min(100,controls.target.x));controls.target.z=Math.max(-45,Math.min(60,controls.target.z));
   wVeh.forEach(v=>moveAlong(v,tm*.3*CORE.carpan));{const p=WX.pl;p.t=(p.t+tm*.025*CORE.carpan)%2;const k=p.t<1?p.t:2-p.t;const cv=CT.DE.curve;const q=cv.getPoint(k),q2=cv.getPoint(Math.min(1,k+.01));p.g.position.copy(q);p.g.lookAt(p.t<1?q2:cv.getPoint(Math.max(0,k-.01)))}
   const dist=camera.position.distanceTo(controls.target);const ps=Math.max(.6,dist/110);CTR.forEach(c=>c.pin.scale.setScalar(ps));
