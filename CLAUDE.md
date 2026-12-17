@@ -276,7 +276,7 @@ Oyuncu: "ithal tomruk saçma, bir bedelle tomruğu istediğin kadar alabiliyorsu
 - Çek vadesi oyun günüyle işler (1× hızda 1 gün ≈ 1 gerçek saat), oyun kapalıyken durur; Atla her yeni günde durur.
 - Oyunu kolaylaştırmaz: hız ayarlanan hız olur.
 
-### v4.9 İkinci kereste bandı (game_patch54, tesis_patch28, v50_notlar.js; dalda 2026-12-17)
+### v4.9 İkinci kereste bandı (game_patch54, tesis_patch28, v50_notlar.js; main'de, yayında 2026-12-17)
 - Oyuncu "bir bant daha koy" dedi, seçeneklerden ikinci kereste bandını seçti. AYAR.bant2 {fiyat 14M, maas 190k, kw 38, palet 28, yerliEk 1, hedef {donem 2, bantSv 3, ciro 45M}}; S.bant2, S.bant2B, S.prog2, S.bant2Dur, S.bugun.uretilen2. Seviyesi yok.
 - Bant 1 ile aynı besleme alanı, tomruk (1,6 t/palet), talaş, depo, vardiya; uretimC uygulanır. Kurulunca yerli tomruk aynı anda 3 tır (yerliMaxN(), eskiden AYAR.yerliMax doğrudan). Hedef satırı H.bantSv. Yönetim kartı bant2HTML (Bandı durdur), YATIRIM.bant2 krediyle, Hedefler satırı, Büyüt panelinde "Bant 1B", yukKW ve haftalık giderde ekip, durum() "1B çalışıyor · ...".
 - Tesis: kırmızı ek salon x −25…−11, z −68…−56 (mobilya ile depo arası), önünde asfalt ve tomruk; alan x −28…−8, z −76…−49 ağaçsız; GROW.key bant2 içerir.
