@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eef1f3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light;--a:#e3141b;--ink:#16191d;--mut:#69717b;--p:rgba(255,255,255,.94);--ln:rgba(22,25,29,.1);--on:#fff;--bg:#eef1f3}
+:root{color-scheme:light;--a:#2563eb;--ink:#16191d;--mut:#69717b;--p:rgba(255,255,255,.94);--ln:rgba(22,25,29,.1);--on:#fff;--bg:#eef1f3}
 body.dark{color-scheme:dark;--a:#35e0ff;--ink:#e9eef5;--mut:#9aa6b8;--p:rgba(12,16,24,.86);--ln:rgba(255,255,255,.1);--on:#04151b;--bg:#07090d}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -110,7 +110,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--a);outline-offset:2
 body.oyun #flow{display:none!important}
 #yan #bar button{color:#16191d!important;background:#eceef1!important}#yan #bar button.main{color:#fff!important;background:#e3141b!important}
 @media (max-height:430px){#top{top:max(10px,env(safe-area-inset-top))!important;gap:5px!important}#top>div,#top>button{min-height:40px;padding:5px 10px!important;border-radius:9px}#top span{font-size:9px}#top b{font-size:12px!important}#card,#flow{top:58px!important;max-height:calc(100% - 58px - 44px)!important}}
-</style></head><body>
+</style><style>#card .pbar{height:8px;border-radius:4px;background:#0001;overflow:hidden;margin:4px 0 6px}#card .pbar i{display:block;height:100%;border-radius:4px}#card p.kil{font-size:12px;color:#7a5b00;background:#fff6dc;border-radius:8px;padding:6px 8px}#card p.warn0{font-size:12px;color:#555;background:#f3f5f7;border-radius:8px;padding:6px 8px}</style>
+</head><body>
 <div id="stage"></div>
 <div id="labels"></div>
 <div id="load">Tesis hazırlanıyor…</div>
@@ -871,7 +872,7 @@ function makineyeGit(){iceGir(()=>{const p=saw.getWorldPosition(new THREE.Vector
 // depo içinde arka duvardaki yükleme rampaları
 function rampaBak(){depoBak=false;buildBar();markFlow(6);showCard(-1);fly([DX1-9.5,3,-.9],[DX1,2.6,-.9],1.4)}
 function buildBar(){const bar=$('#bar');
- const btns=mode==='out'&&P?[['Fabrikaya gir',()=>iceGir(),'main']]:mode==='out'?[['Genel',()=>{markFlow(-1);showCard(-1);if(roofOpen)setRoof(false);fly(...VIEWS.out.genel,1.4)}],...(P?[['Hammadde',()=>goStep(1)],['Mal çıkışı',()=>goStep(5)],['Kontrol paneli',()=>parent.panelAc&&parent.panelAc('akis')]]:[['Enerji',()=>goRes('en')],['Su',()=>goRes('su')],['Şarj',goSJ]]),['Üretim makinesi',makineyeGit],['Depo içine gir',()=>iceGir(()=>{depoBak=true;goStep(4);buildBar()})],[GORAD[GOR],gorDegis],['Fabrikaya gir',()=>iceGir(),'main']]
+ const btns=mode==='out'&&P?[['Enerji ve mazot',()=>goRes('en')],['Fabrikaya gir',()=>iceGir(),'main']]:mode==='out'?[['Genel',()=>{markFlow(-1);showCard(-1);if(roofOpen)setRoof(false);fly(...VIEWS.out.genel,1.4)}],...(P?[['Hammadde',()=>goStep(1)],['Mal çıkışı',()=>goStep(5)],['Kontrol paneli',()=>parent.panelAc&&parent.panelAc('akis')]]:[['Enerji',()=>goRes('en')],['Su',()=>goRes('su')],['Şarj',goSJ]]),['Üretim makinesi',makineyeGit],['Depo içine gir',()=>iceGir(()=>{depoBak=true;goStep(4);buildBar()})],[GORAD[GOR],gorDegis],['Fabrikaya gir',()=>iceGir(),'main']]
  :[depoBak?['Yükleme rampaları',rampaBak]:['Depo içine gir',()=>{depoBak=true;goStep(4);buildBar()}],['Dışarı çık',()=>{showCard(-1);markFlow(-1);switchTo('out')},'main']];
  bar.innerHTML='';btns.forEach(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;bar.appendChild(b)})}
 // tap to select
@@ -973,7 +974,31 @@ function suBody(){const r=atNow(),t=dayTotals(),need=r.wc.kisi+r.wc.testere;
  <h3>Son 24 saat · kesik çizgi harcanan</h3><canvas id="gr" width="440" height="150"></canvas>
  <dl><dt>Bugün şebekeden</dt><dd>${t.w.toFixed(1)} m³</dd><dt>Bu ay su faturası (tahmin)</dt><dd>₺${fmt(t.wbill)}</dd></dl>
  <p>Kereste az su ister. Gıda sektöründe su ihtiyacı yaklaşık 10 kat artar.</p>`}
-function resCard(k){cardK=k;sel=-1;markFlow(-1);const en=k==='en';
+function pTl(n){return'₺'+Math.round(n).toLocaleString('tr-TR')}
+function pEnBody(){const e=P.enerjiAnlik(),b=P.topla(P.gunler(1)),S=P.S(),A=P.AYAR,kw=x=>x.toFixed(x<10&&x%1?1:0).replace('.',',')+' kW';
+ const neden=!e.gunes?'Güneş paneli kurulu değil: elektriğin hepsi şebekeden.':e.pv<=0?'Gece: güneş üretmiyor, hepsi şebekeden.':e.satis>0?`Güneş tüketimden ${kw(e.satis)} fazla: fazlası şebekeye ₺${String(e.satFiyat).replace('.',',')}/kWh satılıyor.`:`Güneş ${kw(e.pv)} üretiyor ama tesis ${kw(e.kw)} çekiyor: fazla yok, satış sıfır. Satış ancak üretim tüketimi geçince olur (bant durunca, vardiya bitince, yazın öğleden sonra). Bu mevsimde tepe ${kw(e.tepe)}.`;
+ const fat=S.fatura.kwh*e.kwhFiyat-(S.fatura.sat||0)*e.satFiyat;
+ return`<div class="big2"><div><small>Tesis çekiyor</small><b>${kw(e.kw)}</b></div><div><small>Güneşten</small><b>${e.gunes?kw(e.pv):'yok'}</b></div><div><small>Şebekeye satılan</small><b>${kw(e.satis)}</b></div></div>
+ <p class="${e.satis>0?'ok':'warn0'}">${neden}</p>
+ <dl>${e.L.map(x=>`<dt>${x[0]}</dt><dd>${x[1]?kw(x[1]):'duruyor'}</dd>`).join('')}<dt>Şebekeden alınan (şu an)</dt><dd>${kw(e.sebeke)}</dd></dl>
+ <h3>Bugün</h3><dl><dt>Harcanan</dt><dd>${Math.round(b.kwh).toLocaleString('tr-TR')} kWh</dd>${e.gunes?`<dt>Güneşten üretilen</dt><dd>${Math.round(b.pv).toLocaleString('tr-TR')} kWh</dd><dt>Şebekeye satılan</dt><dd>${Math.round(b.pvSat).toLocaleString('tr-TR')} kWh</dd>`:''}<dt>Şebekeden alınan</dt><dd>${Math.round(b.sebeke).toLocaleString('tr-TR')} kWh</dd><dt>Bu hafta fatura (şimdiye kadar)</dt><dd>${pTl(fat)}</dd><dt>Elektrik fiyatı</dt><dd>₺${String(e.kwhFiyat).replace('.',',')} / kWh</dd></dl>`}
+function pTank(){const t=P.tankBilgi(),f=x=>Math.round(x).toLocaleString('tr-TR');
+ if(!t.var)return`<h3>Mazot tankı</h3><p>Kurulu değil. Kurulunca seferler mazotu tanktan, toptan %8 ucuza alır. Sol üstteki <b>Büyüt</b> panelinde hedefi görünür.</p>`;
+ const N=t.sonraki,h=N&&N.hedef,yz=Math.round(t.L/t.kap*100);
+ return`<h3>Mazot tankı · ${f(t.kap)} L</h3><div class="pbar"><i style="width:${yz}%;background:${t.L<t.esik?'#f0a020':'#2a6df4'}"></i></div>
+ <dl><dt>Tankta</dt><dd>${f(t.L)} / ${f(t.kap)} L · %${yz}</dd><dt>Toptan fiyat</dt><dd>₺${t.birim.toFixed(1).replace('.',',')} / L (pompa ₺${t.pompa.toFixed(1).replace('.',',')})</dd><dt>Otomatik doldurma</dt><dd>${t.oto?`açık · ${f(t.esik)} L altında`:'kapalı'}</dd>${t.aylik?`<dt>Bakım ve sigorta</dt><dd>ayda ${pTl(t.aylik)}</dd>`:''}</dl>
+ ${t.not?`<p class="warn">Otomatik dolmadı: ${t.not}.</p>`:''}
+ <div class="row2"><button class="go" data-p="doldur">Doldur · ${pTl((t.kap-t.L)*t.birim)}</button><button class="go sec" data-p="oto">Otomatik: ${t.oto?'açık':'kapalı'}</button></div>
+ ${N?`<p style="margin-top:8px"><b>Büyük tank: ${f(N.kap)} L</b> · ${pTl(N.fiyat)}, ayda ${pTl(N.aylik)}. Mazot zammı duyurulunca önceden doldurursun; ama para tankta yatar.</p>${h.tamam?`<button class="go" data-p="buyut">Tankı büyüt · ${pTl(N.fiyat)}</button>`:`<p class="kil">🔒 ${h.r.map(x=>`${x.ad} (${x.h>=1e5?'%'+Math.floor(Math.min(1,x.v/x.h)*100):Math.min(x.v,x.h)+'/'+x.h})`).join(' · ')}</p>`}`:'<p>Tank en büyük boyda.</p>'}`}
+function pSuBody(){const b=P.topla(P.gunler(1)),S=P.S(),A=P.AYAR,E=A.enerji,ku=!!S.yat.kuyu;
+ return`<div class="big2"><div><small>Bugün su</small><b>${b.su.toFixed(1).replace('.',',')} m³</b></div><div><small>Kuyudan</small><b>${ku?b.suKuyu.toFixed(1).replace('.',','):'yok'}</b></div><div><small>Bu hafta fatura</small><b>${pTl(S.fatura.su*E.suFiyat)}</b></div></div>
+ <dl><dt>Temel kullanım</dt><dd>günde ${E.suBaz} m³</dd><dt>Üretim</dt><dd>palet başına ${String(E.suPalet).replace('.',',')} m³</dd><dt>Şebeke suyu</dt><dd>₺${E.suFiyat} / m³</dd></dl>
+ <p>${ku?'Kuyu suyun çoğunu karşılıyor; pompası elektrik harcar.':'Su kuyusu kurulu değil: suyun hepsi şebekeden. Büyüt panelinde hedefi görünür.'}</p>`}
+function pResCard(k){cardK=k;sel=-1;markFlow(-1);const en=k==='en';
+ card.innerHTML=`<div class="hd"><div><small>Tekirdağ tesisi · gerçek veriler</small><b>${en?'Enerji ve mazot':'Su'}</b></div><button class="x" aria-label="Kapat">×</button></div><div id="rb">${en?pEnBody():pSuBody()}</div><div id="rbT">${en?pTank():''}</div>`;
+ card.classList.add('wide');card.hidden=false;card.querySelector('.x').onclick=()=>{showCard(-1)};pTankBag()}
+function pTankBag(){const T=document.getElementById('rbT');if(!T)return;T.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const a=b.dataset.p;if(a==='doldur')P.tankDoldur();else if(a==='oto')P.otoMazot(!P.S().otoMazot);else if(a==='buyut')P.tankBuyut();T.innerHTML=pTank();pTankBag()})}
+function resCard(k){if(P&&(k==='en'||k==='su')){pResCard(k);return}cardK=k;sel=-1;markFlow(-1);const en=k==='en';
  const bl=BUILD[k].map(([id,n,d,has])=>`<div class="bl"><span><b>${n}</b><small>${d}</small></span>${has()?'<em>Kuruldu</em>':`<button data-b="${id}">Kur</button>`}</div>`).join('');
  card.innerHTML=`<div class="hd"><div><small>Tekirdağ tesisi · saat ${String(Math.floor(hourNow())).padStart(2,'0')}:${String(Math.floor(gmin%60)).padStart(2,'0')}</small><b>${en?'Enerji':'Su'}</b></div><button class="x" aria-label="Kapat">×</button></div>
  <div id="rb">${en?enBody():suBody()}</div><h3>Kurulabilecekler (deneme: parasız kurulur)</h3>${bl}
@@ -986,7 +1011,7 @@ function resCard(k){cardK=k;sel=-1;markFlow(-1);const en=k==='en';
   if(t==='kurak')DROUGHT.on=!DROUGHT.on;
   if(t==='ileri')gmin+=180;
   DAY=simDay();resCard(k)})}
-function resTick(){if(!cardK||card.hidden)return;const b=$('#rb');if(!b)return;if(cardK==='sj'){b.innerHTML=sjBody();drawSJ($('#gr'));wireSJ();return}b.innerHTML=cardK==='en'?enBody():suBody();drawGraph($('#gr'),cardK)}
+function resTick(){if(!cardK||card.hidden)return;const b=$('#rb');if(!b)return;if(P&&(cardK==='en'||cardK==='su')){b.innerHTML=cardK==='en'?pEnBody():pSuBody();return}if(cardK==='sj'){b.innerHTML=sjBody();drawSJ($('#gr'));wireSJ();return}b.innerHTML=cardK==='en'?enBody():suBody();drawGraph($('#gr'),cardK)}
 function goRes(k){if(mode!=='out'){switchTo('out',()=>goRes(k));return}if(k==="en")fly([40,30,-70],[38,1,-35],1.4);else fly([2,26,-66],[6,1,-38],1.4);resCard(k)}
 
 /* ---------- görsel güncellemeler ---------- */
